@@ -558,3 +558,40 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .tb__upload input[type="file"] { padding: 10px; min-height: 0; background: #fbf7ef; border-style: dashed; }
 .tb__includes { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; color: var(--ink-2); }
 .tb__includes li::before { content: "✓ "; color: var(--gold-ink); font-weight: 600; }
+
+/* ---- DIY paint your own (/alora-website/diy/) ---- */
+.diy__jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 1rem; }
+.diy__jump a { padding: 6px 14px; border: 1px solid var(--sand); border-radius: 999px; background: #fff; font-size: .88rem; }
+.diy { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gut) 5rem; display: grid; gap: 2rem; }
+.diy__kit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding: 1.2rem; border: 1px solid var(--sand); border-radius: 26px; background: #fffdf8; scroll-margin-top: 90px; }
+@media (min-width: 900px) { .diy__kit { grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr); align-items: start; padding: 1.6rem; } }
+.diy__kit--wide { grid-template-columns: minmax(0, 1fr); }
+.diy__img img { width: 100%; height: auto; border-radius: 18px; display: block; }
+.diy__body { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.diy__body p { margin: 0; }
+.diy__h { margin: 0; font: 500 1.6rem/1.2 var(--serif); display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .6em; }
+.diy__h span { font: 500 1rem/1 var(--sans); color: var(--gold-ink); }
+.diy__group { margin: .6rem 0 0; font: 500 1.1rem/1.2 var(--serif); }
+.diy__pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.diy__pieces--big { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.diy__piece { position: relative; display: grid; justify-items: center; gap: 6px; padding: 10px 8px; border: 1px solid var(--sand); border-radius: 16px; background: #fff; cursor: pointer; font-size: .85rem; text-align: center; }
+.diy__piece img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.diy__piece input[type=radio] { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.diy__piece input[type=number] { width: 64px; min-height: 36px; padding: 4px 6px; text-align: center; border: 1px solid var(--sand); border-radius: 10px; font: inherit; }
+.diy__piece:has(input[type=radio]:checked), .diy__piece.is-on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; background: #fbf3e2; }
+.diy__piece:has(input:focus-visible) { outline: 2px solid var(--gold-line); outline-offset: 2px; }
+.diy__qty { display: flex; align-items: center; gap: 10px; font-size: .95rem; }
+.diy__qty input { width: 72px; min-height: 40px; padding: 4px 8px; border: 1px solid var(--sand); border-radius: 10px; font: inherit; text-align: center; }
+.diy__paints { margin: 0; padding: 0; border: 0; min-width: 0; }
+.diy__paints legend { padding: 0; margin-bottom: 8px; font-weight: 500; }
+.diy__paints > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.diy__paint { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 6px; border: 1px solid var(--sand); border-radius: 999px; background: #fff; cursor: pointer; font-size: .88rem; }
+.diy__paint input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.diy__paint::before { content: ""; width: 24px; height: 24px; border-radius: 50%; background: var(--pc); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.diy__paint:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; background: #fbf3e2; }
+.diy__paint:has(input:focus-visible) { outline: 2px solid var(--gold-line); outline-offset: 2px; }
+.diy__paint--red { --pc: #d8453f; } .diy__paint--green { --pc: #8cc63f; } .diy__paint--yellow { --pc: #f4b52a; }
+.diy__paint--purple { --pc: #6a55b4; } .diy__paint--blue { --pc: #6fb6e8; } .diy__paint--white { --pc: #fbfbfb; }
+.diy__total { font-size: 1rem; } .diy__total strong { font: 500 1.4rem/1 var(--serif); margin-left: .3em; }
+.diy__count { font-size: .85rem; }
+.diy__body .pill { justify-self: start; }
