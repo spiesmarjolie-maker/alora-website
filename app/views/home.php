@@ -147,7 +147,7 @@ $piece = function (?array $p, string $cls) {
     <?= olive_sprig('about__branch') ?>
     <p class="eyebrow">Our story</p>
     <h2 class="display-sm">For women, <em>by women.</em></h2>
-    <p class="lead">Alora was born from a love for beautiful things, creativity and the little details that make life special. Established in 2025 as Jolie Femme, it grew into a dream of bringing beauty, pampering, thoughtful gifting and everyday luxuries together in one place.</p>
+    <p class="lead">Alora was born from a love for beautiful things, creativity and the little details that make life special. Established in 2025, what began as a small South African business grew into a dream of bringing beauty, pampering, thoughtful gifting and everyday luxuries together in one place.</p>
     <p class="actions"><a class="pill" href="/about/">Read our story</a><a class="link" href="/shop/">Start shopping →</a></p>
   </div>
 </section>

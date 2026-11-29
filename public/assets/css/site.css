@@ -558,6 +558,22 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .tb__upload input[type="file"] { padding: 10px; min-height: 0; background: #fbf7ef; border-style: dashed; }
 .tb__includes { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; color: var(--ink-2); }
 .tb__includes li::before { content: "✓ "; color: var(--gold-ink); font-weight: 600; }
+.tb__combos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.tb__combo { position: relative; display: grid; align-content: start; gap: 8px; padding: 14px; border: 1px solid var(--sand); border-radius: 18px; background: #fff; cursor: pointer; transition: border-color .18s, background .18s; }
+.tb__combo input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+.tb__combo:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; background: #fbf3e2; }
+.tb__combo:has(input:focus-visible) { outline: 2px solid var(--gold-line); outline-offset: 2px; }
+.tb__combo-img { display: block; border-radius: 12px; overflow: hidden; background: var(--ivory); aspect-ratio: 4 / 5; }
+.tb__combo-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tb__combo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 1.05rem; }
+.tb__combo-price { font: 600 1.05rem/1 var(--serif); color: var(--gold-ink); }
+.tb__combo-tag { font-size: .82rem; color: var(--ink-2); }
+.tb__combo-list { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .83rem; color: var(--ink-2); }
+.tb__combo-list li::before { content: "✓ "; color: var(--gold-ink); font-weight: 600; }
+.tb__lids { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.tb__lid-card { margin: 0; display: grid; gap: 6px; text-align: center; }
+.tb__lid-card img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; border: 1px solid var(--sand); display: block; }
+.tb__lid-card figcaption { font-size: .8rem; color: var(--ink-2); }
 
 /* ---- DIY paint your own (/diy/) ---- */
 .diy__jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 1rem; }

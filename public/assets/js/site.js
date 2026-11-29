@@ -252,8 +252,14 @@
       own.checked = true; boxEl.dataset.theme = 'own';
     });
     const total = () => {
+      const combo = $('input[name="combo"]:checked', tb);
+      const base = combo ? +combo.dataset.price : +tb.dataset.box;
+      if (combo && $('[data-tb-box-label]', tb)) {
+        $('[data-tb-box-label]', tb).textContent = combo.dataset.label || 'Teachers Box';
+        $('[data-tb-box-price]', tb).textContent = rand(base);
+      }
       const on = $$('input[name="addons[]"]:checked, input[name="extras[]"]:checked', tb);
-      const sum = on.reduce((s, i) => s + +i.dataset.price, 0), all = rand(+tb.dataset.box + sum);
+      const sum = on.reduce((s, i) => s + +i.dataset.price, 0), all = rand(base + sum);
       $('[data-tb-count]', tb).textContent = on.length ? `${on.length} extra${on.length === 1 ? '' : 's'}` : 'No extras';
       $('[data-tb-extras]', tb).textContent = rand(sum);
       $('[data-tb-total]', tb).textContent = all;

@@ -1,6 +1,6 @@
 <?php
-// Teachers Box: a personalised plastic stationery box set (R150) with the customer's name, grade/subject and
-// design (or their own picture), optional add-ons, and any extra stationery from the shop.
+// Teachers Box: personalised plastic stationery box sets — Starter Set (R150), Combo 1 (R250) or Combo 2 (R300) —
+// with the customer's name, grade/subject and design (or their own picture), optional add-ons, and extra stationery.
 // The uploaded picture is kept outside public/ (storage/uploads/teachers-box) and only staff can open it.
 const TB_COLOURS = ['blue' => 'Sky blue', 'purple' => 'Purple', 'green' => 'Green', 'pink' => 'Pink',
     'white' => 'White', 'yellow' => 'Yellow', 'orange' => 'Orange', 'red' => 'Red', 'peach' => 'Peach',
@@ -10,10 +10,39 @@ const TB_COLOURS = ['blue' => 'Sky blue', 'purple' => 'Purple', 'green' => 'Gree
     'silver' => 'Silver'];
 const TB_THEMES = ['florals' => 'Florals', 'sea' => 'Under the sea', 'rainbow' => 'Sunshine & rainbow',
     'science' => 'Science & nature', 'own' => 'My own picture'];
+const TB_COMBOS = [
+    'teachers-box' => [
+        'label' => 'Starter Set',
+        'tag' => 'Classic stationery box',
+        'items' => ['Personalised stationery box', '8 neon gel ink pens', 'Highlighter', '2 pens', 'Pencil',
+            'Pencil sharpener (with container)', 'Page flags / sticky tabs', 'Paper clips'],
+    ],
+    'teachers-box-combo-1' => [
+        'label' => 'Combo 1',
+        'tag' => 'Multi-compartment organiser',
+        'items' => ['Personalised compartment organiser box', 'Colourful paper clips, push pins & elastic bands',
+            'Neon highlighter & arrow/butterfly page flags', 'Fun patterned pens, pencil & 30 cm ruler',
+            'Correction tape & eraser', 'Sticky note pad & teacher reward stickers', 'Clear tape & mini stapler set'],
+    ],
+    'teachers-box-combo-2' => [
+        'label' => 'Combo 2',
+        'tag' => 'Deluxe compartment organiser',
+        'items' => ['Personalised compartment organiser box', 'Coloured gel pens & colouring pencils',
+            '3 pastel mini highlighters & sticky note block', 'Black & patterned pens + correction fluid pen',
+            'Butterfly & arrow page flags + star stickers', 'Eraser, clear tape & mini stapler set'],
+    ],
+];
 const TB_ADDONS = ['teachers-box-sticker-pack', 'teachers-box-sticky-notes', 'teachers-box-eraser', 'teachers-box-stapler'];
 const TB_UPLOAD_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/heic' => 'heic', 'image/heif' => 'heic'];
 
-$box = q("SELECT " . PRODUCT_COLS . " FROM products p WHERE p.slug = 'teachers-box' AND p.active = 1")->fetch() ?: not_found();
+$comboRows = q("SELECT " . PRODUCT_COLS . " FROM products p WHERE p.active = 1 AND p.slug IN ('" . implode("','", array_keys(TB_COMBOS)) . "')
+                ORDER BY p.price_cents")->fetchAll();
+$combos = [];
+foreach ($comboRows as $r) {
+    $meta = TB_COMBOS[$r['slug']] ?? ['label' => $r['name'], 'tag' => '', 'items' => []];
+    $combos[$r['slug']] = $r + $meta;
+}
+$box = $combos['teachers-box'] ?? reset($combos) ?: not_found();
 $addons = q("SELECT " . PRODUCT_COLS . " FROM products p WHERE p.active = 1 AND p.slug IN ('" . implode("','", TB_ADDONS) . "')
              ORDER BY p.price_cents")->fetchAll();
 // Extra stationery: anything in stock in Stationery Lovers.
@@ -23,15 +52,17 @@ $extras = products("(p.stock_qty IS NULL OR p.stock_qty > 0) AND p.id IN (SELECT
 if ($method === 'POST') {
     csrf_check();
     $v = fn ($k, $max) => mb_substr(trim(preg_replace('/\s+/', ' ', (string) ($_POST[$k] ?? ''))), 0, $max);
+    $comboSlug = isset($combos[$_POST['combo'] ?? '']) ? (string) $_POST['combo'] : array_key_first($combos);
+    $chosenBox = $combos[$comboSlug];
     $name = $v('box_name', 30);
     $line = $v('box_line', 50);
     $colour = array_key_exists($_POST['colour'] ?? '', TB_COLOURS) ? $_POST['colour'] : 'blue';
     $theme = array_key_exists($_POST['theme'] ?? '', TB_THEMES) ? $_POST['theme'] : 'florals';
     $wish = $v('wish', 300);
     // Back to the form with a message, keeping what they typed.
-    $back = function (string $msg) use ($name, $line, $colour, $theme, $wish): never {
+    $back = function (string $msg) use ($comboSlug, $name, $line, $colour, $theme, $wish): never {
         flash($msg);
-        $_SESSION['tb_form'] = compact('name', 'line', 'colour', 'theme', 'wish');
+        $_SESSION['tb_form'] = ['combo' => $comboSlug] + compact('name', 'line', 'colour', 'theme', 'wish');
         redirect('/teachers-box/');
     };
 
@@ -68,20 +99,21 @@ if ($method === 'POST') {
     $picked = array_values(array_intersect_key($offered, array_flip($ids)));
 
     $bag = bag();
-    $bag[(int) $box['id']] = ($bag[(int) $box['id']] ?? 0) + 1;
+    $bag[(int) $chosenBox['id']] = ($bag[(int) $chosenBox['id']] ?? 0) + 1;
     foreach ($picked as $p) {
         $bag[(int) $p['id']] = ($bag[(int) $p['id']] ?? 0) + 1;
     }
     $_SESSION['bag'] = $bag;
 
     // What staff need to make it: goes into the order note at checkout.
-    $_SESSION['teachers_boxes'][] = 'TEACHERS BOX: name "' . $name . '"' . ($line !== '' ? ', line 2 "' . $line . '"' : '')
+    $_SESSION['teachers_boxes'][] = 'TEACHERS BOX (' . $chosenBox['label'] . '): name "' . $name . '"'
+        . ($line !== '' ? ', line 2 "' . $line . '"' : '')
         . ', box colour ' . TB_COLOURS[$colour] . ', design ' . TB_THEMES[$theme]
         . ($upload ? ', picture /admin/uploads/' . $upload : '')
         . ($picked ? '. Pack inside: ' . implode(', ', array_column($picked, 'name')) : '')
         . ($wish !== '' ? '. Wishes: ' . $wish : '') . '.';
     unset($_SESSION['tb_form']);
-    flash('Your Teachers Box for "' . $name . '" is in your bag.');
+    flash('Your Teachers Box (' . $chosenBox['label'] . ') for "' . $name . '" is in your bag.');
     redirect('/bag/');
 }
 
@@ -92,11 +124,20 @@ foreach ($extras as &$p) {
 }
 unset($p);
 
+$lids = [
+    ['path' => 'p/tb-lid-houbart', 'caption' => 'Mrs. Houbart · botanical & dinosaurs'],
+    ['path' => 'p/tb-lid-elma',    'caption' => 'Juffrou Elma · blue roses'],
+    ['path' => 'p/tb-lid-spies',   'caption' => 'Juffrou Spies · blue florals'],
+    ['path' => 'p/tb-lid-inge',    'caption' => 'Juffrou Inge · bright sunflower'],
+];
+$lids = array_values(array_filter($lids, fn ($l) => is_file(PUBLIC_DIR . "/media/{$l['path']}-600.webp")));
+
 view('teachers-box', [
     'title' => 'Teachers Box',
-    'description' => 'Personalised Alora Teachers Box: a stationery box with your name, grade and design, filled with gel pens, a highlighter and more, for '
-        . money((int) $box['price_cents']) . ' a set.',
+    'description' => 'Personalised Alora Teachers Box: choose the Starter Set (R150), Combo 1 (R250) or Combo 2 (R300), personalised with your name, grade and design.',
     'box' => $box,
+    'combos' => $combos,
+    'lids' => $lids,
     'addons' => $addons,
     'extras' => $extras,
     'form' => $form,

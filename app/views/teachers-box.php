@@ -1,15 +1,18 @@
 <?php require_once __DIR__ . '/partials.php';
-$boxCents = (int) $box['price_cents'];
-$f = $form + ['name' => '', 'line' => '', 'colour' => 'blue', 'theme' => 'florals', 'wish' => ''];
+$defaultSlug = isset($combos['teachers-box-combo-1']) ? 'teachers-box-combo-1' : array_key_first($combos);
+$f = $form + ['combo' => $defaultSlug, 'name' => '', 'line' => '', 'colour' => 'blue', 'theme' => 'florals', 'wish' => ''];
+if (!isset($combos[$f['combo']])) {
+    $f['combo'] = array_key_first($combos);
+}
+$selectedCombo = $combos[$f['combo']];
+$boxCents = (int) $selectedCombo['price_cents'];
 $colours = TB_COLOURS;   // defined in app/pages/teachers-box.php
 $themes = TB_THEMES;
-$includes = ['Personalised stationery box', '8 neon gel ink pens', 'Highlighter', '2 pens', 'Pencil',
-    'Pencil sharpener (with container)', 'Page flags / sticky tabs', 'Paper clips'];
 ?>
 <section class="page-head page-head--center">
   <p class="eyebrow">Unique designs · your name · your grade · your subject · your style</p>
   <h1 class="display-sm">Teachers <em>Box</em></h1>
-  <p class="lead">A personalised plastic stationery box, filled and ready for class. Add your name and design, or upload your own picture, then add extra stationery. <?= money($boxCents) ?> per set.</p>
+  <p class="lead">A personalised plastic stationery &amp; classroom organiser box, filled and ready for class. Pick your combo below, add your name and design (or upload your own picture), and add any extra stationery.</p>
 </section>
 
 <form class="tb" method="post" action="/teachers-box/" enctype="multipart/form-data" data-tb data-box="<?= $boxCents ?>">
@@ -30,7 +33,7 @@ $includes = ['Personalised stationery box', '8 neon gel ink pens', 'Highlighter'
     <p class="tb__hint">A preview only: we design your box by hand and WhatsApp you if anything needs checking.</p>
 
     <div class="bab__sum">
-      <p class="row"><span>Teachers Box set</span><span><?= money($boxCents) ?></span></p>
+      <p class="row"><span data-tb-box-label>Teachers Box · <?= e($selectedCombo['label']) ?></span><span data-tb-box-price><?= money($boxCents) ?></span></p>
       <p class="row"><span data-tb-count>No extras</span><span data-tb-extras>R0,00</span></p>
       <p class="row row--total"><span>Your set</span><strong data-tb-total><?= money($boxCents) ?></strong></p>
       <button class="pill pill--lg pill--block">Add my Teachers Box to the bag</button>
@@ -40,7 +43,36 @@ $includes = ['Personalised stationery box', '8 neon gel ink pens', 'Highlighter'
 
   <div class="tb__main">
     <fieldset class="tb__step">
-      <legend class="tb__h"><span>1</span> Your name on the box</legend>
+      <legend class="tb__h"><span>1</span> Choose your combo</legend>
+      <div class="tb__combos">
+        <?php foreach ($combos as $slug => $c): ?>
+          <label class="tb__combo">
+            <input type="radio" name="combo" value="<?= e($slug) ?>"
+                   data-price="<?= (int) $c['price_cents'] ?>"
+                   data-label="Teachers Box · <?= e($c['label']) ?>"
+                   <?= $f['combo'] === $slug ? 'checked' : '' ?>>
+            <?php if (!empty($c['image'])): ?>
+              <span class="tb__combo-img"><?= img($c['image'], $c['name'], '(min-width: 900px) 18vw, 44vw', 'loading="lazy"') ?></span>
+            <?php endif ?>
+            <span class="tb__combo-head">
+              <strong><?= e($c['label']) ?></strong>
+              <span class="tb__combo-price"><?= money((int) $c['price_cents']) ?></span>
+            </span>
+            <?php if (!empty($c['tag'])): ?>
+              <span class="tb__combo-tag"><?= e($c['tag']) ?></span>
+            <?php endif ?>
+            <?php if (!empty($c['items'])): ?>
+              <ul class="tb__combo-list">
+                <?php foreach ($c['items'] as $it): ?><li><?= e($it) ?></li><?php endforeach ?>
+              </ul>
+            <?php endif ?>
+          </label>
+        <?php endforeach ?>
+      </div>
+    </fieldset>
+
+    <fieldset class="tb__step">
+      <legend class="tb__h"><span>2</span> Your name on the box</legend>
       <label class="field"><span>Name (for example "Ms Spies" or "Juffrou Rulyn")</span>
         <input name="box_name" maxlength="30" required value="<?= e($f['name']) ?>" data-tb-in="name" autocomplete="off"></label>
       <label class="field"><span>Second line: grade or subject (optional)</span>
@@ -48,7 +80,7 @@ $includes = ['Personalised stationery box', '8 neon gel ink pens', 'Highlighter'
     </fieldset>
 
     <fieldset class="tb__step">
-      <legend class="tb__h"><span>2</span> Box colour</legend>
+      <legend class="tb__h"><span>3</span> Box colour</legend>
       <div class="tb__swatches">
         <?php foreach ($colours as $k => $label): ?>
           <label class="tb__swatch tb__swatch--<?= $k ?>"><input type="radio" name="colour" value="<?= $k ?>" <?= $f['colour'] === $k ? 'checked' : '' ?>><span><?= e($label) ?></span></label>
@@ -57,7 +89,7 @@ $includes = ['Personalised stationery box', '8 neon gel ink pens', 'Highlighter'
     </fieldset>
 
     <fieldset class="tb__step">
-      <legend class="tb__h"><span>3</span> Design</legend>
+      <legend class="tb__h"><span>4</span> Design</legend>
       <div class="tb__themes">
         <?php foreach ($themes as $k => $label): ?>
           <label class="tb__theme tb__theme--<?= $k ?>"><input type="radio" name="theme" value="<?= $k ?>" <?= $f['theme'] === $k ? 'checked' : '' ?>><span class="tb__theme-art"></span><span><?= e($label) ?></span></label>
@@ -69,10 +101,19 @@ $includes = ['Personalised stationery box', '8 neon gel ink pens', 'Highlighter'
         <textarea name="wish" rows="2" maxlength="300"><?= e($f['wish']) ?></textarea></label>
     </fieldset>
 
+    <?php if (!empty($lids)): ?>
     <div class="tb__step">
-      <h2 class="tb__h"><span>4</span> In every set</h2>
-      <ul class="tb__includes"><?php foreach ($includes as $i): ?><li><?= e($i) ?></li><?php endforeach ?></ul>
+      <h2 class="tb__h"><span>★</span> Boxes we've made for teachers</h2>
+      <div class="tb__lids">
+        <?php foreach ($lids as $l): ?>
+          <figure class="tb__lid-card">
+            <?= img($l['path'], $l['caption'], '(min-width: 900px) 14vw, 42vw', 'loading="lazy"') ?>
+            <figcaption><?= e($l['caption']) ?></figcaption>
+          </figure>
+        <?php endforeach ?>
+      </div>
     </div>
+    <?php endif ?>
 
     <?php if ($addons): ?>
     <fieldset class="tb__step">

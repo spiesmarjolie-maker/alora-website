@@ -6,9 +6,9 @@
   <article class="story">
     <div class="story__part" data-reveal>
       <p class="story__intro">Alora was born from a love for <strong>beautiful things</strong>, creativity and <strong>the little details</strong> that make life special.</p>
-      <p>Established in 2025 as <strong>Jolie Femme</strong>, what began as a small South African business grew into something much bigger than we first imagined. It became a dream of bringing together beauty, creativity, thoughtful gifting and everyday luxuries <strong>in one place</strong>.</p>
-      <p>Today, that dream continues under a new name: <strong>Alora — where dreams meet light.</strong></p>
-      <p>Our name has changed, our vision has grown, but <strong>the heart behind everything</strong> remains the same.</p>
+      <p>Established in 2025, what began as a small South African business grew into something much bigger than we first imagined. It became a dream of bringing together beauty, creativity, thoughtful gifting and everyday luxuries <strong>in one place</strong>.</p>
+      <p>Today, that dream shines as <strong>Alora — where dreams meet light.</strong></p>
+      <p>Our vision has grown, and <strong>the heart behind everything</strong> remains the same.</p>
     </div>
 
     <div class="story__part" data-reveal>

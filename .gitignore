@@ -9,3 +9,4 @@ public/_photolab.php
 .claude/
 node_modules/
 .env
+tools/__pycache__/
