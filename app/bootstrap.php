@@ -122,7 +122,7 @@ function in_stock(array $p): bool
 
 /** Products a customer can actually buy (active and priced). */
 /** Bought from their own pages (/mystery-scoop/, /build-a-box/, /teachers-box/), so they stay out of the shop grids. */
-const SPECIAL_SLUGS = "'mystery-scoop', 'build-a-box-gift-box', 'teachers-box', 'teachers-box-sticker-pack', 'teachers-box-sticky-notes', 'teachers-box-eraser', 'teachers-box-stapler', "
+const SPECIAL_SLUGS = "'mystery-scoop', 'build-a-box-gift-box', 'teachers-box', 'teachers-box-combo-1', 'teachers-box-combo-2','teachers-box-sticker-pack', 'teachers-box-sticky-notes', 'teachers-box-eraser', 'teachers-box-stapler', "
     . "'diy-flower-kit', 'diy-succulent-kit', 'diy-teddy-kit', 'diy-letter', 'diy-tall-house', 'diy-little-house', 'diy-paint-colour'";
 
 function products(string $where = '1', array $args = [], string $order = 'p.id DESC', int $limit = 500, bool $withSpecials = false, bool $withUnpriced = false): array

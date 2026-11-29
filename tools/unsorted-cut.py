@@ -25,15 +25,17 @@ for d in (CUT, SHOP):
     d.mkdir(parents=True, exist_ok=True)
 
 only = set(sys.argv[1:])
-session = new_session('isnet-general-use')
+session = new_session('birefnet-general')  # much better than isnet on busy backgrounds (tablecloths, pouches, towels)
 for item in json.load(open(SRC / 'manifest.json')):
     for ph in item['photos']:
         stem = ph['stem']
         if only and stem.split('-')[0] not in only:
             continue
         img = ImageOps.exif_transpose(Image.open(SRC / ph['file'])).convert('RGB')
-        if max(img.size) > 2400:
-            img.thumbnail((2400, 2400), Image.LANCZOS)
+        if ph.get('rotate'):                               # photos taken sideways or upside down
+            img = img.rotate(ph['rotate'], expand=True)
+        if max(img.size) > 2048:
+            img.thumbnail((2048, 2048), Image.LANCZOS)
         if ph['asis']:
             cut = img.convert('RGBA')
         else:
