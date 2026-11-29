@@ -9,6 +9,9 @@ $schema = [
     'offers' => ['@type' => 'Offer', 'priceCurrency' => 'ZAR', 'price' => number_format($p['price_cents'] / 100, 2, '.', ''),
         'availability' => $left === 0 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'],
 ];
+if ($p['price_cents'] <= 0) {
+    unset($schema['offers']); // not priced yet (Unsorted)
+}
 ?>
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 
@@ -29,7 +32,7 @@ $schema = [
     <div class="pd__info">
       <?php if ($cats): ?><p class="eyebrow"><?= e(implode(' · ', array_column($cats, 'name'))) ?></p><?php endif ?>
       <h1 class="display-sm"><?= e($p['name']) ?></h1>
-      <p class="pd__price"><?php if ($p['price_cents'] > 0): ?><?= $sale ? '<del>' . money($p['regular_cents']) . '</del> ' : '' ?><?= money($p['price_cents']) ?><?php else: ?>Price on request<?php endif ?></p>
+      <p class="pd__price"><?php if ($p['price_cents'] > 0): ?><?= $sale ? '<del>' . money($p['regular_cents']) . '</del> ' : '' ?><?= money($p['price_cents']) ?><?php else: ?>Price coming soon<?php endif ?></p>
       <p class="pd__stock <?= $left === 0 ? 'is-out' : '' ?>"><?= $left === 0 ? 'Sold out' : ($left === 1 ? 'Last one!' : ($left ? "$left in stock" : 'In stock')) ?></p>
 
       <?php if ($p['short_desc']): ?><div class="prose"><?= $p['short_desc'] ?></div><?php endif ?>

@@ -27,7 +27,10 @@ $sorts = [
 ];
 $sort = array_key_exists($_GET['sort'] ?? '', $sorts) ? $_GET['sort'] : 'new';
 
-$all = products(implode(' AND ', $where), $args, '(p.stock_qty IS NULL OR p.stock_qty > 0) DESC, ' . $sorts[$sort], 1000);
+// The Unsorted category holds new pieces that are not priced yet ("Price coming soon"), listed 001, 002, … in order.
+$unsorted = $cat && $cat['slug'] === 'unsorted';
+$order = $unsorted && $sort === 'new' ? 'p.id ASC' : $sorts[$sort];
+$all = products(implode(' AND ', $where), $args, '(p.stock_qty IS NULL OR p.stock_qty > 0) DESC, ' . $order, 1000, false, $unsorted);
 $per = 24;
 $pages = max(1, (int) ceil(count($all) / $per));
 $page = min($pages, max(1, (int) ($_GET['page'] ?? 1)));

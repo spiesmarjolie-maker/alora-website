@@ -8,13 +8,15 @@ function card(array $p, string $sizes = '(min-width: 1100px) 22vw, (min-width: 7
     $left = $p['stock_qty'] === null ? null : (int) $p['stock_qty'];
     $badge = $left === 0 ? '<span class="badge badge--out">Sold out</span>'
         : ($sale ? '<span class="badge">Sale</span>' : ($left === 1 ? '<span class="badge badge--last">Last one</span>' : ''));
-    $btn = $left === 0
+    $unpriced = (int) $p['price_cents'] === 0;
+    $btn = $left === 0 || $unpriced
         ? '<a class="card__btn card__btn--ghost" href="' . $url . '">View</a>'
         : '<button class="card__btn" data-add="' . (int) $p['id'] . '" data-name="' . e($p['name']) . '">Add to bag</button>';
     return '<article class="card" data-reveal>'
         . '<a class="card__img" href="' . $url . '">' . img($p['image'], $p['name'], $sizes, 'loading="lazy"') . $badge . '</a>'
         . '<h3 class="card__name"><a href="' . $url . '">' . e($p['name']) . '</a></h3>'
-        . '<p class="card__price">' . ($sale ? '<del>' . money($p['regular_cents']) . '</del> ' : '') . money($p['price_cents']) . '</p>'
+        . '<p class="card__price">' . ($unpriced ? 'Price coming soon'
+            : ($sale ? '<del>' . money($p['regular_cents']) . '</del> ' : '') . money($p['price_cents'])) . '</p>'
         . $btn . '</article>';
 }
 

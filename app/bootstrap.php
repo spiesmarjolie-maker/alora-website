@@ -125,10 +125,10 @@ function in_stock(array $p): bool
 const SPECIAL_SLUGS = "'mystery-scoop', 'build-a-box-gift-box', 'teachers-box', 'teachers-box-sticker-pack', 'teachers-box-sticky-notes', 'teachers-box-eraser', 'teachers-box-stapler', "
     . "'diy-flower-kit', 'diy-succulent-kit', 'diy-teddy-kit', 'diy-letter', 'diy-tall-house', 'diy-little-house', 'diy-paint-colour'";
 
-function products(string $where = '1', array $args = [], string $order = 'p.id DESC', int $limit = 500, bool $withSpecials = false): array
+function products(string $where = '1', array $args = [], string $order = 'p.id DESC', int $limit = 500, bool $withSpecials = false, bool $withUnpriced = false): array
 {
     return q("SELECT " . PRODUCT_COLS . " FROM products p
-              WHERE p.active = 1 AND p.price_cents > 0 " . ($withSpecials ? "" : "AND p.slug NOT IN (" . SPECIAL_SLUGS . ")") . " AND ($where) ORDER BY $order LIMIT $limit", $args)->fetchAll();
+              WHERE p.active = 1 " . ($withUnpriced ? "" : "AND p.price_cents > 0 ") . ($withSpecials ? "" : "AND p.slug NOT IN (" . SPECIAL_SLUGS . ")") . " AND ($where) ORDER BY $order LIMIT $limit", $args)->fetchAll();
 }
 
 // ---- Bag (stored in the session as product id => quantity) -------------------
