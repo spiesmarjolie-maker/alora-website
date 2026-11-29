@@ -268,6 +268,30 @@
     total();
   }
 
+  // ---- DIY paint your own: live total per kit ------------------------------
+  $$('[data-diy]').forEach((f) => {
+    const word = $('[data-diy-word]', f);
+    const total = () => {
+      let c = 0;
+      if (f.dataset.base) c += +f.dataset.base * Math.max(1, +($('[data-diy-qty]', f)?.value || 1));
+      if (word) {
+        const n = word.value.replace(/[^a-z]/gi, '').length;
+        $('[data-diy-count]', f).textContent = `${n} letter${n === 1 ? '' : 's'}`;
+        c += n * +f.dataset.letter;
+      }
+      $$('input[type=number][data-price]', f).forEach((i) => {
+        const n = Math.max(0, +i.value || 0);
+        c += n * +i.dataset.price;
+        i.closest('.diy__piece')?.classList.toggle('is-on', n > 0);
+      });
+      $$('input[type=checkbox][data-price]:checked', f).forEach((i) => { c += +i.dataset.price; });
+      $('[data-diy-total]', f).textContent = rand(c);
+    };
+    f.addEventListener('input', total);
+    f.addEventListener('change', total);
+    total();
+  });
+
   // ---- Build a Box: ticked pieces drop into the drawn box ------------------
   const bab = $('[data-bab]');
   if (bab) {

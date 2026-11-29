@@ -33,7 +33,8 @@ $msg = flash();
     <a href="/build-a-box/">Build a Box</a>
     <a href="/mystery-scoop/">Mystery Scoop</a>
     <a href="/teachers-box/">Teachers Box</a>
-    <a href="/personalised/">Personalised</a>
+    <a href="/diy/">DIY</a>
+    <a class="nav__wide" href="/personalised/">Personalised</a>
     <a class="nav__wide" href="/about/">About</a>
     <a class="nav__wide" href="/contact/">Contact</a>
   </nav>
@@ -73,6 +74,7 @@ $msg = flash();
         <li><a href="/build-a-box/">Build a Box</a></li>
         <li><a href="/mystery-scoop/">Mystery Scoop</a></li>
         <li><a href="/teachers-box/">Teachers Box</a></li>
+        <li><a href="/diy/">DIY paint your own</a></li>
         <li><a href="/about/">Our story</a></li>
         <li><a href="/contact/">Contact</a></li>
         <li><a href="/account/">My account</a></li>

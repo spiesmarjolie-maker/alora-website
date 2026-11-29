@@ -41,6 +41,11 @@ if ($method === 'POST') {
         $tb = array_slice($_SESSION['teachers_boxes'], -(int) bag()[$tbId]);
         $buyer['note'] = trim(implode("\n", $tb) . "\n" . $buyer['note']);
     }
+    // DIY paint-your-own: which flower, letters, house designs and paint colours.
+    $diyIds = q("SELECT id FROM products WHERE slug LIKE 'diy-%'")->fetchAll(PDO::FETCH_COLUMN);
+    if (!empty($_SESSION['diy']) && array_intersect_key(bag(), array_flip($diyIds))) {
+        $buyer['note'] = trim(implode("\n", $_SESSION['diy']) . "\n" . $buyer['note']);
+    }
     $ship = null;
     foreach ($methods as $m) {
         if ((int) $m['id'] === (int) ($_POST['ship'] ?? 0)) {

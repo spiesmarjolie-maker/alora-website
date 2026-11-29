@@ -8,6 +8,7 @@ $qs = fn (array $over) => $base . '?' . http_build_query(array_filter(array_merg
   <p class="crumbs"><a href="/">Home</a> / <a href="/shop/">Shop</a><?= $cat ? ' / ' . e($cat['name']) : '' ?></p>
   <h1 class="display-sm"><?= $cat ? e($cat['name']) : ($search !== '' ? 'Results for <em>“' . e($search) . '”</em>' : 'Shop <em>everything</em>') ?></h1>
   <?php if ($cat && $cat['description']): ?><p class="lead"><?= e($cat['description']) ?></p><?php endif ?>
+  <?php if ($cat && $cat['slug'] === 'creative-corner'): ?><p><a class="pill pill--gold" href="/diy/">DIY paint your own: flowers, letters &amp; little houses</a></p><?php endif ?>
 </section>
 
 <section class="sec sec--shop">

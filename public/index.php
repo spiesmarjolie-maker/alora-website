@@ -37,6 +37,7 @@ match (true) {
     (bool) preg_match('#^/product/([a-z0-9-]+)/$#', $path, $m) => require __DIR__ . '/../app/pages/product.php',
     in_array($path, ['/mystery-scoop/', '/build-a-box/'], true) => require __DIR__ . '/../app/pages/specials.php',
     $path === '/teachers-box/' => require __DIR__ . '/../app/pages/teachers-box.php',
+    $path === '/diy/' => require __DIR__ . '/../app/pages/diy.php',
     $path === '/bag/' => require __DIR__ . '/../app/pages/bag.php',
     $path === '/checkout/' => require __DIR__ . '/../app/pages/checkout.php',
     str_starts_with($path, '/account/') => require __DIR__ . '/../app/pages/account.php',
