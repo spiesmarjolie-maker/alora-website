@@ -504,7 +504,6 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .tb__box[data-colour="purple"] { --c1: #a98ad8; --c2: #6e4fb0; }
 .tb__box[data-colour="green"] { --c1: #a6d88a; --c2: #5fa548; }
 .tb__box[data-colour="pink"] { --c1: #f5a9c4; --c2: #e06f98; }
-.tb__box[data-colour="lilac"] { --c1: #d6c2f0; --c2: #a48ad0; }
 .tb__lid { position: relative; height: 100%; border-radius: 18px; padding: 5%; background: rgba(255,255,255,.35); box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
 .tb__lid::after { content: ""; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.55) 0 18%, transparent 30% 70%, rgba(255,255,255,.25) 82%); }
 .tb__label { position: relative; height: 100%; border-radius: 12px; overflow: hidden; display: grid; place-content: center; text-align: center; background: #fffaf0; }
@@ -530,8 +529,7 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .tb__swatch input, .tb__theme input, .tb__addon input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
 .tb__swatch::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(160deg, var(--c1), var(--c2)); }
 .tb__swatch--blue { --c1: #7cc8e8; --c2: #3f9cc8; } .tb__swatch--purple { --c1: #a98ad8; --c2: #6e4fb0; } .tb__swatch--green { --c1: #a6d88a; --c2: #5fa548; }
-.tb__swatch--pink { --c1: #f5a9c4; --c2: #e06f98; } .tb__swatch--lilac { --c1: #d6c2f0; --c2: #a48ad0; }
-.tb__swatch::before { box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
+.tb__swatch--pink { --c1: #f5a9c4; --c2: #e06f98; }.tb__swatch::before { box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
 /* Colours from the owner's "Basic Colour Pencil Set" sheet (box and swatch share one rule). */
 .tb__box[data-colour="white"], .tb__swatch--white { --c1: #ffffff; --c2: #e4e4e4; }
 .tb__box[data-colour="yellow"], .tb__swatch--yellow { --c1: #ffe45c; --c2: #f2c418; }
