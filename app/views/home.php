@@ -10,14 +10,25 @@ $piece = function (?array $p, string $cls) {
         . img($cut ? $p['image'] . '-cut' : $p['image'], $p['name'], '(min-width: 900px) 22vw, 40vw') . '<span>' . e($p['name']) . '</span></a>';
 };
 ?>
+<!-- 0. Loading screen: the home page opens only when the film, photos and fonts have all loaded (site.js). -->
+<div class="loader" data-loader role="status" aria-label="Loading Alora">
+  <script>document.documentElement.classList.add('is-loading');
+    setTimeout(() => { document.documentElement.classList.remove('is-loading'); document.querySelector('[data-loader]')?.remove(); }, 45000);</script>
+  <img class="loader__logo" src="/assets/img/alora-logo.svg" alt="" width="600" height="600">
+  <div class="loader__line"><span data-loader-bar></span></div>
+  <p class="loader__pct" data-loader-pct aria-hidden="true">0%</p>
+</div>
+
 <!-- 1. The film: one pinned stage, scrubbed by scroll. Scenes hand over to each other. -->
 <section class="film" data-film aria-label="Alora: where dreams meet light">
   <div class="film__stage">
     <?php if (is_file(PUBLIC_DIR . '/media/film/alora-film-1080.mp4')): ?>
     <!-- The Flow film: scrubbed by scroll in site.js (no autoplay). The poster is the still for reduced motion. -->
+    <div class="film__drape">
     <video class="film__video" data-film-video muted playsinline preload="none" aria-hidden="true" tabindex="-1"
       poster="/media/film/alora-film-poster.webp"
       data-src-wide="/media/film/alora-film-1080.mp4" data-src-narrow="/media/film/alora-film-720.mp4"></video>
+    </div>
     <?php endif ?>
     <div class="film__glow" aria-hidden="true"></div>
     <img class="film__logo" src="/assets/img/alora-logo.svg" alt="Alora" width="600" height="600" fetchpriority="high">
@@ -34,6 +45,7 @@ $piece = function (?array $p, string $cls) {
     </div>
 
     <div class="film__ivory" aria-hidden="true"></div>
+    <div class="film__hem" aria-hidden="true"></div>
     <div class="film__copy">
       <div class="scene-text" data-scene="1">
         <p class="eyebrow">Gifts · Jewellery · Pamper<span class="only-wide"> · South Africa</span></p>

@@ -5,6 +5,40 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // ---- Loading screen (home): the site opens only once the film, photos and fonts are all in ----------
+  const loader = $('[data-loader]');
+  let lenis = null;
+  let filmDone;
+  const filmReady = new Promise((r) => { filmDone = r; });
+  if (!$('[data-film-video]')) filmDone();
+  const prog = { film: 0, page: 0 };
+  const showProg = () => {
+    if (!loader) return;
+    const p = Math.min(1, prog.film * 0.85 + prog.page * 0.15);
+    $('[data-loader-bar]', loader).style.transform = `scaleX(${p})`;
+    $('[data-loader-pct]', loader).textContent = `${Math.round(p * 100)}%`;
+  };
+  if (loader) {
+    const pageLoaded = new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })))
+      .then(() => { prog.page = 1; showProg(); });
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    const everything = Promise.all([pageLoaded, fonts, filmReady]);
+    const tooLong = new Promise((r) => setTimeout(r, 40000));   // a very slow line still gets in, never stuck
+    Promise.race([everything, tooLong]).then(() => {
+      prog.film = prog.page = 1; showProg();
+      setTimeout(() => {
+        // Two frames so the first film frame is painted under the loader before it lifts.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          loader.classList.add('is-done');
+          document.documentElement.classList.remove('is-loading');
+          lenis?.start();
+          window.ScrollTrigger?.refresh();
+          setTimeout(() => loader.remove(), 1400);
+        }));
+      }, 250);
+    });
+  }
+
   // ---- Bag: add without leaving the page ----------------------------------
   const toast = $('[data-toast]');
   let toastTimer;
@@ -64,11 +98,12 @@
   }));
 
   // ---- Scroll choreography ---------------------------------------------------
-  if (!window.gsap || !window.ScrollTrigger) return;
+  if (!window.gsap || !window.ScrollTrigger) { filmDone(); return; }
   gsap.registerPlugin(ScrollTrigger);
 
   if (!calm && window.Lenis) {
-    const lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    if (loader) lenis.stop();                  // no scrolling until the loading screen lifts
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -96,29 +131,12 @@
     gsap.set(olives, { scale: 0, transformOrigin: '50% 50%' });
 
     const out = () => ({ autoAlpha: 0, y: -40, duration: 0.5 });
-    // The satin holds the whole screen until the very end of the film, when "New in" is already in place
-    // underneath; only then does it dissolve (in time, not scroll), so the products never slide under the satin.
-    let cleared = false;
-    const handOver = (p) => {
-      nav.classList.toggle('is-over-dark', p < 0.85);
-      const clear = p > 0.992;
-      if (clear === cleared) return;
-      cleared = clear;
-      // The last layer on screen: the satin film, or the plain ivory when there is no film.
-      gsap.to($('.film__video', stage) || $('.film__ivory', stage),
-        { autoAlpha: clear ? 0 : 1, duration: clear ? 1.8 : 0.4, ease: 'sine.inOut', overwrite: 'auto' });
-      gsap.set(stage, { backgroundColor: clear ? 'transparent' : '', pointerEvents: clear ? 'none' : '' });
-      // "New in" stays out of sight while the film plays, then rises softly into view as the satin melts away.
-      if (newIn) gsap.to(newIn, clear
-        ? { autoAlpha: 1, y: 0, duration: 1.6, delay: 0.35, ease: 'power2.out', overwrite: 'auto' }
-        : { autoAlpha: 0, y: 28, duration: 0.3, overwrite: 'auto' });
-    };
-    const newIn = $('.sec--new');
-    if (newIn) gsap.set(newIn, { autoAlpha: 0, y: 28 });
+    // The nav is dark glass while it sits over the black film (until the film turns ivory).
+    const handOver = (p) => nav.classList.toggle('is-over-dark', p < 0.85);
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut', duration: 1 },
       scrollTrigger: {
-        trigger: film, pin: stage, start: 'top top', end: '+=520%', scrub: 0.6, anticipatePin: 1,
+        trigger: film, pin: stage, start: 'top top', end: '+=520%', scrub: 1, anticipatePin: 1,
         // The nav is dark glass while it sits over the black film (until the film turns ivory).
         onUpdate: (s) => handOver(s.progress),
         onRefresh: (s) => handOver(s.progress),
@@ -161,18 +179,53 @@
       .to(pieces('gift'), { autoAlpha: 0, y: -30, duration: 0.9, ease: 'sine.inOut' }, 7.8)
       .set(stage, { '--shade': 0 }, 9.1)
       .set($('.film__glow, .film__pieces, .film__copy, .film__logo, .film__branch', stage), { autoAlpha: 0 }, 9.1)
-      // Full-screen satin, held for a breath before the hand-over (see handOver above).
+      // Full-screen satin, held for a breath; its lower edge softly melts into ivory so that, when the pin lets
+      // go, the silk lifts away with the page and "New in" follows on straight from it with no seam.
+      .to('.film__hem', { autoAlpha: 1, duration: 1.2, ease: 'sine.inOut' }, 9.3)
       .to({}, { duration: 1.6 }, 9.1);
+    // As the silk scrolls away it drifts a little slower than the page and settles, like fabric lifting off.
+    const drape = $('.film__drape', stage);
+    if (drape) gsap.fromTo(drape, { yPercent: 0, scale: 1 }, {
+      yPercent: 22, scale: 1.06, ease: 'none',
+      scrollTrigger: { trigger: film, start: 'bottom bottom', end: 'bottom top', scrub: true },
+    });
+    const newIn = $('.sec--new .sec__head');
+    if (newIn) gsap.fromTo(newIn, { autoAlpha: 0, y: 40 }, {
+      autoAlpha: 1, y: 0, ease: 'power2.out',
+      scrollTrigger: { trigger: '.sec--new', start: 'top 95%', end: 'top 45%', scrub: true },
+    });
 
     // The Flow film (if present) is scrubbed by the same scroll: the branch blooms through scenes 1–2,
     // the light holds behind the products in 3–5, then floods into ivory silk as the film hands over to the shop.
     const video = $('[data-film-video]', film);
     if (video) {
       // Held in memory as a blob: scrubbing then never waits on the network or on server range support.
-      fetch(innerWidth >= 900 ? video.dataset.srcWide : video.dataset.srcNarrow)
-        .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
-        .then((b) => { video.src = URL.createObjectURL(b); })
-        .catch(() => {}); // no film: the poster stays and the rest of the scene still plays
+      // Full HD on computers, 720p on phones (data); the loading screen shows how far the download is.
+      const url = innerWidth >= 900 ? video.dataset.srcWide : video.dataset.srcNarrow;
+      fetch(url)
+        .then(async (r) => {
+          if (!r.ok) throw r.status;
+          const size = +r.headers.get('content-length') || 14e6;
+          if (!r.body) return r.blob();
+          const reader = r.body.getReader(), parts = [];
+          let got = 0;
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            parts.push(value);
+            got += value.length;
+            prog.film = Math.min(0.97, got / size);
+            showProg();
+          }
+          return new Blob(parts, { type: 'video/mp4' });
+        })
+        .then((b) => {
+          video.addEventListener('loadeddata', () => { prog.film = 1; showProg(); filmDone(); }, { once: true });
+          video.addEventListener('error', filmDone, { once: true });
+          video.preload = 'auto';
+          video.src = URL.createObjectURL(b);
+        })
+        .catch(filmDone); // no film: the poster stays and the rest of the scene still plays
       const play = { t: 0 };
       let want = 0, busy = false;
       const seek = () => {
@@ -182,8 +235,10 @@
         busy = true;
         video.currentTime = t;
       };
-      video.addEventListener('seeked', () => { busy = false; seek(); });
-      video.addEventListener('loadedmetadata', seek);
+      video.addEventListener('seeked', () => { busy = false; want = play.t; seek(); });
+      video.addEventListener('loadeddata', () => { busy = false; want = play.t; seek(); });
+      // Self-check every frame: the picture always catches up with the scroll, even after a jump or a reload mid-page.
+      gsap.ticker.add(() => { if (!busy && video.readyState > 1 && Math.abs(video.currentTime - Math.min(play.t, video.duration - 0.05)) > 0.03) { want = play.t; seek(); } });
       const to = (t, duration, at) => tl.to(play, { t, duration, ease: 'none', onUpdate: () => { want = play.t; seek(); } }, at);
       to(5.5, 2.4, 0);       // scenes 1–2: the gold light blooms behind the branch
       to(10.0, 5.3, 2.4);    // scenes 3–5: the light holds, warm and dark enough for the words
@@ -275,8 +330,36 @@
   }
 
   // ---- DIY paint your own: live total per kit ------------------------------
+  // Letters: show the typed name in plaster letters instead of the photo, updating as they type.
+  const spell = (f, text) => {
+    const box = $('[data-diy-preview]', f), photo = $('[data-diy-photo]', f);
+    if (!box) return;
+    const clean = text.toUpperCase().replace(/[^A-Z ]/g, '').replace(/ +/g, ' ').trim();
+    const n = clean.replace(/ /g, '').length;
+    box.hidden = !n;
+    if (photo) photo.hidden = !!n;
+    // Letters shrink as the name grows so a whole name fits on one or two lines.
+    // Sized so the name fits on one line (letters are ~0.6 as wide as tall); very long names wrap.
+    const room = (box.clientWidth || box.parentNode.clientWidth) - 40;
+    const units = n * 0.64 + (clean.length - n) * 0.4;
+    box.style.setProperty('--lh', `${Math.max(34, Math.min(130, room / Math.max(units, 1)))}px`);
+    const kids = [...box.children];
+    const parts = [...clean];
+    parts.forEach((ch, i) => {
+      const el = kids[i];
+      if (el && el.dataset.ch === ch) return;              // unchanged letters stay put (no flicker)
+      const fresh = document.createElement(ch === ' ' ? 'span' : 'img');
+      fresh.dataset.ch = ch;
+      if (ch === ' ') fresh.className = 'gap';
+      else { fresh.src = `/media/diy/letters/${ch}.webp`; fresh.alt = ch; fresh.style.setProperty('--tilt', `${((i * 37) % 7) - 3}deg`); }
+      if (el) box.replaceChild(fresh, el); else box.appendChild(fresh);
+    });
+    kids.slice(parts.length).forEach((el) => box.removeChild(el));
+  };
   $$('[data-diy]').forEach((f) => {
     const word = $('[data-diy-word]', f);
+    word?.addEventListener('input', () => spell(f, word.value));
+    if (word) spell(f, word.value);
     const total = () => {
       let c = 0;
       if (f.dataset.base) c += +f.dataset.base * Math.max(1, +($('[data-diy-qty]', f)?.value || 1));

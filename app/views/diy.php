@@ -67,7 +67,11 @@ $total = fn ($c) => '<p class="diy__total">Total <strong data-diy-total>' . mone
 
   <form class="diy__kit" id="letters" method="post" action="/diy/" data-diy data-letter="<?= $cents('diy-letter') ?>">
     <?= csrf_field() ?><input type="hidden" name="kit" value="letters">
-    <div class="diy__img"><?= img($p['diy-letter']['image'], 'Plaster letters spelling ALORA, with paints', '(min-width: 900px) 40vw, 100vw', 'loading="lazy"') ?></div>
+    <div class="diy__img diy__img--letters">
+      <?= img($p['diy-letter']['image'], 'Plaster letters spelling ALORA, with paints', '(min-width: 900px) 40vw, 100vw', 'loading="lazy" data-diy-photo') ?>
+      <!-- Live preview: the typed name in plaster letters (tiles from tools/diy-letters.py). -->
+      <div class="diy__word" data-diy-preview hidden aria-live="polite"></div>
+    </div>
     <div class="diy__body">
       <h2 class="diy__h">Letters <span><?= $price('diy-letter') ?> a letter</span></h2>
       <p>Spell a name or word in plaster letters to paint.</p>
