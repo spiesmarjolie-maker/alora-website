@@ -2,7 +2,12 @@
 // Teachers Box: a personalised plastic stationery box set (R150) with the customer's name, grade/subject and
 // design (or their own picture), optional add-ons, and any extra stationery from the shop.
 // The uploaded picture is kept outside public/ (storage/uploads/teachers-box) and only staff can open it.
-const TB_COLOURS = ['blue' => 'Sky blue', 'purple' => 'Purple', 'green' => 'Green', 'pink' => 'Pink', 'lilac' => 'Lilac'];
+const TB_COLOURS = ['blue' => 'Sky blue', 'purple' => 'Purple', 'green' => 'Green', 'pink' => 'Pink', 'lilac' => 'Lilac',
+    'white' => 'White', 'yellow' => 'Yellow', 'orange' => 'Orange', 'red' => 'Red', 'peach' => 'Peach',
+    'lightbrown' => 'Light brown', 'brown' => 'Brown', 'darkbrown' => 'Dark brown', 'beige' => 'Beige',
+    'lavender' => 'Lavender', 'lightblue' => 'Light blue', 'turquoise' => 'Turquoise', 'lightgreen' => 'Light green',
+    'olive' => 'Olive green', 'lime' => 'Lime green', 'grey' => 'Grey', 'black' => 'Black', 'gold' => 'Gold',
+    'silver' => 'Silver'];
 const TB_THEMES = ['florals' => 'Florals', 'sea' => 'Under the sea', 'rainbow' => 'Sunshine & rainbow',
     'science' => 'Science & nature', 'own' => 'My own picture'];
 const TB_ADDONS = ['teachers-box-sticker-pack', 'teachers-box-sticky-notes', 'teachers-box-eraser', 'teachers-box-stapler'];
