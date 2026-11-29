@@ -5,13 +5,13 @@
 <script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Teachers Box · Alora</title>
-<meta name="description" content="Personalised Alora Teachers Box: a stationery box with your name, grade and design, filled with gel pens, a highlighter and more, for R150,00 a set.">
+<meta name="description" content="Personalised Alora Teachers Box: choose the Starter Set (R150), Combo 1 (R250) or Combo 2 (R300), personalised with your name, grade and design.">
 <meta name="theme-color" content="#0e0c0a">
 <meta property="og:title" content="Teachers Box">
-<meta property="og:description" content="Personalised Alora Teachers Box: a stationery box with your name, grade and design, filled with gel pens, a highlighter and more, for R150,00 a set.">
+<meta property="og:description" content="Personalised Alora Teachers Box: choose the Starter Set (R150), Combo 1 (R250) or Combo 2 (R300), personalised with your name, grade and design.">
 <link rel="preload" href="/alora-website/assets/fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/alora-website/assets/fonts/jost-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/alora-website/assets/css/site.css?v=1795961187">
+<link rel="stylesheet" href="/alora-website/assets/css/site.css?v=1795986454">
 <link rel="icon" href="/alora-website/assets/img/icon.png">
 </head>
 <body class=""><div style="position:sticky;top:0;z-index:9999;background:#1a1612;color:#e8d3a8;font:500 13px/1.4 Jost,system-ui,sans-serif;text-align:center;padding:8px 12px">Preview copy for review: browsing only. Bag, checkout and accounts are switched off.</div>
@@ -45,11 +45,11 @@
 <main id="main"><section class="page-head page-head--center">
   <p class="eyebrow">Unique designs · your name · your grade · your subject · your style</p>
   <h1 class="display-sm">Teachers <em>Box</em></h1>
-  <p class="lead">A personalised plastic stationery box, filled and ready for class. Add your name and design, or upload your own picture, then add extra stationery. R150,00 per set.</p>
+  <p class="lead">A personalised plastic stationery &amp; classroom organiser box, filled and ready for class. Pick your combo below, add your name and design (or upload your own picture), and add any extra stationery.</p>
 </section>
 
-<form class="tb" method="post" action="/alora-website/teachers-box/" enctype="multipart/form-data" data-tb data-box="15000">
-  <input type="hidden" name="csrf" value="97436e0a542ef7ff1dc234093074066d472c4ea6ae4090bc562598ad4e27138e">
+<form class="tb" method="post" action="/alora-website/teachers-box/" enctype="multipart/form-data" data-tb data-box="25000">
+  <input type="hidden" name="csrf" value="aee2b1b37f05573d144c37474ee82b1df1bd6f2eb13abc3e52156513aae48f0d">
   <!-- Live preview of the box lid: colour, design or own picture, name and line 2. -->
   <aside class="tb__side">
     <div class="tb__box" data-tb-box data-colour="blue" data-theme="florals" aria-hidden="true">
@@ -65,9 +65,9 @@
     <p class="tb__hint">A preview only: we design your box by hand and WhatsApp you if anything needs checking.</p>
 
     <div class="bab__sum">
-      <p class="row"><span>Teachers Box set</span><span>R150,00</span></p>
+      <p class="row"><span data-tb-box-label>Teachers Box · Combo 1</span><span data-tb-box-price>R250,00</span></p>
       <p class="row"><span data-tb-count>No extras</span><span data-tb-extras>R0,00</span></p>
-      <p class="row row--total"><span>Your set</span><strong data-tb-total>R150,00</strong></p>
+      <p class="row row--total"><span>Your set</span><strong data-tb-total>R250,00</strong></p>
       <button class="pill pill--lg pill--block">Add my Teachers Box to the bag</button>
       <p class="note-delivery"><strong>Delivery is not included</strong> and is added at checkout.</p>
     </div>
@@ -75,7 +75,55 @@
 
   <div class="tb__main">
     <fieldset class="tb__step">
-      <legend class="tb__h"><span>1</span> Your name on the box</legend>
+      <legend class="tb__h"><span>1</span> Choose your combo</legend>
+      <div class="tb__combos">
+                  <label class="tb__combo">
+            <input type="radio" name="combo" value="teachers-box"
+                   data-price="15000"
+                   data-label="Teachers Box · Starter Set"
+                   >
+                          <span class="tb__combo-img"><img src="/alora-website/media/p/tb-lid-houbart-600.webp" srcset="/alora-website/media/p/tb-lid-houbart-600.webp 600w, /alora-website/media/p/tb-lid-houbart-1200.webp 1200w, /alora-website/media/p/tb-lid-houbart-1600.webp 1600w" sizes="(min-width: 900px) 18vw, 44vw" alt="Personalised Teachers Stationery Box" loading="lazy"></span>
+                        <span class="tb__combo-head">
+              <strong>Starter Set</strong>
+              <span class="tb__combo-price">R150,00</span>
+            </span>
+                          <span class="tb__combo-tag">Classic stationery box</span>
+                                      <ul class="tb__combo-list">
+                <li>Personalised stationery box</li><li>8 neon gel ink pens</li><li>Highlighter</li><li>2 pens</li><li>Pencil</li><li>Pencil sharpener (with container)</li><li>Page flags / sticky tabs</li><li>Paper clips</li>              </ul>
+                      </label>
+                  <label class="tb__combo">
+            <input type="radio" name="combo" value="teachers-box-combo-1"
+                   data-price="25000"
+                   data-label="Teachers Box · Combo 1"
+                   checked>
+                          <span class="tb__combo-img"><img src="/alora-website/media/p/tb-combo-1-600.webp" srcset="/alora-website/media/p/tb-combo-1-600.webp 600w, /alora-website/media/p/tb-combo-1-1200.webp 1200w, /alora-website/media/p/tb-combo-1-1600.webp 1600w" sizes="(min-width: 900px) 18vw, 44vw" alt="Personalised Teachers Box — Combo 1" loading="lazy"></span>
+                        <span class="tb__combo-head">
+              <strong>Combo 1</strong>
+              <span class="tb__combo-price">R250,00</span>
+            </span>
+                          <span class="tb__combo-tag">Multi-compartment organiser</span>
+                                      <ul class="tb__combo-list">
+                <li>Personalised compartment organiser box</li><li>Colourful paper clips, push pins &amp; elastic bands</li><li>Neon highlighter &amp; arrow/butterfly page flags</li><li>Fun patterned pens, pencil &amp; 30 cm ruler</li><li>Correction tape &amp; eraser</li><li>Sticky note pad &amp; teacher reward stickers</li><li>Clear tape &amp; mini stapler set</li>              </ul>
+                      </label>
+                  <label class="tb__combo">
+            <input type="radio" name="combo" value="teachers-box-combo-2"
+                   data-price="30000"
+                   data-label="Teachers Box · Combo 2"
+                   >
+                          <span class="tb__combo-img"><img src="/alora-website/media/p/tb-combo-2-600.webp" srcset="/alora-website/media/p/tb-combo-2-600.webp 600w, /alora-website/media/p/tb-combo-2-1200.webp 1200w, /alora-website/media/p/tb-combo-2-1600.webp 1600w" sizes="(min-width: 900px) 18vw, 44vw" alt="Personalised Teachers Box — Combo 2" loading="lazy"></span>
+                        <span class="tb__combo-head">
+              <strong>Combo 2</strong>
+              <span class="tb__combo-price">R300,00</span>
+            </span>
+                          <span class="tb__combo-tag">Deluxe compartment organiser</span>
+                                      <ul class="tb__combo-list">
+                <li>Personalised compartment organiser box</li><li>Coloured gel pens &amp; colouring pencils</li><li>3 pastel mini highlighters &amp; sticky note block</li><li>Black &amp; patterned pens + correction fluid pen</li><li>Butterfly &amp; arrow page flags + star stickers</li><li>Eraser, clear tape &amp; mini stapler set</li>              </ul>
+                      </label>
+              </div>
+    </fieldset>
+
+    <fieldset class="tb__step">
+      <legend class="tb__h"><span>2</span> Your name on the box</legend>
       <label class="field"><span>Name (for example "Ms Spies" or "Juffrou Rulyn")</span>
         <input name="box_name" maxlength="30" required value="" data-tb-in="name" autocomplete="off"></label>
       <label class="field"><span>Second line: grade or subject (optional)</span>
@@ -83,7 +131,7 @@
     </fieldset>
 
     <fieldset class="tb__step">
-      <legend class="tb__h"><span>2</span> Box colour</legend>
+      <legend class="tb__h"><span>3</span> Box colour</legend>
       <div class="tb__swatches">
                   <label class="tb__swatch tb__swatch--blue"><input type="radio" name="colour" value="blue" checked><span>Sky blue</span></label>
                   <label class="tb__swatch tb__swatch--purple"><input type="radio" name="colour" value="purple" ><span>Purple</span></label>
@@ -112,7 +160,7 @@
     </fieldset>
 
     <fieldset class="tb__step">
-      <legend class="tb__h"><span>3</span> Design</legend>
+      <legend class="tb__h"><span>4</span> Design</legend>
       <div class="tb__themes">
                   <label class="tb__theme tb__theme--florals"><input type="radio" name="theme" value="florals" checked><span class="tb__theme-art"></span><span>Florals</span></label>
                   <label class="tb__theme tb__theme--sea"><input type="radio" name="theme" value="sea" ><span class="tb__theme-art"></span><span>Under the sea</span></label>
@@ -126,11 +174,24 @@
         <textarea name="wish" rows="2" maxlength="300"></textarea></label>
     </fieldset>
 
-    <div class="tb__step">
-      <h2 class="tb__h"><span>4</span> In every set</h2>
-      <ul class="tb__includes"><li>Personalised stationery box</li><li>8 neon gel ink pens</li><li>Highlighter</li><li>2 pens</li><li>Pencil</li><li>Pencil sharpener (with container)</li><li>Page flags / sticky tabs</li><li>Paper clips</li></ul>
+        <div class="tb__step">
+      <h2 class="tb__h"><span>★</span> Boxes we've made for teachers</h2>
+      <div class="tb__lids">
+                  <figure class="tb__lid-card">
+            <img src="/alora-website/media/p/tb-lid-houbart-600.webp" srcset="/alora-website/media/p/tb-lid-houbart-600.webp 600w, /alora-website/media/p/tb-lid-houbart-1200.webp 1200w, /alora-website/media/p/tb-lid-houbart-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 42vw" alt="Mrs. Houbart · botanical &amp; dinosaurs" loading="lazy">            <figcaption>Mrs. Houbart · botanical &amp; dinosaurs</figcaption>
+          </figure>
+                  <figure class="tb__lid-card">
+            <img src="/alora-website/media/p/tb-lid-elma-600.webp" srcset="/alora-website/media/p/tb-lid-elma-600.webp 600w, /alora-website/media/p/tb-lid-elma-1200.webp 1200w, /alora-website/media/p/tb-lid-elma-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 42vw" alt="Juffrou Elma · blue roses" loading="lazy">            <figcaption>Juffrou Elma · blue roses</figcaption>
+          </figure>
+                  <figure class="tb__lid-card">
+            <img src="/alora-website/media/p/tb-lid-spies-600.webp" srcset="/alora-website/media/p/tb-lid-spies-600.webp 600w, /alora-website/media/p/tb-lid-spies-1200.webp 1200w, /alora-website/media/p/tb-lid-spies-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 42vw" alt="Juffrou Spies · blue florals" loading="lazy">            <figcaption>Juffrou Spies · blue florals</figcaption>
+          </figure>
+                  <figure class="tb__lid-card">
+            <img src="/alora-website/media/p/tb-lid-inge-600.webp" srcset="/alora-website/media/p/tb-lid-inge-600.webp 600w, /alora-website/media/p/tb-lid-inge-1200.webp 1200w, /alora-website/media/p/tb-lid-inge-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 42vw" alt="Juffrou Inge · bright sunflower" loading="lazy">            <figcaption>Juffrou Inge · bright sunflower</figcaption>
+          </figure>
+              </div>
     </div>
-
+    
         <fieldset class="tb__step">
       <legend class="tb__h"><span>5</span> Optional add-ons</legend>
       <div class="tb__addons">
@@ -227,6 +288,20 @@
             <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>
           </label>
                   <label class="bab__item">
+            <input type="checkbox" name="extras[]" value="196" data-price="28000">
+            <span class="bab__img"><img src="/alora-website/media/p/poster-study-essential-set-600.webp" srcset="/alora-website/media/p/poster-study-essential-set-600.webp 600w, /alora-website/media/p/poster-study-essential-set-1200.webp 1200w, /alora-website/media/p/poster-study-essential-set-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 30vw" alt="Study Essential Set" loading="lazy"></span>
+            <span class="bab__name">Study Essential Set</span>
+            <span class="bab__price">R280,00</span>
+            <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>
+          </label>
+                  <label class="bab__item">
+            <input type="checkbox" name="extras[]" value="214" data-price="35000">
+            <span class="bab__img"><img src="/alora-website/media/p/unsorted-u019-1-600.webp" srcset="/alora-website/media/p/unsorted-u019-1-600.webp 600w, /alora-website/media/p/unsorted-u019-1-1200.webp 1200w, /alora-website/media/p/unsorted-u019-1-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 30vw" alt="Teacher Marking Kit" loading="lazy"></span>
+            <span class="bab__name">Teacher Marking Kit</span>
+            <span class="bab__price">R350,00</span>
+            <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>
+          </label>
+                  <label class="bab__item">
             <input type="checkbox" name="extras[]" value="146" data-price="1000">
             <span class="bab__img"><img src="/alora-website/media/p/washi-tape-600.webp" srcset="/alora-website/media/p/washi-tape-600.webp 600w, /alora-website/media/p/washi-tape-1200.webp 1200w, /alora-website/media/p/washi-tape-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 30vw" alt="Washi Tape" loading="lazy"></span>
             <span class="bab__name">Washi Tape</span>
@@ -238,7 +313,7 @@
       </div>
 
   <div class="bab__bar">
-    <span class="bab__bar-txt"><strong data-tb-total-bar>R150,00</strong> Teachers Box</span>
+    <span class="bab__bar-txt"><strong data-tb-total-bar>R250,00</strong> Teachers Box</span>
     <button class="pill pill--gold">Add to bag</button>
   </div>
 </form>
@@ -286,10 +361,10 @@
   </div>
 </footer>
 
-<script>window.ALORA = { csrf: "97436e0a542ef7ff1dc234093074066d472c4ea6ae4090bc562598ad4e27138e" };</script>
+<script>window.ALORA = { csrf: "aee2b1b37f05573d144c37474ee82b1df1bd6f2eb13abc3e52156513aae48f0d" };</script>
 <script src="/alora-website/assets/vendor/gsap.min.js?v=1795604637" defer></script>
 <script src="/alora-website/assets/vendor/ScrollTrigger.min.js?v=1795604637" defer></script>
 <script src="/alora-website/assets/vendor/lenis.min.js?v=1795604637" defer></script>
-<script src="/alora-website/assets/js/site.js?v=1795961186" defer></script>
+<script src="/alora-website/assets/js/site.js?v=1795986353" defer></script>
 </body>
 </html>
