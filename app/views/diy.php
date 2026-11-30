@@ -5,9 +5,9 @@ $cents = fn ($slug) => (int) $p[$slug]['price_cents'];
 $piece = fn ($file, $alt) => '<img src="/media/diy/' . e($file) . '.webp" alt="' . e($alt) . '" loading="lazy">';
 $paintCents = $cents('diy-paint-colour');
 $paints = function () use ($paintCents) {
-    $h = '<fieldset class="diy__paints"><legend>Paint colours <span class="muted">(' . money($paintCents) . ' a colour)</span></legend><div>';
+    $h = '<fieldset class="diy__paints"><legend>Paint colours <span class="muted">(' . money($paintCents) . ' a colour)</span></legend><div class="tb__swatches">';
     foreach (DIY_PAINTS as $k => $label) {
-        $h .= '<label class="diy__paint diy__paint--' . $k . '"><input type="checkbox" name="paints[]" value="' . $k . '" data-price="' . $paintCents . '"><span>' . e($label) . '</span></label>';
+        $h .= '<label class="tb__swatch tb__swatch--' . $k . '"><input type="checkbox" name="paints[]" value="' . $k . '" data-price="' . $paintCents . '" data-label="' . e($label) . '"><span>' . e($label) . '</span></label>';
     }
     return $h . '</div></fieldset>';
 };
@@ -26,7 +26,9 @@ $total = fn ($c) => '<p class="diy__total">Total <strong data-diy-total>' . mone
 
   <form class="diy__kit" id="flower" method="post" action="/diy/" data-diy data-base="<?= $cents('diy-flower-kit') ?>" data-per="qty">
     <?= csrf_field() ?><input type="hidden" name="kit" value="flower">
-    <div class="diy__img"><?= img($p['diy-flower-kit']['image'], 'Plaster flower with six paint pots and a brush', '(min-width: 900px) 40vw, 100vw', 'loading="lazy"') ?></div>
+    <div class="diy__img diy__img--pop"><?= img($p['diy-flower-kit']['image'], 'Plaster flower with six paint pots and a brush', '(min-width: 900px) 40vw, 100vw', 'loading="lazy"') ?>
+      <!-- The flower they choose pops up big over the kit photo. -->
+      <figure class="diy__pop" data-diy-pop hidden><img alt=""><figcaption></figcaption></figure></div>
     <div class="diy__body">
       <h2 class="diy__h">Paint-a-Flower kit <span><?= $price('diy-flower-kit') ?></span></h2>
       <p>A plaster flower with six pots of paint and a brush. Choose your flower:</p>
@@ -71,6 +73,7 @@ $total = fn ($c) => '<p class="diy__total">Total <strong data-diy-total>' . mone
       <?= img($p['diy-letter']['image'], 'Plaster letters spelling ALORA, with paints', '(min-width: 900px) 40vw, 100vw', 'loading="lazy" data-diy-photo') ?>
       <!-- Live preview: the typed name in plaster letters (tiles from tools/diy-letters.py). -->
       <div class="diy__word" data-diy-preview hidden aria-live="polite"></div>
+      <div class="diy__picked" data-diy-picked hidden aria-live="polite"></div>
     </div>
     <div class="diy__body">
       <h2 class="diy__h">Letters <span><?= $price('diy-letter') ?> a letter</span></h2>
@@ -86,7 +89,8 @@ $total = fn ($c) => '<p class="diy__total">Total <strong data-diy-total>' . mone
 
   <form class="diy__kit" id="tall" method="post" action="/diy/" data-diy>
     <?= csrf_field() ?><input type="hidden" name="kit" value="tall">
-    <div class="diy__img"><?= img($p['diy-tall-house']['image'], 'Three tall plaster houses with paints', '(min-width: 900px) 40vw, 100vw', 'loading="lazy"') ?></div>
+    <div class="diy__img"><?= img($p['diy-tall-house']['image'], 'Three tall plaster houses with paints', '(min-width: 900px) 40vw, 100vw', 'loading="lazy"') ?>
+      <div class="diy__picked" data-diy-picked hidden aria-live="polite"></div></div>
     <div class="diy__body">
       <h2 class="diy__h">Tall houses <span><?= $price('diy-tall-house') ?> a house</span></h2>
       <p>Choose how many of each house you would like:</p>
@@ -117,6 +121,7 @@ $total = fn ($c) => '<p class="diy__total">Total <strong data-diy-total>' . mone
         </div>
       <?php endforeach ?>
       <?= $paints() ?>
+      <div class="diy__picked" data-diy-picked hidden aria-live="polite"></div>
       <?= $total(0) ?>
       <button class="pill">Add to bag</button>
     </div>

@@ -373,9 +373,42 @@
         c += n * +i.dataset.price;
         i.closest('.diy__piece')?.classList.toggle('is-on', n > 0);
       });
-      $$('input[type=checkbox][data-price]:checked', f).forEach((i) => { c += +i.dataset.price; });
+      const chosen = $$('input[type=checkbox][data-price]:checked', f);
+      chosen.forEach((i) => { c += +i.dataset.price; });
       $('[data-diy-total]', f).textContent = rand(c);
+      // Picked paint colours appear as little pots under the name / houses.
+      const picked = $('[data-diy-picked]', f);
+      if (picked) {
+        const want = chosen.map((i) => i.value);
+        const have = [...picked.children].map((el) => el.dataset.k);
+        if (want.join() !== have.join()) {
+          [...picked.children].forEach((el) => { if (!want.includes(el.dataset.k)) el.remove(); });
+          want.forEach((k, n) => {
+            if (have.includes(k)) return;
+            const dot = document.createElement('span');
+            dot.className = `diy__dot tb__swatch--${k}`;
+            dot.dataset.k = k;
+            dot.title = chosen.find((i) => i.value === k).dataset.label;
+            picked.insertBefore(dot, picked.children[n] || null);
+          });
+        }
+        picked.hidden = !want.length;
+      }
     };
+    // Paint-a-Flower: the chosen flower pops up big over the kit photo.
+    const pop = $('[data-diy-pop]', f);
+    if (pop) {
+      f.addEventListener('change', (e) => {
+        if (e.target.name !== 'flower') return;
+        const lab = e.target.closest('.diy__piece');
+        $('img', pop).src = $('img', lab).currentSrc || $('img', lab).src;
+        $('img', pop).alt = $('span', lab).textContent;
+        $('figcaption', pop).textContent = $('span', lab).textContent;
+        pop.hidden = false;
+        pop.classList.remove('is-in'); void pop.offsetWidth; pop.classList.add('is-in');
+        if (innerWidth < 900) pop.parentNode.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+      });
+    }
     f.addEventListener('input', total);
     f.addEventListener('change', total);
     total();

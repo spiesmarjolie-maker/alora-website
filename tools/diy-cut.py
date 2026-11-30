@@ -79,6 +79,32 @@ def white_balance(cut: Image.Image, mask: np.ndarray) -> Image.Image:
     return img
 
 
+# Brushes are thin and dark on a dark table, so the cut-out drops them: put them back in the whole-kit photo.
+# Segments (x0, y0, x1, y1, width) in source px along handle, ferrule and bristles; table wood inside is still removed.
+BRUSHES = {
+    '01-flower-r50': [(762, 128, 788, 862, 18), (786, 860, 788, 1032, 34), (788, 1028, 790, 1106, 40)],
+    '04-teddy-r30':  [(130, 1110, 1075, 1090, 22), (1070, 1090, 1275, 1088, 44), (1270, 1086, 1364, 1082, 46)],
+}
+# Degrees (counter-clockwise) to turn the whole-kit photo so it stands like the others (paints along the bottom).
+TURN = {'01-flower-r50': 90}
+
+
+def brush_mask(img: Image.Image, segs) -> np.ndarray:
+    from PIL import ImageDraw
+    m = Image.new('L', img.size, 0)
+    d = ImageDraw.Draw(m)
+    for x0, y0, x1, y1, w in segs:
+        d.line([(x0, y0), (x1, y1)], fill=255, width=w)
+        for x, y in ((x0, y0), (x1, y1)):
+            d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=255)
+    rgb = np.array(img).astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    lum = rgb.mean(axis=2)
+    wood = (r - b > 14) & (r - g > 2) & (lum < 120) & (b > r * .25)   # reddish-brown table; black handle, silver, orange tip are not
+    keep = (np.array(m) > 0) & ~wood
+    return ndimage.binary_closing(keep, iterations=2) & (np.array(m) > 0)
+
+
 stems = sys.argv[1:] or [p.stem for p in sorted(SRC.glob('*.png'))]
 for stem in stems:
     img = Image.open(SRC / f'{stem}.png').convert('RGB')
@@ -86,8 +112,22 @@ for stem in stems:
     mask = clean_mask(img, np.array(cut.getchannel('A')))
     cut.putalpha(Image.fromarray(np.where(mask, np.array(cut.getchannel('A')), 0).astype('uint8')))
     cut = white_balance(cut, mask)
-    box = Image.fromarray((mask * 255).astype('uint8')).getbbox()
-    whole = cut.crop(box)
+    kit = cut
+    kmask = mask
+    if stem in BRUSHES:                                    # whole-kit photo only; pieces below stay brush-free
+        bm = brush_mask(img, BRUSHES[stem])
+        kmask = mask | bm
+        rgb = np.array(cut.convert('RGB'))
+        rgb[bm] = np.array(img)[bm]                        # brush pixels straight from the photo
+        alpha = np.where(mask, np.array(cut.getchannel('A')), 0)
+        alpha[bm] = 255
+        a_img = Image.fromarray(alpha.astype('uint8')).filter(ImageFilter.GaussianBlur(0.6))
+        kit = Image.fromarray(rgb)
+        kit.putalpha(a_img)
+    box = Image.fromarray((kmask * 255).astype('uint8')).getbbox()
+    whole = kit.crop(box)
+    if stem in TURN:
+        whole = whole.rotate(TURN[stem], expand=True)
     whole.save(CUT / f'diy-{stem}.png')
     on_backdrop(whole).filter(ImageFilter.UnsharpMask(radius=1.4, percent=50, threshold=3)) \
         .save(SHOP / f'diy-{stem}.jpg', quality=92)

@@ -6,7 +6,7 @@
 // Piece pictures: public/media/diy/{photo}-{n}.webp, made by tools/diy-cut.py.
 const DIY_FLOWERS = ['daisy' => ['Daisy', '01-flower-r50-2'], 'star' => ['Star flower', '02-flower-options-1'],
     'rose' => ['Rose', '02-flower-options-2'], 'lily' => ['Water lily', '02-flower-options-3']];
-const DIY_PAINTS = ['red' => 'Red', 'green' => 'Green', 'yellow' => 'Yellow', 'purple' => 'Purple', 'blue' => 'Blue', 'white' => 'White'];
+const DIY_PAINTS = BOX_COLOURS;   // the Teachers Box colours (app/shop.php)
 const DIY_TALL = ['tall-1' => ['Tall house 1', '06-big-houses-r15-1'], 'tall-2' => ['Tall house 2', '06-big-houses-r15-2'],
     'tall-3' => ['Tall house 3', '06-big-houses-r15-3']];
 // Little houses, grouped as in the owner's photos.

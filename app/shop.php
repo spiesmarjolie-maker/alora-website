@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/mail.php';
 
+// Colours customers pick for a Teachers Box and for DIY paints (owner: "same colours as the Teachers Box").
+const BOX_COLOURS = ['blue' => 'Sky blue', 'purple' => 'Purple', 'green' => 'Green', 'pink' => 'Pink',
+    'white' => 'White', 'yellow' => 'Yellow', 'orange' => 'Orange', 'red' => 'Red', 'peach' => 'Peach',
+    'lightbrown' => 'Light brown', 'brown' => 'Brown', 'darkbrown' => 'Dark brown', 'beige' => 'Beige',
+    'lavender' => 'Lavender', 'lightblue' => 'Light blue', 'turquoise' => 'Turquoise', 'lightgreen' => 'Light green',
+    'olive' => 'Olive green', 'lime' => 'Lime green', 'grey' => 'Grey', 'black' => 'Black', 'gold' => 'Gold',
+    'silver' => 'Silver'];
+
 const PROVINCES = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'North West', 'Northern Cape', 'Western Cape'];
 
 function is_dev(): bool
