@@ -54,8 +54,8 @@ def flat_design(u: str) -> np.ndarray:
         sheet = np.rot90(sheet, 1)
     # Backing colour: the brightest common colour of the sheet (paper), measured per region to undo uneven light.
     lum = sheet.mean(2)
-    paper = cv2.dilate(sheet.astype(np.float32), np.ones((25, 25), np.uint8))   # local max ~ paper colour
-    paper = cv2.GaussianBlur(paper, (0, 0), 25)
+    paper = cv2.dilate(sheet.astype(np.float32), np.ones((71, 71), np.uint8))   # local max ~ paper colour (wide: big leaves)
+    paper = cv2.GaussianBlur(paper, (0, 0), 45)
     dist = np.linalg.norm(sheet - paper, axis=2)
     alpha = np.clip((dist - 18) / 40, 0, 1)
     alpha = cv2.GaussianBlur(alpha.astype(np.float32), (0, 0), 0.8)
@@ -66,23 +66,32 @@ def flat_design(u: str) -> np.ndarray:
     return out.astype(float)
 
 
-def mockup(design: np.ndarray) -> np.ndarray:
+# Wraps sold on a coloured glass (owner): glass tint as RGB.
+TINT = {'u026': (150, 105, 205)}
+
+
+def mockup(design: np.ndarray, tint=None) -> np.ndarray:
     gh, gw, _ = GLASS.shape
     dh, dw, _ = design.shape
     circ = 2 * np.pi * R
-    scale = circ / dw
-    height = dh * scale
-    max_h = (BOTTOM - TOP) * 0.86
-    if height > max_h:                                    # very tall wraps: keep them inside the glass
-        scale *= max_h / height
-        height = max_h
-    y0 = (TOP + BOTTOM) / 2 - height / 2 + 10
+    scale = circ / dw                                     # across: the wrap goes once round the glass
+    # Up: the design starts at the bottom of the glass and runs up it (owner, 30 Nov), stretched up to 35% taller
+    # so short wraps still cover most of the glass; very tall wraps are squeezed to fit.
+    want = (BOTTOM - TOP) * 0.93
+    sy = scale * min(max(want / (dh * scale), 1.0), 1.35) if dh * scale < want else want / dh
+    height = dh * sy
+    y0 = BOTTOM - 6 - height
     out = GLASS.copy()
     ys, xs = np.mgrid[0:gh, 0:gw].astype(float)
     dx = (xs - CX) / R
+    if tint is not None:                                  # coloured glass: tint the body, darker at the edges
+        fade = np.clip((ys - (TOP - 58)) / 26, 0, 1) * np.clip(((BOTTOM + 58) - ys) / 26, 0, 1)
+        edge = np.clip((0.975 - np.abs(dx)) * 40, 0, 1) * np.clip(1 - np.maximum(ys - BOTTOM, 0) / 70 * np.abs(dx) * 2, 0, 1)
+        k = ((0.55 + 0.25 * (1 - np.sqrt(np.clip(1 - dx ** 2, 0, 1)))) * fade * edge)[..., None]
+        out = out * (1 - k) + (out * np.array(tint) / 255) * k
     inside = (np.abs(dx) < 0.995) & (ys >= y0) & (ys < y0 + height)
     theta = np.arcsin(np.clip(dx, -1, 1))
-    v = (ys - y0) / scale
+    v = (ys - y0) / sy
     for back in (True, False):
         # back of the wrap is seen mirrored through the glass, faint; front on top
         ang = (np.pi - theta) if back else theta
@@ -112,6 +121,11 @@ only = set(sys.argv[1:])
 for u in WRAPS:
     if only and u not in only:
         continue
-    img = Image.fromarray(mockup(flat_design(u))).resize((1600, 2000), Image.LANCZOS)
+    d = flat_design(u)
+    if u in TINT:                                         # photo glare on the sheet: bright colourless spots are not print
+        rgb = d[..., :3]
+        glare = (rgb.min(2) > 205) & (rgb.max(2) - rgb.min(2) < 28)
+        d[..., 3] = np.where(glare, 0, d[..., 3])
+    img = Image.fromarray(mockup(d, TINT.get(u))).resize((1600, 2000), Image.LANCZOS)
     img.save(SHOP / f'wrap-{u}.jpg', quality=92)
     print(u, flush=True)

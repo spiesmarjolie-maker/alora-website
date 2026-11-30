@@ -128,7 +128,7 @@ def add_pots(poster: np.ndarray, stem: str) -> None:
 
 
 # Degrees to turn a framed photo (counter-clockwise) so it lies flat; Houbart's lid stands upright in its poster.
-TURN = {'tb-lid-houbart': 92}
+TURN = {'tb-lid-houbart': 92, 'unsorted-u099-1': -90}
 
 # Shown as a neat framed photo instead of a cut-out.
 FRAMED = {
@@ -157,6 +157,11 @@ FRAMED = {
     'xmas-paint-cookie-box':          ('u118-1.png', (512, 420, 1008, 802)),
     'xmas-bauble-painting-kit':       ('u118-1.png', (40, 955, 498, 1204)),
     'xmas-miniature-house-kit':       ('u118-1.png', (514, 975, 1012, 1220)),
+    # Unsorted photos where the cut-out ate detail (clear plastic, prints): the real photo, cropped to the item.
+    'unsorted-u069-1':                ('u069-1.jpg', (30, 420, 3000, 3360)),
+    'unsorted-u079-1':                ('u079-1.jpg', (300, 650, 3750, 2000)),
+    'unsorted-u087-1':                ('u087-1.jpg', (40, 620, 3000, 3400)),
+    'unsorted-u099-1':                ('u099-1.jpg', (760, 820, 2300, 3520)),
     'tb-lid-houbart':                 ('u003-1.webp', (678, 292, 988, 754)),
     'tb-lid-elma':                    ('u006-1.jpg', (1302, 42, 1878, 598)),
     'tb-lid-spies':                   ('u006-1.jpg', (1302, 686, 1878, 1136)),
