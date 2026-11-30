@@ -145,6 +145,13 @@ FRAMED = {
     'diy-miniature-house-kit':        ('u121-1.png', (28, 1018, 350, 1256)),
     'diy-cookie-decorating-kit':      ('u121-1.png', (370, 1020, 690, 1258)),
     # Painted Teachers Box lids: the lid is clear plastic, so a cut-out keeps only floating paint. Show the lid photo.
+    # Valentine's boxes (owner: up the quality or remove): the cut-outs dropped masks, games and balloons, so the
+    # real photos are shown whole (everything that is in the box).
+    'unsorted-u020-1':                ('u020-1.jpg', (90, 120, 2910, 3880)),
+    'unsorted-u021-1':                ('u021-1.jpg', (90, 120, 2910, 3880)),
+    'unsorted-u022-1':                ('u022-1.jpg', (58, 78, 1886, 2514)),
+    'unsorted-u023-1':                ('u023-1.jpg', (90, 120, 2910, 3880)),
+    'unsorted-u024-1':                ('u024-1.jpg', (90, 120, 2910, 3880)),
     'tb-lid-houbart':                 ('u003-1.webp', (678, 292, 988, 754)),
     'tb-lid-elma':                    ('u006-1.jpg', (1302, 42, 1878, 598)),
     'tb-lid-spies':                   ('u006-1.jpg', (1302, 686, 1878, 1136)),
