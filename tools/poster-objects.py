@@ -152,6 +152,11 @@ FRAMED = {
     'unsorted-u022-1':                ('u022-1.jpg', (58, 78, 1886, 2514)),
     'unsorted-u023-1':                ('u023-1.jpg', (90, 120, 2910, 3880)),
     'unsorted-u024-1':                ('u024-1.jpg', (90, 120, 2910, 3880)),
+    # Christmas DIY kits (owner: "include the box"): the whole kit in its box, cropped above the poster titles.
+    'xmas-cookie-decorating-kit':     ('u118-1.png', (18, 418, 512, 772)),
+    'xmas-paint-cookie-box':          ('u118-1.png', (512, 420, 1008, 802)),
+    'xmas-bauble-painting-kit':       ('u118-1.png', (40, 955, 498, 1204)),
+    'xmas-miniature-house-kit':       ('u118-1.png', (514, 975, 1012, 1220)),
     'tb-lid-houbart':                 ('u003-1.webp', (678, 292, 988, 754)),
     'tb-lid-elma':                    ('u006-1.jpg', (1302, 42, 1878, 598)),
     'tb-lid-spies':                   ('u006-1.jpg', (1302, 686, 1878, 1136)),
