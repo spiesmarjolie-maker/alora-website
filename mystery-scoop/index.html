@@ -11,7 +11,7 @@
 <meta property="og:description" content="Alora Mystery Scoops: a scoop of surprise goodies for R150,00. Choose 1 to 7 scoops.">
 <link rel="preload" href="/alora-website/assets/fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/alora-website/assets/fonts/jost-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/alora-website/assets/css/site.css?v=1795986454">
+<link rel="stylesheet" href="/alora-website/assets/css/site.css?v=1796014454">
 <link rel="icon" href="/alora-website/assets/img/icon.png">
 </head>
 <body class=""><div style="position:sticky;top:0;z-index:9999;background:#1a1612;color:#e8d3a8;font:500 13px/1.4 Jost,system-ui,sans-serif;text-align:center;padding:8px 12px">Preview copy for review: browsing only. Bag, checkout and accounts are switched off.</div>
@@ -38,8 +38,24 @@
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 8h14l-1 12H6z M9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
     <span class="nav__count" data-bag-count hidden>0</span>
   </a>
-  <a class="pill" href="/alora-website/shop/">Shop</a>
+  <a class="pill nav__shop" href="/alora-website/shop/">Shop</a>
+  <button class="nav__bag nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-menu-btn>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
 </header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav aria-label="Menu">
+    <a href="/alora-website/shop/">Shop</a>
+    <a href="/alora-website/product-category/ready-packed-gifts/">Gifts</a>
+    <a href="/alora-website/build-a-box/">Build a Box</a>
+    <a href="/alora-website/mystery-scoop/">Mystery Scoop</a>
+    <a href="/alora-website/teachers-box/">Teachers Box</a>
+    <a href="/alora-website/diy/">DIY</a>
+    <a href="/alora-website/personalised/">Personalised</a>
+    <a href="/alora-website/about/">About</a>
+    <a href="/alora-website/contact/">Contact</a>
+  </nav>
+</div>
 
 <div class="toast" role="status" data-toast></div>
 <main id="main"><section class="page-head page-head--center">
@@ -50,7 +66,7 @@
 
 <section class="sec sec--scoop">
   <form class="scoop" method="post" action="/alora-website/bag/" data-scoop data-each="15000">
-    <input type="hidden" name="csrf" value="8538f7e9fd855a8a6047a4f904b0522c5e1754596c6d975ecc16fc1f4e2e9dfc">    <input type="hidden" name="id" value="182">
+    <input type="hidden" name="csrf" value="2fc8dcce2db368fd67841053e2a97697ea53bb9c5cebf00d5c5124d0ca5328d3">    <input type="hidden" name="id" value="182">
     <input type="hidden" name="action" value="add">
 
     <div class="scoop__art" aria-hidden="true">
@@ -175,10 +191,10 @@
   </div>
 </footer>
 
-<script>window.ALORA = { csrf: "8538f7e9fd855a8a6047a4f904b0522c5e1754596c6d975ecc16fc1f4e2e9dfc" };</script>
+<script>window.ALORA = { csrf: "2fc8dcce2db368fd67841053e2a97697ea53bb9c5cebf00d5c5124d0ca5328d3" };</script>
 <script src="/alora-website/assets/vendor/gsap.min.js?v=1795604637" defer></script>
 <script src="/alora-website/assets/vendor/ScrollTrigger.min.js?v=1795604637" defer></script>
 <script src="/alora-website/assets/vendor/lenis.min.js?v=1795604637" defer></script>
-<script src="/alora-website/assets/js/site.js?v=1795986353" defer></script>
+<script src="/alora-website/assets/js/site.js?v=1796014434" defer></script>
 </body>
 </html>
