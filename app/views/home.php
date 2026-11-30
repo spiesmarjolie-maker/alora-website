@@ -14,7 +14,7 @@ $piece = function (?array $p, string $cls) {
 <div class="loader" data-loader role="status" aria-label="Loading Alora">
   <script>document.documentElement.classList.add('is-loading');
     setTimeout(() => { document.documentElement.classList.remove('is-loading'); document.querySelector('[data-loader]')?.remove(); }, 45000);</script>
-  <img class="loader__logo" src="/assets/img/alora-logo.svg" alt="" width="600" height="600">
+  <img class="loader__logo" src="/assets/img/alora-logo-gold.webp" alt="" width="600" height="600">
   <div class="loader__line"><span data-loader-bar></span></div>
   <p class="loader__pct" data-loader-pct aria-hidden="true">0%</p>
 </div>
@@ -31,7 +31,7 @@ $piece = function (?array $p, string $cls) {
     </div>
     <?php endif ?>
     <div class="film__glow" aria-hidden="true"></div>
-    <img class="film__logo" src="/assets/img/alora-logo.svg" alt="Alora" width="600" height="600" fetchpriority="high">
+    <img class="film__logo" src="/assets/img/alora-logo-gold.webp" alt="Alora" width="600" height="600" fetchpriority="high">
     <?= olive_branch('film__branch') ?>
 
     <div class="film__pieces">
