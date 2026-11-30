@@ -64,15 +64,60 @@ def cover_sticker(px: np.ndarray, cx: int, cy: int, r: int) -> None:
     px[:] = px * (1 - a[..., None]) + colour * a[..., None]
 
 
-# Kits whose price sticker covers part of the kit: the cut-out cannot separate them cleanly, so they are shown
-# as a neat photo of the kit cropped short of the sticker (no sticker, no smears, no poster flowers).
+# Kits whose price sticker covers part of the kit: the sticker and the poster flowers on the kit are removed with
+# LaMa (tools/inpaint.py, local AI fill), so the whole kit is shown. Holes are (cx, cy, r) in poster pixels.
+FILL = {
+    'diy-rhinestone-paint-glass-kit': [(298, 565, 66), (58, 576, 66)],
+    'diy-painted-glass-set':          [(612, 565, 66), (398, 580, 60)],
+    'diy-rhinestone-glass-tumbler':   [(942, 562, 68), (708, 600, 58)],
+    'diy-paint-your-plant-kit':       [(632, 882, 66), (362, 922, 26)],
+    'diy-plaster-flower-kit':         [(948, 882, 64), (718, 900, 40)],
+    'diy-canvas-painting-kit':        [(952, 1222, 66), (720, 1230, 62)],
+}
+
+
+def fill_holes(poster: np.ndarray, box, holes) -> None:
+    """LaMa-fill the holes inside one kit's crop box (with 40 px of context around it)."""
+    from inpaint import fill
+    H, W, _ = poster.shape
+    x0, y0, x1, y1 = box
+    a, b, c, d = max(x0 - 40, 0), max(y0 - 40, 0), min(x1 + 40, W), min(y1 + 40, H)
+    yy, xx = np.mgrid[b:d, a:c]
+    hole = np.zeros((d - b, c - a), bool)
+    for cx, cy, r in holes:
+        hole |= np.hypot(xx - cx, yy - cy) < r
+    poster[b:d, a:c] = fill(poster[b:d, a:c].astype('uint8'), hole)
+
+
+def add_pots(poster: np.ndarray) -> None:
+    """Painted Glass Set: the sticker hid the last two paint pots; finish the row with the green pot recoloured
+    blue and purple (the set's paints run orange, yellow, green, blue, purple like the other glass kit)."""
+    from PIL import ImageDraw
+    x0, y0, x1, y1 = 553, 502, 591, 530                        # green pot with its side tabs (poster px)
+    pot = Image.fromarray(poster[y0:y1, x0:x1].astype('uint8'))
+    hsv = np.array(pot.convert('HSV')).astype(int)
+    paint = hsv[..., 1] > 60
+    img = Image.fromarray(poster.astype('uint8'))
+    m = Image.new('L', pot.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([1, 1, pot.width - 2, pot.height - 2], radius=6, fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(1.2))
+    for k, (hue, lift) in enumerate(((152, 1.25), (192, 1.05)), 1):
+        h = hsv.copy()
+        h[..., 0] = np.where(paint, hue, h[..., 0])
+        h[..., 2] = np.where(paint, np.clip(h[..., 2] * lift, 0, 255), h[..., 2])
+        img.paste(Image.fromarray(h.astype('uint8'), 'HSV').convert('RGB'), (x0, y0 + 26 * k), m)
+    poster[:] = np.asarray(img, float)
+
+
+# Shown as a neat framed photo instead of a cut-out.
 FRAMED = {
-    'diy-rhinestone-paint-glass-kit': ('u121-1.png', (44, 364, 346, 498)),
-    'diy-painted-glass-set':          ('u121-1.png', (386, 358, 551, 604)),
-    'diy-rhinestone-glass-tumbler':   ('u121-1.png', (706, 354, 877, 600)),
-    'diy-paint-your-plant-kit':       ('u121-1.png', (374, 682, 686, 821)),
-    'diy-plaster-flower-kit':         ('u121-1.png', (728, 686, 889, 912)),
-    'diy-canvas-painting-kit':        ('u121-1.png', (718, 1022, 1000, 1159)),
+    # Boxed DIY kits (sticker and poster flowers removed first, see FILL): a cut-out keeps only the glass or pot
+    # and drops the box, so the whole kit photo is shown, cropped tight to the box.
+    'diy-rhinestone-paint-glass-kit': ('u121-1.png', (40, 362, 348, 614)),
+    'diy-painted-glass-set':          ('u121-1.png', (374, 358, 666, 608)),
+    'diy-rhinestone-glass-tumbler':   ('u121-1.png', (690, 352, 1002, 606)),
+    'diy-paint-your-plant-kit':       ('u121-1.png', (372, 680, 688, 928)),
+    'diy-canvas-painting-kit':        ('u121-1.png', (716, 1020, 1002, 1256)),
     # Painted Teachers Box lids: the lid is clear plastic, so a cut-out keeps only floating paint. Show the lid photo.
     'tb-lid-elma':                    ('u006-1.jpg', (1302, 42, 1878, 598)),
     'tb-lid-spies':                   ('u006-1.jpg', (1302, 686, 1878, 1136)),
@@ -102,7 +147,12 @@ only = set(sys.argv[1:])
 for stem, (file, (x0, y0, x1, y1)) in FRAMED.items():
     if only and stem not in only:
         continue
-    crop = upscale(Image.open(SRC / file).convert('RGB').crop((x0, y0, x1, y1)))
+    poster = np.array(Image.open(SRC / file).convert('RGB')).astype(float)
+    if stem in FILL:
+        fill_holes(poster, (x0, y0, x1, y1), FILL[stem])
+        if stem == 'diy-painted-glass-set':
+            add_pots(poster)
+    crop = upscale(Image.fromarray(np.clip(poster[y0:y1, x0:x1], 0, 255).astype('uint8')))
     framed(crop).filter(ImageFilter.UnsharpMask(radius=1.2, percent=40, threshold=3)).save(SHOP / f'{stem}.jpg', quality=92)
     (CUT / f'{stem}.png').unlink(missing_ok=True)          # no cut-out for these
     print(stem, 'framed', flush=True)
@@ -112,8 +162,13 @@ for stem, (file, (x0, y0, x1, y1), stickers) in KITS.items():
     if only and stem not in only:
         continue
     poster = np.array(Image.open(SRC / file).convert('RGB')).astype(float)
-    for cx, cy, r in stickers:
-        cover_sticker(poster, cx, cy, r)
+    if stem in FILL:
+        fill_holes(poster, (x0, y0, x1, y1), FILL[stem])
+        if stem == 'diy-painted-glass-set':
+            add_pots(poster)
+    else:
+        for cx, cy, r in stickers:
+            cover_sticker(poster, cx, cy, r)
     crop = Image.fromarray(np.clip(poster[y0:y1, x0:x1], 0, 255).astype('uint8'))
     crop = upscale(crop)                                   # x4 Real-ESRGAN (crops are ~300 px)
     crop.save(DEBUG / f'{stem}-crop.jpg', quality=90)
