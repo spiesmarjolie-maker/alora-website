@@ -472,7 +472,15 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 
 /* ---- Build a Box ---- */
 .bab { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gut) 7rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-@media (min-width: 900px) { .bab { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); align-items: start; padding-bottom: 4rem; } .bab__side { position: sticky; top: 96px; } }
+/* Box on the left (stays in view), pieces on the right: tapping a piece shows it in the box without scrolling.
+   From iPad width up; on phones the box itself sticks under the nav and the totals follow the pieces. */
+@media (min-width: 640px) { .bab { grid-template-columns: minmax(230px, 340px) minmax(0, 1fr); align-items: start; gap: 1.4rem; }
+  .bab__side { position: sticky; top: 96px; } .bab .bab__grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; } }
+@media (min-width: 900px) { .bab { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 2rem; padding-bottom: 4rem; } .bab__side { top: 96px; } }
+@media (max-width: 639px) { .bab__side { display: contents; } .bab__pick { order: 2; } .bab__sum { order: 3; }
+  .bab .bab__stage { position: sticky; top: 92px; z-index: 6; width: 180px; margin: 0 auto; }
+  .bab .bab__stage::before { content: ""; position: absolute; z-index: -1; left: -100vw; right: -100vw; top: -26px; bottom: -10px;
+    background: var(--ivory); box-shadow: 0 10px 18px -12px rgba(60, 40, 10, .25); } }
 .bab__stage { position: relative; aspect-ratio: 1 / .82; max-width: 380px; margin: 0 auto 1.2rem; }
 .bab__back { position: absolute; left: 8%; right: 8%; top: 30%; bottom: 0; border-radius: 10px; background: linear-gradient(#e8dcc5, #d9c8a8); }
 .bab__lid { position: absolute; left: 4%; right: 4%; top: 10%; height: 15%; border-radius: 10px; background: linear-gradient(#fbf6ec, #efe4cf); box-shadow: 0 10px 20px rgba(80, 56, 20, .12);
@@ -516,7 +524,7 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .bab__bar-txt span { font-size: .85rem; opacity: .8; }
 .bab__bar .pill[disabled], .bab__sum .pill[disabled] { opacity: .45; cursor: not-allowed; }
 @media (min-width: 900px) { .bab__bar { display: none; } }
-@media (max-width: 899px) { .bab__side .pill--block, .tb__side .pill--block { display: none; } .bab__stage { max-width: 300px; } }
+@media (max-width: 899px) { .bab__side .pill--block, .tb__side .pill--block { display: none; } }
 
 /* ---- Home: Build a Box + Mystery Scoop ---- */
 .specials { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gut); display: grid; gap: 16px; }
@@ -603,9 +611,23 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .tb__combo-tag { font-size: .82rem; color: var(--ink-2); }
 .tb__combo-list { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .83rem; color: var(--ink-2); }
 .tb__combo-list li::before { content: "✓ "; color: var(--gold-ink); font-weight: 600; }
-.tb__lids { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+/* Carousel: a swipeable scroll-snap track with arrows, dots and a slow auto-advance that stops once touched. */
+.carousel { position: relative; }
+.carousel__track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+  padding: 2px 2px 6px; overscroll-behavior-x: contain; }
+.carousel__track::-webkit-scrollbar { display: none; }
+.carousel__track > * { flex: 0 0 78%; scroll-snap-align: center; }
+@media (min-width: 640px) { .carousel__track > * { flex-basis: 46%; } }
+.carousel__btn { position: absolute; top: calc(50% - 32px); width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--sand);
+  background: rgba(255, 253, 248, .92); color: var(--black); font: 400 1.6rem/1 var(--serif); cursor: pointer; box-shadow: 0 6px 16px rgba(60, 40, 10, .15);
+  display: grid; place-items: center; padding-bottom: 3px; }
+.carousel__btn--prev { left: -6px; } .carousel__btn--next { right: -6px; }
+.carousel__btn[disabled] { opacity: 0; pointer-events: none; }
+.carousel__dots { display: flex; justify-content: center; gap: 6px; margin-top: .6rem; }
+.carousel__dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--sand); transition: background .3s, transform .3s; }
+.carousel__dots span.is-on { background: var(--gold-ink); transform: scale(1.25); }
 .tb__lid-card { margin: 0; display: grid; gap: 6px; text-align: center; }
-.tb__lid-card img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; border: 1px solid var(--sand); display: block; }
+.tb__lid-card img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 14px; border: 1px solid var(--sand); display: block; }
 .tb__lid-card figcaption { font-size: .8rem; color: var(--ink-2); }
 
 /* ---- DIY paint your own (/diy/) ---- */

@@ -104,13 +104,18 @@ $themes = TB_THEMES;
     <?php if (!empty($lids)): ?>
     <div class="tb__step">
       <h2 class="tb__h"><span>★</span> Boxes we've made for teachers</h2>
-      <div class="tb__lids">
-        <?php foreach ($lids as $l): ?>
-          <figure class="tb__lid-card">
-            <?= img($l['path'], $l['caption'], '(min-width: 900px) 14vw, 42vw', 'loading="lazy"') ?>
-            <figcaption><?= e($l['caption']) ?></figcaption>
-          </figure>
-        <?php endforeach ?>
+      <div class="carousel" data-carousel>
+        <div class="carousel__track tb__lids" data-carousel-track tabindex="0" aria-label="Boxes we've made, swipe for more">
+          <?php foreach ($lids as $l): ?>
+            <figure class="tb__lid-card">
+              <?= img($l['path'], $l['caption'], '(min-width: 900px) 30vw, 75vw', 'loading="lazy"') ?>
+              <figcaption><?= e($l['caption']) ?></figcaption>
+            </figure>
+          <?php endforeach ?>
+        </div>
+        <button type="button" class="carousel__btn carousel__btn--prev" data-carousel-prev aria-label="Previous box">‹</button>
+        <button type="button" class="carousel__btn carousel__btn--next" data-carousel-next aria-label="Next box">›</button>
+        <div class="carousel__dots" data-carousel-dots aria-hidden="true"></div>
       </div>
     </div>
     <?php endif ?>

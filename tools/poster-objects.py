@@ -73,6 +73,12 @@ FILL = {
     'diy-paint-your-plant-kit':       [(632, 882, 66), (362, 922, 26)],
     'diy-plaster-flower-kit':         [(948, 882, 64), (718, 900, 40)],
     'diy-canvas-painting-kit':        [(952, 1222, 66), (720, 1230, 62)],
+    # Teachers Box combos (real photos, u006 collage): the "Combo 1 R250" / "Combo 2 R300" lettering on the lid.
+    'tb-combo-1':                     [(240, 70, 910, 210)],
+    'tb-combo-2':                     [(236, 994, 952, 1160)],
+    'diy-paint-cookie-box':           [(300, 885, 64), (46, 900, 64)],
+    'diy-miniature-house-kit':        [(300, 1215, 64), (40, 1205, 72)],
+    'diy-cookie-decorating-kit':      [(632, 1220, 64), (396, 1214, 62), (460, 1240, 32)],
 }
 
 
@@ -84,16 +90,28 @@ def fill_holes(poster: np.ndarray, box, holes) -> None:
     a, b, c, d = max(x0 - 40, 0), max(y0 - 40, 0), min(x1 + 40, W), min(y1 + 40, H)
     yy, xx = np.mgrid[b:d, a:c]
     hole = np.zeros((d - b, c - a), bool)
-    for cx, cy, r in holes:
-        hole |= np.hypot(xx - cx, yy - cy) < r
+    for h in holes:
+        if len(h) == 4:                                        # rectangle (x0, y0, x1, y1), e.g. lettering
+            hole |= (xx >= h[0]) & (xx < h[2]) & (yy >= h[1]) & (yy < h[3])
+        else:                                                  # circle (cx, cy, r), e.g. a price sticker
+            cx, cy, r = h
+            hole |= np.hypot(xx - cx, yy - cy) < r
     poster[b:d, a:c] = fill(poster[b:d, a:c].astype('uint8'), hole)
 
 
-def add_pots(poster: np.ndarray) -> None:
-    """Painted Glass Set: the sticker hid the last two paint pots; finish the row with the green pot recoloured
-    blue and purple (the set's paints run orange, yellow, green, blue, purple like the other glass kit)."""
+# The sticker hid the last paint pots of a row: finish the row with a real pot from the same row, recoloured.
+# stem: (source pot box in poster px, [(dx, dy, PIL hue 0-255, brightness lift), ...])
+POTS = {
+    # Painted Glass Set: orange, yellow, green, + blue, purple (like the other glass kit)
+    'diy-painted-glass-set':   ((553, 502, 591, 530), [(0, 26, 152, 1.25), (0, 52, 192, 1.05)]),
+    # Miniature House kit: pink, yellow, green, blue, + purple, orange
+    'diy-miniature-house-kit': ((205, 1189, 237, 1232), [(30, 0, 192, 1.1), (60, 0, 16, 1.15)]),
+}
+
+
+def add_pots(poster: np.ndarray, stem: str) -> None:
     from PIL import ImageDraw
-    x0, y0, x1, y1 = 553, 502, 591, 530                        # green pot with its side tabs (poster px)
+    (x0, y0, x1, y1), copies = POTS[stem]
     pot = Image.fromarray(poster[y0:y1, x0:x1].astype('uint8'))
     hsv = np.array(pot.convert('HSV')).astype(int)
     paint = hsv[..., 1] > 60
@@ -101,13 +119,16 @@ def add_pots(poster: np.ndarray) -> None:
     m = Image.new('L', pot.size, 0)
     ImageDraw.Draw(m).rounded_rectangle([1, 1, pot.width - 2, pot.height - 2], radius=6, fill=255)
     m = m.filter(ImageFilter.GaussianBlur(1.2))
-    for k, (hue, lift) in enumerate(((152, 1.25), (192, 1.05)), 1):
+    for dx, dy, hue, lift in copies:
         h = hsv.copy()
         h[..., 0] = np.where(paint, hue, h[..., 0])
         h[..., 2] = np.where(paint, np.clip(h[..., 2] * lift, 0, 255), h[..., 2])
-        img.paste(Image.fromarray(h.astype('uint8'), 'HSV').convert('RGB'), (x0, y0 + 26 * k), m)
+        img.paste(Image.fromarray(h.astype('uint8'), 'HSV').convert('RGB'), (x0 + dx, y0 + dy), m)
     poster[:] = np.asarray(img, float)
 
+
+# Degrees to turn a framed photo (counter-clockwise) so it lies flat; Houbart's lid stands upright in its poster.
+TURN = {'tb-lid-houbart': 92}
 
 # Shown as a neat framed photo instead of a cut-out.
 FRAMED = {
@@ -118,7 +139,13 @@ FRAMED = {
     'diy-rhinestone-glass-tumbler':   ('u121-1.png', (690, 352, 1002, 606)),
     'diy-paint-your-plant-kit':       ('u121-1.png', (372, 680, 688, 928)),
     'diy-canvas-painting-kit':        ('u121-1.png', (716, 1020, 1002, 1256)),
+    'tb-combo-1':                     ('u006-1.jpg', (200, 24, 1050, 940)),
+    'tb-combo-2':                     ('u006-1.jpg', (190, 990, 1010, 1846)),
+    'diy-paint-cookie-box':           ('u121-1.png', (28, 688, 350, 930)),
+    'diy-miniature-house-kit':        ('u121-1.png', (28, 1018, 350, 1256)),
+    'diy-cookie-decorating-kit':      ('u121-1.png', (370, 1020, 690, 1258)),
     # Painted Teachers Box lids: the lid is clear plastic, so a cut-out keeps only floating paint. Show the lid photo.
+    'tb-lid-houbart':                 ('u003-1.webp', (678, 292, 988, 754)),
     'tb-lid-elma':                    ('u006-1.jpg', (1302, 42, 1878, 598)),
     'tb-lid-spies':                   ('u006-1.jpg', (1302, 686, 1878, 1136)),
     'tb-lid-inge':                    ('u006-1.jpg', (1302, 1300, 1878, 1856)),
@@ -150,9 +177,14 @@ for stem, (file, (x0, y0, x1, y1)) in FRAMED.items():
     poster = np.array(Image.open(SRC / file).convert('RGB')).astype(float)
     if stem in FILL:
         fill_holes(poster, (x0, y0, x1, y1), FILL[stem])
-        if stem == 'diy-painted-glass-set':
-            add_pots(poster)
-    crop = upscale(Image.fromarray(np.clip(poster[y0:y1, x0:x1], 0, 255).astype('uint8')))
+        if stem in POTS:
+            add_pots(poster, stem)
+    crop = Image.fromarray(np.clip(poster[y0:y1, x0:x1], 0, 255).astype('uint8'))
+    if stem in TURN:                                       # lay it flat like the others
+        crop = crop.rotate(TURN[stem], resample=Image.BICUBIC, expand=True)
+        w, h = crop.size
+        crop = crop.crop((int(w * .035), int(h * .05), int(w * .965), int(h * .95)))   # drop the rotation corners
+    crop = upscale(crop)
     framed(crop).filter(ImageFilter.UnsharpMask(radius=1.2, percent=40, threshold=3)).save(SHOP / f'{stem}.jpg', quality=92)
     (CUT / f'{stem}.png').unlink(missing_ok=True)          # no cut-out for these
     print(stem, 'framed', flush=True)
@@ -164,8 +196,8 @@ for stem, (file, (x0, y0, x1, y1), stickers) in KITS.items():
     poster = np.array(Image.open(SRC / file).convert('RGB')).astype(float)
     if stem in FILL:
         fill_holes(poster, (x0, y0, x1, y1), FILL[stem])
-        if stem == 'diy-painted-glass-set':
-            add_pots(poster)
+        if stem in POTS:
+            add_pots(poster, stem)
     else:
         for cx, cy, r in stickers:
             cover_sticker(poster, cx, cy, r)
