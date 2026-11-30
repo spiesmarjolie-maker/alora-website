@@ -163,6 +163,8 @@ FRAMED = {
     'unsorted-u087-1':                ('u087-1.jpg', (40, 620, 3000, 3400)),
     'unsorted-u099-1':                ('u099-1.jpg', (760, 820, 2300, 3520)),
     'tb-lid-houbart':                 ('u003-1.webp', (678, 292, 988, 754)),
+    # Starter Set (owner: show the box, not only a lid): open box with its items beside the Mrs. Houbart lid.
+    'tb-starter':                     ('u003-1.webp', (190, 282, 992, 756)),
     'tb-lid-elma':                    ('u006-1.jpg', (1302, 42, 1878, 598)),
     'tb-lid-spies':                   ('u006-1.jpg', (1302, 686, 1878, 1136)),
     'tb-lid-inge':                    ('u006-1.jpg', (1302, 1300, 1878, 1856)),

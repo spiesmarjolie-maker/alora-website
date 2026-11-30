@@ -63,7 +63,7 @@ $P = [
     54 => ['Foot Mask', 20, BE, 'Hydrating foot mask.'],
     55 => ['Perfume & Hand Cream Combo', 30, BEG, 'A perfume and hand cream set. Scents and designs vary, so the one you receive may differ from the photo.'],
     56 => ['Perfume Stick', 20, BE, 'A handy perfume stick.'],
-    57 => ['Highlighters', 0, ST, 'Highlighter. Colours available: green, orange, pink, purple, yellow and blue.', ['Green', 'Orange', 'Pink', 'Purple', 'Yellow', 'Blue']],
+    57 => ['Highlighters', 10, ST, 'Highlighter, R10 each. Colours available: green, orange, pink, purple, yellow and blue.', ['Green', 'Orange', 'Pink', 'Purple', 'Yellow', 'Blue']],
     58 => ['Portable Mini Wipes', 10, BE, 'A pocket pack of mini wipes.'],
     59 => ['Sticky Notes', 15, ST, 'Sticky notes with page flags.'],
     60 => ['Rainbow Hair Clips', 15, AC, 'Rainbow flower hair clips.'],
@@ -117,8 +117,9 @@ $P = [
     120 => ['Crayon Bookmark Set', 120, COMBO, $combo],
     122 => ['Purple Bookmark Set', 120, COMBO, $combo],
     123 => ['Apple Bookmark Set', 120, COMBO, $combo],
+    119 => ['Teacher Appreciation Combo', 180, COMBO, 'Teacher Appreciation Day gift combo: a ruler, staples and a stapler, highlighter, pens, eraser, sharpener, sticky notes, a hair clip, a lip mask and under-eye patches.'],
 ];
-const HIDE = [65];          // owner: no longer in stock
+const HIDE = [65, 115];     // 065: no longer in stock; 115: same combo as 114/117/120/122/123 but its photo has no bookmark
 const MERGE = [48 => 51];   // u048's photo goes onto u051 (one mirror product)
 
 db()->exec('PRAGMA foreign_keys = ON');
@@ -142,6 +143,8 @@ foreach ($P as $u => $row) {
     q("UPDATE products SET name = ?, slug = ?, sku = ?, price_cents = ?, regular_cents = ?, short_desc = ?, options = ?, active = 1,
        updated_at = datetime('now') WHERE id = ?",
         [$name, $slug, 'U' . sprintf('%03d', $u), $rand * 100, $rand * 100, '<p>' . htmlspecialchars($desc) . '</p>', $opts ? json_encode($opts) : null, $pid]);
+    // the "still being named and priced" placeholder from tools/add-unsorted.php no longer applies
+    q("UPDATE products SET description = '' WHERE id = ? AND description LIKE '%still being named and priced%'", [$pid]);
     q('DELETE FROM product_categories WHERE product_id = ?', [$pid]);
     foreach ($cats as $c) q('INSERT INTO product_categories (product_id, category_id) VALUES (?, ?)', [$pid, $cat[$c]]);
     q('UPDATE product_images SET alt = ? WHERE product_id = ?', [$name, $pid]);

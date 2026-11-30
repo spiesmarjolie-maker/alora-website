@@ -85,15 +85,15 @@ function upsert_product(
 }
 
 // 1. Build WebP files for the 4 real painted Teachers Box lids + give Starter Set a real painted-box thumbnail too
-foreach (['tb-lid-houbart', 'tb-lid-elma', 'tb-lid-spies', 'tb-lid-inge'] as $lidStem) {
+foreach (['tb-lid-houbart', 'tb-lid-elma', 'tb-lid-spies', 'tb-lid-inge', 'tb-starter'] as $lidStem) {
     $src = STORAGE . "/enhanced/shop/$lidStem.jpg";
     if (is_file($src)) {
         build_webp($src, "p/$lidStem");
     }
 }
 $starterId = (int) q("SELECT id FROM products WHERE slug = 'teachers-box'")->fetchColumn();
-if ($starterId && is_file(STORAGE . '/enhanced/shop/tb-lid-houbart.jpg')) {
-    set_product_image($starterId, 'tb-lid-houbart', 'Personalised Teachers Stationery Box — Starter Set');
+if ($starterId && is_file(STORAGE . '/enhanced/shop/tb-starter.jpg')) {   // open box beside its lid (owner, 30 Nov)
+    set_product_image($starterId, 'tb-starter', 'Personalised Teachers Stationery Box — Starter Set');
 }
 
 // 2. Add Teachers Box Combo 1 (R250) and Combo 2 (R300) (builder options, no shop category so they behave like teachers-box)
