@@ -45,6 +45,12 @@ function send_reset(string $who, string $email): void
     if (!$u) {
         return;
     }
+    // Without a saved website address the link would be built from the request's Host header, which a
+    // visitor controls: someone could get a real reset link pointing at their own site. Never send one then.
+    if (!setting('site_url') && !is_dev()) {
+        error_log('Alora: password reset not sent, set the website address in admin Settings first');
+        return;
+    }
     $token = bin2hex(random_bytes(32));
     q('DELETE FROM password_resets WHERE who = ? AND user_id = ?', [$who, $u['id']]);
     q('INSERT INTO password_resets VALUES (?, ?, ?, ?)', [hash('sha256', $token), $who, $u['id'], date('Y-m-d H:i:s', time() + 3600)]);

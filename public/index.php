@@ -17,7 +17,8 @@ if ($to = q('SELECT new_path FROM redirects WHERE old_path = ?', [$path])->fetch
 }
 // One canonical form: trailing slash on pages.
 if ($path !== '/' && !str_ends_with($path, '/') && !str_contains(basename($path), '.')) {
-    redirect($path . '/' . (($_SERVER['QUERY_STRING'] ?? '') ? '?' . $_SERVER['QUERY_STRING'] : ''), 301);
+    // Leading slashes/backslashes collapsed: "//evil.com/x" must not become a redirect to another site.
+    redirect('/' . ltrim($path, '/\\') . '/' . (($_SERVER['QUERY_STRING'] ?? '') ? '?' . $_SERVER['QUERY_STRING'] : ''), 301);
 }
 
 // Privacy-friendly stats: one counter per page per day, nothing about the visitor.

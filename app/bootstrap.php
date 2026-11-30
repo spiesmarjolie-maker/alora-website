@@ -16,6 +16,9 @@ session_start();
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
+if ($https) {
+    header('Strict-Transport-Security: max-age=31536000');
+}
 
 // ---- Output helpers ---------------------------------------------------------
 
