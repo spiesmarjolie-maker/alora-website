@@ -59,6 +59,7 @@ $P = [
     49 => ['Makeup Brush Set', 20, BE, 'Mini makeup brush set.'],
     50 => ['Strawberry Lip Gloss', 15, BE, 'Strawberry lip gloss.'],
     51 => ['Compact Mirror', 20, ['bath-body', 'accessories'], 'Pretty mandala compact mirror. Designs vary.'],
+    52 => ['Coconut Face Mask', 15, BE, 'Kiss Beauty coconut serum sheet mask: hydrating, brightening and glowing.'],
     53 => ['Hand Mask', 20, BE, 'Hydrating hand mask.'],
     54 => ['Foot Mask', 20, BE, 'Hydrating foot mask.'],
     55 => ['Perfume & Hand Cream Combo', 30, BEG, 'A perfume and hand cream set. Scents and designs vary, so the one you receive may differ from the photo.'],
