@@ -82,6 +82,7 @@ em { font-style: italic; }
 .nav__links a:hover { color: var(--gold-ink); }
 @media (max-width: 1099px) { .nav__links .nav__wide { display: none; } }   /* About and Contact stay in the footer on tablets */
 .nav__bag { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.nav__count[hidden] { display: none; }
 .nav__count { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--gold-ink); color: #fff;
   font-size: .68rem; font-weight: 500; display: grid; place-items: center; padding: 0 4px; }
 .nav .pill { min-height: 44px; padding: 0 1.2rem; }
@@ -90,6 +91,21 @@ em { font-style: italic; }
 .is-dark-top .nav.is-over-dark .nav__brand { color: var(--gold); }
 .is-dark-top .nav.is-over-dark .pill { background: var(--gold); border-color: var(--gold); color: var(--black); }
 @media (min-width: 860px) { .nav__links { display: flex; } .nav__brand { margin-right: 0; } }
+/* Phones and small tablets: burger opens a full-width ivory menu under the nav. */
+.nav__burger { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; }
+.nav__burger path { transition: d .3s var(--ease); }
+.nav__burger[aria-expanded="true"] path { d: path("M6 6l12 12M18 6L6 18"); }
+.menu { position: fixed; inset: 0; z-index: 49; background: var(--ivory); color: var(--black); padding: 124px var(--gut) 40px; overflow-y: auto;
+  opacity: 0; transform: translateY(-8px); transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.menu.is-open { opacity: 1; transform: none; }
+.menu nav { display: grid; max-width: 520px; margin: 0 auto; }
+.menu a { font: 500 1.6rem/1.2 var(--serif); text-decoration: none; padding: .7rem 0; border-bottom: 1px solid rgba(184, 147, 90, .25); }
+.menu a:hover, .menu a[aria-current] { color: var(--gold-ink); }
+body.menu-open { overflow: hidden; }
+body.menu-open .nav[data-nav] { background: rgba(248, 244, 236, .96); color: var(--black); }
+body.menu-open .nav[data-nav] .nav__brand { color: inherit; } body.menu-open .nav[data-nav] .pill { background: var(--black); border-color: var(--black); color: var(--ivory); }
+@media (max-width: 420px) { .nav__shop { display: none; } .nav { padding-left: 16px; gap: .2rem; } }
+@media (min-width: 860px) { .nav__burger, .menu { display: none; } }
 
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 60; transform: translate(-50%, 140%);
   background: var(--ink); color: var(--ivory); padding: 12px 20px; border-radius: 999px; font-size: .92rem; max-width: calc(100% - 32px);

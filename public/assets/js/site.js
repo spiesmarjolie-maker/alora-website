@@ -451,5 +451,23 @@
     render();
   }
 
+  // ---- Phone menu --------------------------------------------------------------------------------
+  const menuBtn = $('[data-menu-btn]');
+  const menu = $('[data-menu]');
+  if (menuBtn && menu) {
+    $$('a', menu).forEach((a) => { if (a.pathname === location.pathname) a.setAttribute('aria-current', 'page'); });
+    const setMenu = (open) => {
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+      document.body.classList.toggle('menu-open', open);
+      if (open) { menu.hidden = false; requestAnimationFrame(() => menu.classList.add('is-open')); lenis?.stop(); }
+      else { menu.classList.toggle('is-open', false); setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 300); lenis?.start(); }
+    };
+    menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+    matchMedia('(min-width: 860px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
+  }
+
   addEventListener('load', () => ScrollTrigger.refresh());
 })();

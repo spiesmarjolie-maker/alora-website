@@ -45,8 +45,24 @@ $msg = flash();
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 8h14l-1 12H6z M9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
     <span class="nav__count" data-bag-count <?= $count ? '' : 'hidden' ?>><?= $count ?></span>
   </a>
-  <a class="pill" href="/shop/">Shop</a>
+  <a class="pill nav__shop" href="/shop/">Shop</a>
+  <button class="nav__bag nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-menu-btn>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
 </header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav aria-label="Menu">
+    <a href="/shop/">Shop</a>
+    <a href="/product-category/ready-packed-gifts/">Gifts</a>
+    <a href="/build-a-box/">Build a Box</a>
+    <a href="/mystery-scoop/">Mystery Scoop</a>
+    <a href="/teachers-box/">Teachers Box</a>
+    <a href="/diy/">DIY</a>
+    <a href="/personalised/">Personalised</a>
+    <a href="/about/">About</a>
+    <a href="/contact/">Contact</a>
+  </nav>
+</div>
 
 <?php if ($msg): ?><div class="toast is-on" role="status" data-toast><?= e($msg) ?></div><?php else: ?><div class="toast" role="status" data-toast></div><?php endif ?>
 
