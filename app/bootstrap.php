@@ -48,6 +48,17 @@ function img(?string $path, string $alt, string $sizes = '(min-width: 900px) 25v
     return '<img src="/media/' . e($path) . '-600.webp" srcset="' . e($set) . '" sizes="' . e($sizes) . '" alt="' . e($alt) . '" ' . $attrs . '>';
 }
 
+/** A swatch colour for an option name like "Dusty pink" (unknown names get the shop's sand). */
+function colour_hex(string $name): string
+{
+    return [
+        'navy' => '#1f2f6b', 'sky blue' => '#4fb3e8', 'raspberry' => '#d8315b', 'pink' => '#f39ac0', 'orange' => '#f28c28',
+        'yellow' => '#f6d23a', 'green' => '#3bb54a', 'dark green' => '#1d6b3a', 'purple' => '#8a5cc7', 'blue' => '#3f7fd8',
+        'dusty pink' => '#d9a3a8', 'turquoise' => '#43c1c0', 'dark blue' => '#2a3f7a', 'silver' => '#c8c8cc', 'gold' => '#c9a46a',
+        'cream' => '#f1e6cc', 'red' => '#d23b3b', 'black' => '#222222', 'white' => '#ffffff',
+    ][strtolower($name)] ?? '#e8dcc5';
+}
+
 function whatsapp_link(string $text): string
 {
     return 'https://wa.me/' . setting('whatsapp', '27817371752') . '?text=' . rawurlencode($text);
@@ -108,7 +119,7 @@ function flash(?string $msg = null): ?string
 
 // ---- Catalogue --------------------------------------------------------------
 
-const PRODUCT_COLS = 'p.id, p.slug, p.name, p.price_cents, p.regular_cents, p.stock_qty,
+const PRODUCT_COLS = 'p.id, p.slug, p.name, p.price_cents, p.regular_cents, p.stock_qty, p.options,
     (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1) AS image';
 
 function categories(): array
@@ -146,6 +157,20 @@ function bag_count(): int
     return array_sum(bag());
 }
 
+/** A bag key is the product id, or "id|Colour" when the customer chose a colour. Returns [id, colour or null]. */
+function bag_key_parts(int|string $key): array
+{
+    $k = (string) $key;
+    $i = strpos($k, '|');
+    return $i === false ? [(int) $k, null] : [(int) substr($k, 0, $i), substr($k, $i + 1)];
+}
+
+/** The colour choices of a product (empty when it has none). */
+function product_options(array $p): array
+{
+    return !empty($p['options']) ? (json_decode($p['options'], true) ?: []) : [];
+}
+
 /** Bag lines with current prices and stock, quantities capped at what is in stock. */
 function bag_lines(): array
 {
@@ -153,15 +178,27 @@ function bag_lines(): array
     if (!$bag) {
         return [];
     }
-    $ids = implode(',', array_map('intval', array_keys($bag)));
-    $lines = [];
+    $ids = implode(',', array_unique(array_map(fn ($k) => bag_key_parts($k)[0], array_keys($bag))));
+    $byId = [];
     foreach (products("p.id IN ($ids)", [], "p.id DESC", 500, true) as $p) {
-        $qty = $bag[$p['id']];
+        $byId[$p['id']] = $p;
+    }
+    $lines = [];
+    $used = [];                                            // stock is per product, shared by its colours
+    foreach ($bag as $key => $qty) {
+        [$id, $opt] = bag_key_parts($key);
+        $p = $byId[$id] ?? null;
+        if (!$p || ($opt !== null && !in_array($opt, product_options($p), true))) {
+            continue;
+        }
         if ($p['stock_qty'] !== null) {
-            $qty = min($qty, (int) $p['stock_qty']);
+            $qty = min($qty, (int) $p['stock_qty'] - ($used[$id] ?? 0));
         }
         if ($qty > 0) {
-            $lines[] = $p + ['qty' => $qty, 'line_cents' => $qty * $p['price_cents']];
+            $used[$id] = ($used[$id] ?? 0) + $qty;
+            $lines[] = array_merge($p, ['key' => (string) $key, 'option' => $opt,
+                'name' => $opt === null ? $p['name'] : $p['name'] . ' – ' . $opt,
+                'qty' => $qty, 'line_cents' => $qty * $p['price_cents']]);
         }
     }
     return $lines;

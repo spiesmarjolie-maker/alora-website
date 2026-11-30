@@ -22,6 +22,14 @@ function db(): PDO
     if ($fresh) {
         $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
     }
+    // Migrations (PRAGMA user_version): 1 = products.options (JSON list of colour choices).
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 1) {
+        $cols = $pdo->query('PRAGMA table_info(products)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        if (!in_array('options', $cols, true)) {
+            $pdo->exec('ALTER TABLE products ADD COLUMN options TEXT');
+        }
+        $pdo->exec('PRAGMA user_version = 1');
+    }
     return $pdo;
 }
 

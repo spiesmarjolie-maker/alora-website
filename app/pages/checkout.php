@@ -77,9 +77,9 @@ if ($method === 'POST') {
     // If stock changed since they filled the bag, show them before taking money.
     $bag = bag();
     foreach ($lines as $l) {
-        if ($l['qty'] < ($bag[$l['id']] ?? 0)) {
+        if ($l['qty'] < ($bag[$l['key']] ?? 0)) {
             $errors['stock'] = "We only have {$l['qty']} of {$l['name']} left; your bag has been updated.";
-            $_SESSION['bag'][$l['id']] = $l['qty'];
+            $_SESSION['bag'][$l['key']] = $l['qty'];
         }
     }
 

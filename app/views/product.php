@@ -41,6 +41,13 @@ if ($p['price_cents'] <= 0) {
         <form class="pd__buy" method="post" action="/bag/" data-add-form>
           <?= csrf_field() ?>
           <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
+          <?php if ($opts = product_options($p)): ?>
+            <fieldset class="pd__opts"><legend>Choose your colour</legend>
+              <?php foreach ($opts as $o): ?>
+                <label class="opt"><input type="radio" name="option" value="<?= e($o) ?>" required><span class="opt__dot" style="--c: <?= e(colour_hex($o)) ?>"></span><?= e($o) ?></label>
+              <?php endforeach ?>
+            </fieldset>
+          <?php endif ?>
           <label class="qty"><span class="sr">Quantity</span>
             <input type="number" name="qty" value="1" min="1" max="<?= $left ?? 99 ?>" inputmode="numeric">
           </label>

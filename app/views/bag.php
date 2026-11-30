@@ -17,13 +17,13 @@
             <span class="line__unit"><?= money($l['price_cents']) ?> each</span>
           </div>
           <form method="post" action="/bag/" class="line__qty">
-            <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $l['id'] ?>"><input type="hidden" name="action" value="set">
+            <?= csrf_field() ?><input type="hidden" name="key" value="<?= e($l['key']) ?>"><input type="hidden" name="action" value="set">
             <label><span class="sr">Quantity for <?= e($l['name']) ?></span>
               <input type="number" name="qty" value="<?= (int) $l['qty'] ?>" min="0" max="<?= $l['stock_qty'] ?? 99 ?>" onchange="this.form.submit()"></label>
             <noscript><button>Update</button></noscript>
           </form>
           <span class="line__total"><?= money($l['line_cents']) ?></span>
-          <form method="post" action="/bag/"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $l['id'] ?>"><input type="hidden" name="action" value="remove">
+          <form method="post" action="/bag/"><?= csrf_field() ?><input type="hidden" name="key" value="<?= e($l['key']) ?>"><input type="hidden" name="action" value="remove">
             <button class="line__remove" aria-label="Remove <?= e($l['name']) ?>">×</button></form>
         </li>
       <?php endforeach ?>

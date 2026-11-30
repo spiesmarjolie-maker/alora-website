@@ -2,12 +2,34 @@
 // The bag. POST actions: add, set (quantity), remove. Answers JSON to fetch() calls, redirects otherwise.
 if ($method === 'POST') {
     csrf_check();
-    $id = (int) ($_POST['id'] ?? 0);
-    $p = q('SELECT id, name, stock_qty FROM products WHERE id = ? AND active = 1 AND price_cents > 0', [$id])->fetch();
+    // Lines in the bag post their key ("id" or "id|Colour"); add-to-bag posts id (+ option for a colour).
+    if (($key = (string) ($_POST['key'] ?? '')) !== '') {
+        [$id, $opt] = bag_key_parts($key);
+    } else {
+        $id = (int) ($_POST['id'] ?? 0);
+        $opt = trim((string) ($_POST['option'] ?? '')) ?: null;
+    }
+    $p = q('SELECT id, name, stock_qty, options FROM products WHERE id = ? AND active = 1 AND price_cents > 0', [$id])->fetch();
     $bag = bag();
     $msg = null;
+    if ($p && ($opts = product_options($p)) && !in_array($opt, $opts, true)) {
+        $msg = "Please choose a colour for {$p['name']} first.";
+        $p = null;
+    } elseif ($p && !$opts) {
+        $opt = null;
+    }
     if ($p) {
-        $max = $p['stock_qty'] === null ? 99 : (int) $p['stock_qty'];
+        $id = $opt === null ? $id : "$id|$opt";
+        $other = 0;                                        // the same product in other colours shares the stock
+        foreach ($bag as $k => $q) {
+            if ((string) $k !== (string) $id && bag_key_parts($k)[0] === (int) $p['id']) {
+                $other += $q;
+            }
+        }
+        $max = $p['stock_qty'] === null ? 99 : max(0, (int) $p['stock_qty'] - $other);
+        if ($opt !== null) {
+            $p['name'] .= ' – ' . $opt;
+        }
         $want = match ($_POST['action'] ?? 'add') {
             'set' => (int) $_POST['qty'],
             'remove' => 0,
