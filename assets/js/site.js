@@ -451,6 +451,35 @@
     render();
   }
 
+  // ---- Carousels (Teachers Box gallery): arrows, dots, slow auto-advance until the visitor touches it ----
+  $$('[data-carousel]').forEach((car) => {
+    const track = $('[data-carousel-track]', car);
+    const slides = [...track.children];
+    const prev = $('[data-carousel-prev]', car);
+    const next = $('[data-carousel-next]', car);
+    const dots = $('[data-carousel-dots]', car);
+    slides.forEach(() => dots.append(document.createElement('span')));
+    const step = () => slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth;
+    const at = () => Math.round(track.scrollLeft / step());
+    const sync = () => {
+      const i = at(), end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      [...dots.children].forEach((d, k) => d.classList.toggle('is-on', k === i));
+      prev.disabled = i <= 0;
+      next.disabled = end;
+    };
+    const go = (i) => track.scrollTo({ left: Math.max(0, i) * step(), behavior: calm ? 'auto' : 'smooth' });
+    prev.addEventListener('click', () => { stop(); go(at() - 1); });
+    next.addEventListener('click', () => { stop(); go(at() + 1); });
+    track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    let timer = calm ? null : setInterval(() => {
+      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      if (track.getBoundingClientRect().bottom > 0 && track.getBoundingClientRect().top < innerHeight) go(end ? 0 : at() + 1);
+    }, 4200);
+    function stop() { clearInterval(timer); timer = null; }
+    ['pointerdown', 'wheel', 'touchstart', 'focusin'].forEach((ev) => track.addEventListener(ev, stop, { passive: true }));
+    sync();
+  });
+
   // ---- Phone menu --------------------------------------------------------------------------------
   const menuBtn = $('[data-menu-btn]');
   const menu = $('[data-menu]');
