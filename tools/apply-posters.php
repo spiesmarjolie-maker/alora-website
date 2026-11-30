@@ -85,7 +85,7 @@ function upsert_product(
 }
 
 // 1. Build WebP files for the 4 real painted Teachers Box lids + give Starter Set a real painted-box thumbnail too
-foreach (['tb-lid-houbart', 'tb-lid-elma', 'tb-lid-spies', 'tb-lid-inge', 'tb-starter'] as $lidStem) {
+foreach (['tb-lid-houbart', 'tb-lid-elma', 'tb-lid-spies', 'tb-lid-inge', 'tb-starter', 'tb-lid-houbart-2', 'tb-lid-burger', 'tb-lid-labuschagne', 'tb-lid-rulyn', 'tb-lid-spies-2'] as $lidStem) {
     $src = STORAGE . "/enhanced/shop/$lidStem.jpg";
     if (is_file($src)) {
         build_webp($src, "p/$lidStem");

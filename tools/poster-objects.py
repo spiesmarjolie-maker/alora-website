@@ -128,7 +128,8 @@ def add_pots(poster: np.ndarray, stem: str) -> None:
 
 
 # Degrees to turn a framed photo (counter-clockwise) so it lies flat; Houbart's lid stands upright in its poster.
-TURN = {'tb-lid-houbart': 92, 'unsorted-u099-1': -90}
+TURN = {'tb-lid-houbart': 92, 'unsorted-u099-1': -90,
+        'tb-lid-labuschagne': -90, 'tb-lid-houbart-2': 90, 'tb-lid-burger': 90, 'tb-lid-rulyn': -90, 'tb-lid-spies-2': -90}
 
 # Shown as a neat framed photo instead of a cut-out.
 FRAMED = {
@@ -163,8 +164,14 @@ FRAMED = {
     'unsorted-u087-1':                ('u087-1.jpg', (40, 620, 3000, 3400)),
     'unsorted-u099-1':                ('u099-1.jpg', (760, 820, 2300, 3520)),
     'tb-lid-houbart':                 ('u003-1.webp', (678, 292, 988, 754)),
-    # Starter Set (owner: show the box, not only a lid): open box with its items beside the Mrs. Houbart lid.
-    'tb-starter':                     ('u003-1.webp', (190, 282, 992, 756)),
+    # Starter Set: the owner's own flat-lay of what is in the set (WhatsApp 30 Nov, replaces the flyer crop).
+    'tb-starter':                     ('tb-starter-2.png', (295, 655, 805, 1290)),
+    # New painted lids the owner sent on WhatsApp (30 Nov), for the lids carousel.
+    'tb-lid-labuschagne':             ('tb-lid-labuschagne.png', (350, 450, 870, 1260)),
+    'tb-lid-rulyn':                   ('tb-lid-rulyn.png', (610, 215, 1150, 940)),
+    'tb-lid-spies-2':                 ('tb-lid-spies-2.png', (650, 110, 1240, 830)),
+    'tb-lid-houbart-2':               ('tb-lid-houbart-2.png', (330, 350, 1040, 1395)),
+    'tb-lid-burger':                  ('tb-lid-burger.png', (190, 20, 1150, 1595)),
     'tb-lid-elma':                    ('u006-1.jpg', (1302, 42, 1878, 598)),
     'tb-lid-spies':                   ('u006-1.jpg', (1302, 686, 1878, 1136)),
     'tb-lid-inge':                    ('u006-1.jpg', (1302, 1300, 1878, 1856)),

@@ -120,7 +120,12 @@ foreach ($extras as &$p) {
 unset($p);
 
 $lids = [
-    ['path' => 'p/tb-lid-houbart', 'caption' => 'Mrs. Houbart · botanical & dinosaurs'],
+    ['path' => 'p/tb-lid-houbart-2',   'caption' => 'Mrs. Houbart · Gr 1 Teacher, pink roses'],
+    ['path' => 'p/tb-lid-burger',      'caption' => 'Mrs. Burger · Physics & Life Science'],
+    ['path' => 'p/tb-lid-labuschagne', 'caption' => 'Mrs. Labuschagne · Natuurwetenskappe'],
+    ['path' => 'p/tb-lid-rulyn',       'caption' => 'Juffrou Rulyn · ocean blues'],
+    ['path' => 'p/tb-lid-spies-2',     'caption' => 'Ms. Spies · Grade 1 Teacher'],
+    ['path' => 'p/tb-lid-houbart','caption' => 'Mrs. Houbart · botanical & dinosaurs'],
     ['path' => 'p/tb-lid-elma',    'caption' => 'Juffrou Elma · blue roses'],
     ['path' => 'p/tb-lid-spies',   'caption' => 'Juffrou Spies · blue florals'],
     ['path' => 'p/tb-lid-inge',    'caption' => 'Juffrou Inge · bright sunflower'],
