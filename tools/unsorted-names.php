@@ -98,6 +98,7 @@ $P = [
     89 => ['Basic Spa Kit', 80, BEG, 'A basic spa kit with face, hand and foot masks and a spa headband.'],
     90 => ['Cutesy Spa Kit', 120, BEG, 'A cutesy spa kit full of pamper goodies.'],
     91 => ['Bible Journaling Kit', 40, CG, 'Bible journaling kit with stickers, page flags and journaling cards.'],
+    99 => ['Mini Perfume Pouch', 30, BEG, 'A clear zip pouch with mini perfumes and beauty treats. Contents may vary from the photo.'],
     100 => ['Bible Journaling Kit – In the Presence of God', 200, CG, 'Shine Like the Star journal, the 366-day devotional "In the Presence of God" (Izak de Villiers), highlighter, page flags, pens and an eraser.'],
     101 => ['Bible Journaling Kit – In die Teenwoordigheid van God', 200, CG, 'Shine Like the Star journal, the Afrikaans 366-day devotional "In die Teenwoordigheid van God" (Izak de Villiers), highlighter, page flags, pens and an eraser.'],
     102 => ['Bible Journaling Kit 1', 250, CG, 'The devotional "Hope for Each Morning" (Joanna Teigen), a scripture pouch, notebook, page flags, pen, pencil, keyring and a mirror.'],
