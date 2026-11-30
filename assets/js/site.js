@@ -50,11 +50,12 @@
   };
   if (toast.textContent.trim()) toastTimer = setTimeout(() => toast.classList.remove('is-on'), 3200);
 
-  const addToBag = async (id, qty = 1) => {
+  const addToBag = async (id, qty = 1, option = '') => {
     const body = new FormData();
     body.set('csrf', window.ALORA.csrf);
     body.set('id', id);
     body.set('qty', qty);
+    if (option) body.set('option', option);
     try {
       const r = await fetch('/alora-website/bag/', { method: 'POST', body, headers: { Accept: 'application/json' } });
       const j = await r.json();
@@ -75,7 +76,7 @@
   const form = $('[data-add-form]');
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    addToBag(form.id.value, form.qty.value);
+    addToBag(form.id.value, form.qty.value, form.querySelector('input[name=option]:checked')?.value || '');
   });
 
   // ---- Product gallery ------------------------------------------------------
