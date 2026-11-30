@@ -14,7 +14,9 @@ foreach (glob(STORAGE . '/enhanced/chatgpt/*.png') as $keep) {
         continue;                                          // older ChatGPT files (numbered) are not product stems
     }
     foreach (glob(PUBLIC_DIR . "/media/p/$stem-*.webp") as $old) {
-        unlink($old);                                      // build_webp skips files newer than the source
+        if (preg_match('/^' . preg_quote($stem, '/') . '-(cut-)?\d+\.webp$/', basename($old))) {
+            unlink($old);                                  // build_webp skips files newer than the source
+        }                                                  // (not "bollywood-brown-2-*" when doing "bollywood-brown")
     }
     [$w, $h] = build_webp(STORAGE . "/enhanced/shop/$stem.jpg", "p/$stem");
     build_webp(STORAGE . "/enhanced/cutout/$stem.png", "p/$stem-cut");
