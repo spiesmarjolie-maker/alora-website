@@ -78,7 +78,9 @@ $piece = function (?array $p, string $cls) {
 </section>
 
 <!-- 2. New in: cards settle onto the grid as the film lands. -->
-<section class="sec sec--new" id="new">
+<?= deco_defs() ?>
+<section class="sec sec--new has-deco" id="new">
+  <?= deco('new', [[96, 4, -150, 1.3], [91, 13, -105, .9], [99, 18, -170, .7], [2, 55, 20, .8], [-1, 63, 60, 1.1]], 16, 3) ?>
   <header class="sec__head" data-reveal>
     <p class="eyebrow">Just in</p>
     <h2 class="display-sm">New in <em>the shop</em></h2>
@@ -88,8 +90,9 @@ $piece = function (?array $p, string $cls) {
 </section>
 
 <!-- 3. Categories: a sideways walk through the shop, driven by vertical scroll. -->
-<section class="rail" data-rail aria-label="Shop by category">
+<section class="rail has-deco" data-rail aria-label="Shop by category">
   <div class="rail__pin">
+    <?= deco('rail', [[3, 8, 25, 1.2], [9, 4, 70, .8], [97, 86, -160, 1.1], [92, 93, -120, .75]], 18, 5) ?>
     <header class="rail__head">
       <p class="eyebrow">Shop by category</p>
       <h2 class="display-sm">Find <em>your thing</em></h2>
@@ -108,7 +111,8 @@ $piece = function (?array $p, string $cls) {
 
 <!-- 4. Gift sets: the picture stays put while the sets slide past. -->
 <?php if ($gifts): ?>
-<section class="sec sec--gifts">
+<section class="sec sec--gifts has-deco">
+  <?= deco('gifts', [[1, 10, 30, 1.2], [6, 3, 80, .8], [98, 90, -150, 1], [93, 97, -110, .7]], 14, 7) ?>
   <div class="gifts">
     <div class="gifts__media" data-reveal><?= img($gifts[0]['image'], $gifts[0]['name'], '(min-width: 900px) 45vw, 92vw', 'loading="lazy"') ?></div>
     <div class="gifts__copy">
@@ -123,7 +127,8 @@ $piece = function (?array $p, string $cls) {
 <?php endif ?>
 
 <!-- 4b. Build a Box and Mystery Scoop. -->
-<section class="sec sec--specials">
+<section class="sec sec--specials has-deco">
+  <?= deco('specials', [[50, 2, -90, .8], [47, 6, -60, .6], [53, 6, -120, .6]], 10, 9) ?>
   <div class="specials">
     <a class="special" href="/build-a-box/" data-reveal>
       <p class="eyebrow">Made by you, packed by us</p>
@@ -154,7 +159,8 @@ $piece = function (?array $p, string $cls) {
 </section>
 
 <!-- 6. About, in one breath. -->
-<section class="sec sec--about">
+<section class="sec sec--about has-deco">
+  <?= deco('about', [[4, 20, 35, 1.1], [96, 75, -145, 1.1], [8, 85, 10, .8], [92, 12, -170, .8]], 16, 11) ?>
   <div class="about" data-reveal>
     <?= olive_sprig('about__branch') ?>
     <p class="eyebrow">Our story</p>

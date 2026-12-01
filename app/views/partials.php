@@ -65,6 +65,37 @@ function socials(string $class = ''): string
 }
 
 /** A pair of gold olive sprigs with two olives each and a little sparkle: the About page sign-off. */
+/**
+ * Decoration for the light home page sections: gold olive leaves (like the logo's) and twinkling gold glitter.
+ * $leaves: [x%, y%, rotate deg, scale] each. Purely decorative (aria-hidden), placed behind the content.
+ * Needs deco_defs() once on the page.
+ */
+function deco(string $mod, array $leaves, int $glints = 14, int $seed = 1): string
+{
+    mt_srand($seed);
+    $h = '<div class="deco deco--' . $mod . '" aria-hidden="true">';
+    foreach ($leaves as $i => [$x, $y, $r, $s]) {
+        $h .= sprintf('<svg class="deco__leaf" viewBox="-2 -12 40 24" style="--x:%s%%;--y:%s%%;--r:%sdeg;--s:%s;--d:%ss" data-depth="%s"><use href="#gl-leaf"/></svg>',
+            $x, $y, $r, $s, number_format($i * .7, 1), number_format(.4 + $s * .5, 2));
+    }
+    for ($i = 0; $i < $glints; $i++) {
+        $h .= sprintf('<span class="deco__glint" style="--x:%d%%;--y:%d%%;--s:%s;--d:%ss"></span>',
+            mt_rand(2, 98), mt_rand(4, 96), number_format(mt_rand(40, 120) / 100, 2), number_format(mt_rand(0, 40) / 10, 1));
+    }
+    return $h . '</div>';
+}
+
+/** The shared gold leaf for deco(): drawn once, used by every leaf on the page. */
+function deco_defs(): string
+{
+    return <<<'SVG'
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gl-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3b4"/><stop offset=".45" stop-color="#d9b46a"/><stop offset="1" stop-color="#a77d43"/></linearGradient>
+<g id="gl-leaf"><path d="M0 0 C8 -9 24 -10.5 37 0 C24 10.5 8 9 0 0Z" fill="url(#gl-gold)"/><path d="M2 0 C13 -.7 25 -.7 34 0" fill="none" stroke="#a77d43" stroke-width=".8" opacity=".55"/></g>
+</defs></svg>
+SVG;
+}
+
 function olive_sprig(string $class = ''): string
 {
     return str_replace('class="sprig"', 'class="sprig ' . $class . '"', <<<'SVG'

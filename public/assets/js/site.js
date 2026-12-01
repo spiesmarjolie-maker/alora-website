@@ -275,6 +275,16 @@
     });
   }
 
+  // ---- Home decoration: the gold leaves drift a little as the page scrolls (deeper leaves move more) ----
+  if (!calm) {
+    $$('.deco__leaf[data-depth]').forEach((leaf) => {
+      const sec = leaf.closest('.has-deco');
+      const d = 80 * +leaf.dataset.depth;   // the CSS sway uses transform; the drift uses the separate translate property
+      ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top',
+        onUpdate: (st) => { leaf.style.translate = `0 ${(d / 2 - st.progress * d).toFixed(1)}px`; } });
+    });
+  }
+
   // ---- Mystery Scoop: the total follows the number of scoops ----------------
   const rand = (c) => 'R' + (c / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const scoop = $('[data-scoop]');
