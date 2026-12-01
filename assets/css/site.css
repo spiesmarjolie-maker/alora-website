@@ -768,3 +768,6 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .diy__scene--stick { position: sticky; top: 84px; z-index: 5; min-height: 0; margin: .6rem 0 1rem; box-shadow: 0 10px 30px rgba(60, 40, 10, .12); }
 .diy__scene--stick .diy__scene-row img { height: min(var(--hh, 110px), 110px); }
 @media (prefers-reduced-motion: reduce) { .diy__scene-row img { animation: none; } }
+.diy__pop .diy__pop-kit { width: 80%; max-height: none; height: auto; }
+.diy__pop img:first-child { width: 52%; max-height: 52%; }
+.diy__pop { gap: .8rem; }
