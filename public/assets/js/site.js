@@ -284,6 +284,125 @@
     scoop.addEventListener('change', () => { total.textContent = rand(each * +($('input[name=qty]:checked', scoop)?.value || 1)); });
   }
 
+  // ---- Mystery Scoop: scoop it yourself (bowl of gold olives -> mirror tray, one tap = one scoop) ----
+  const play = $('[data-scoop-play]');
+  if (play && scoop) {
+    const pile = $('[data-sp-pile]', play), tool = $('[data-sp-tool]', play), bowl = $('[data-sp-bowl]', play);
+    const go = $('[data-sp-go]', play), undo = $('[data-sp-undo]', play), count = $('[data-sp-count]', play);
+    const dir = bowl.src.replace(/olive-bowl\.webp.*$/, '');
+    const PER = 8, MAX = 7, each = +scoop.dataset.each;
+    // Where olives land on the tray (% of the tray box): a mound that grows from the middle outwards and upwards.
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const spots = [];
+    for (let i = 0; i < PER * MAX; i++) {
+      const layer = i < 34 ? 0 : i < 50 ? 1 : 2;
+      const j = layer === 0 ? i : layer === 1 ? i - 34 : i - 50;
+      const n = [34, 16, 6][layer], spread = [1, .62, .3][layer];
+      const t = Math.sqrt((j + .5) / n), a = j * 2.39996 + layer;
+      spots.push({ x: 50 + Math.cos(a) * t * 34 * spread, y: 54 + Math.sin(a) * t * 22 * spread - layer * 11,
+        r: Math.round(rnd() * 360), img: Math.floor(rnd() * 12), z: Math.round(100 + Math.sin(a) * t * 50) + layer * 100 });
+    }
+    let n = 0, busy = Promise.resolve();
+    const radios = $$('input[name=qty]', scoop);
+    const setQty = (q) => {
+      const r = radios.find((x) => +x.value === Math.max(1, q));
+      if (r && !r.checked) { r.checked = true; scoop.dispatchEvent(new Event('change', { bubbles: true })); }
+    };
+    const show = () => {
+      count.innerHTML = n ? `<strong>${n}</strong> ${n === 1 ? 'scoop' : 'scoops'} on your tray · ${rand(each * n)}`
+        : 'Tap <strong>Scoop!</strong> to fill your tray';
+      go.disabled = n >= MAX;
+      go.textContent = n >= MAX ? '7 is the max' : n ? 'One more scoop' : 'Scoop!';
+      undo.hidden = n < 1;
+    };
+    const box = (el) => { const a = el.getBoundingClientRect(), p = play.getBoundingClientRect(); return { x: a.left - p.left, y: a.top - p.top, w: a.width, h: a.height }; };
+    const olive = (s) => {
+      const o = document.createElement('span');
+      o.className = 'sp__olive';
+      o.style.cssText = `left:${s.x}%;top:${s.y}%;--r:${s.r}deg;z-index:${s.z}`;
+      o.innerHTML = `<img src="${dir}olive-${s.img}.webp" alt="">`;
+      return o;
+    };
+    const sparkle = (x, y) => {
+      for (let i = 0; i < 9; i++) {
+        const s = document.createElement('span');
+        s.className = 'sp__spark';
+        s.style.cssText = `left:${x}px;top:${y}px`;
+        play.append(s);
+        const dx = (Math.random() - .5) * 90, dy = 20 + Math.random() * 80;
+        s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }],
+          { duration: 700 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.4,1)' }).finished.then(() => s.remove());
+      }
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const addScoop = async (quick) => {
+      if (n >= MAX) return;
+      const mine = spots.slice(n * PER, n * PER + PER);
+      n++; show(); setQty(n);
+      if (calm) { mine.forEach((s) => pile.append(olive(s))); return; }
+      const t = box(tool), b = box(bowl), pl = box(pile);
+      const to = (x, y, rot) => `translate(${x - t.x}px, ${y - t.y}px) rotate(${rot}deg)`;
+      const atBowl = to(b.x + b.w * .25, b.y + b.h * .12, -18), dip = to(b.x + b.w * .25, b.y + b.h * .2, -10);
+      const overTray = to(pl.x + pl.w * .22, pl.y - t.h * 1.25, 0), pour = to(pl.x + pl.w * .24, pl.y - t.h * 1.0, -38);
+      const sp = quick ? .55 : 1;
+      const step = (from, toT, ms, easing = 'cubic-bezier(.45,0,.25,1)') =>
+        tool.animate([{ transform: from }, { transform: toT }], { duration: ms * sp, easing, fill: 'forwards' }).finished;
+      const home = 'translate(0,0) rotate(0deg)';
+      await step(home, atBowl, 520);
+      await step(atBowl, dip, 220);
+      tool.classList.add('is-full');
+      await step(dip, overTray, 620);
+      await step(overTray, pour, 300);
+      tool.classList.remove('is-full');
+      const lip = { x: pl.x + pl.w * .24 - t.w * .02, y: pl.y - t.h * .55 };
+      sparkle(lip.x, lip.y);
+      mine.forEach((s, i) => {
+        const o = olive(s);
+        pile.append(o);
+        const tx = pl.x + pl.w * s.x / 100, ty = pl.y + pl.h * s.y / 100;
+        o.animate([
+          { transform: `translate(${lip.x - tx - 0}px, ${lip.y - ty}px) translate(-50%,-80%) rotate(0deg)`, opacity: 0 },
+          { opacity: 1, offset: .15 },
+          { transform: `translate(-50%,-80%) rotate(${s.r}deg)` },
+        ], { duration: 520 * sp, delay: i * 45 * sp, easing: 'cubic-bezier(.5,0,.75,1.15)', fill: 'backwards' });
+      });
+      await wait(260 * sp);
+      await step(pour, home, 650);
+      tool.getAnimations().forEach((a) => a.cancel());
+    };
+    const removeScoop = () => {
+      if (n < 1) return;
+      const os = $$('.sp__olive', pile).slice(-PER);
+      n--; show(); setQty(n);
+      os.forEach((o, i) => (calm ? o.remove()
+        : o.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-140%)' }], { duration: 380, delay: i * 25, fill: 'forwards' }).finished.then(() => o.remove())));
+    };
+    const queue = (fn) => { busy = busy.then(fn).catch(() => {}); return busy; };
+    go.addEventListener('click', () => queue(() => addScoop(false)));
+    bowl.addEventListener('click', () => queue(() => addScoop(false)));
+    undo.addEventListener('click', () => queue(removeScoop));
+    // Picking a number below brings the tray to that many scoops.
+    radios.forEach((r) => r.addEventListener('change', () => {
+      const want = +r.value;
+      queue(async () => {
+        while (n < want) await addScoop(true);
+        while (n > want) { removeScoop(); await wait(120); }
+      });
+    }));
+    show();
+    // #scoops=3 on the link starts with that many scoops on the tray (handy for sharing and checking).
+    const pre = +(location.hash.match(/^#scoops=([1-7])$/) || [])[1];
+    if (pre) {
+      for (let i = 0; i < pre; i++) spots.slice(i * PER, i * PER + PER).forEach((s) => pile.append(olive(s)));
+      n = pre; show(); setQty(n);
+    }
+    // First scoop pours by itself when the tray comes into view, so it is clear what to do.
+    new IntersectionObserver((es, ob) => {
+      if (es[0].isIntersecting) { ob.disconnect(); setTimeout(() => { if (!n) queue(() => addScoop(false)); }, 500); }
+    }, { threshold: .5 }).observe(play);
+  }
+
   // ---- Teachers Box: live lid preview (name, line, colour, design, own picture) and total ----
   const tb = $('[data-tb]');
   if (tb) {

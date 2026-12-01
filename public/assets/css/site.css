@@ -456,8 +456,29 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .scoop { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gut); display: grid; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
 @media (min-width: 900px) { .scoop { grid-template-columns: 1fr 1fr; } }
 .scoop__art { border-radius: 200px 200px 24px 24px; background: radial-gradient(circle at 50% 40%, #fbf3e2, var(--sand)); aspect-ratio: 4 / 4.2; display: grid; place-items: center; overflow: hidden; }
-.scoop__art img { width: 100%; height: 100%; object-fit: cover; }
+.scoop__art:not(.sp) img { width: 100%; height: 100%; object-fit: cover; }
 .scoop__svg { width: 78%; height: auto; filter: drop-shadow(0 18px 24px rgba(80, 56, 20, .18)); }
+/* Scoop it yourself: bowl of gold olives (top left), gold scoop (top right), mirror tray (bottom). */
+.sp { position: relative; display: block; aspect-ratio: 4 / 4.3; user-select: none; -webkit-tap-highlight-color: transparent; }
+.sp img { position: absolute; height: auto; pointer-events: none; }
+.sp__tray { left: 6%; width: 88%; bottom: 13%; filter: drop-shadow(0 14px 18px rgba(80, 56, 20, .16)); }
+.sp__pile { position: absolute; left: 6%; width: 88%; bottom: 13%; aspect-ratio: 900 / 464; pointer-events: none; }
+.sp__bowl { left: 5%; top: 12%; width: 50%; cursor: pointer; pointer-events: auto !important; filter: drop-shadow(0 12px 16px rgba(80, 56, 20, .18)); transition: transform .25s; }
+.sp__bowl:hover { transform: scale(1.02); }
+.sp__tool { position: absolute; left: 56%; top: 24%; width: 40%; aspect-ratio: 520 / 201; transform-origin: 30% 60%; pointer-events: none; z-index: 5; }
+.sp__tool img { left: 0; bottom: 0; width: 100%; transition: opacity .15s; }
+.sp__full { opacity: 0; }
+.sp__tool.is-full .sp__full { opacity: 1; }
+.sp__tool.is-full .sp__empty { opacity: 0; }
+.sp__olive { position: absolute; width: 8.5%; transform: translate(-50%, -80%) rotate(var(--r, 0deg)); }
+.sp__olive img { position: relative; width: 100%; filter: drop-shadow(0 2px 2px rgba(60, 40, 10, .35)); }
+.sp__spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle, #fff6d8, #d9b46a 60%, transparent 70%); pointer-events: none; z-index: 6; }
+.sp__bar { position: absolute; left: 0; right: 0; bottom: 3.5%; display: flex; justify-content: center; align-items: center; gap: 14px; z-index: 7; }
+.sp__go { min-width: 9.5rem; }
+.sp__go:disabled { opacity: .55; cursor: default; }
+.sp__undo { border: 0; background: none; font: inherit; font-size: .85rem; color: var(--gold-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sp__count { position: absolute; left: 0; right: 0; top: 4.5%; margin: 0; text-align: center; font-size: .95rem; color: var(--ink); z-index: 7; }
+.sp__count strong { font-weight: 600; color: var(--gold-ink); }
 .scoop fieldset { border: 0; padding: 0; margin: 0; }
 .scoop__options { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: .4rem; }
 .scoop__opt { position: relative; display: grid; justify-items: center; gap: 2px; padding: 14px 8px; border: 1px solid var(--sand); border-radius: 18px; background: #fffdf8; cursor: pointer; text-align: center; transition: border-color .2s, box-shadow .2s, transform .2s; }
