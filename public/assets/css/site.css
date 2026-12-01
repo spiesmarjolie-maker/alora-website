@@ -771,3 +771,11 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .diy__pop .diy__pop-kit { width: 80%; max-height: none; height: auto; }
 .diy__pop img:first-child { width: 52%; max-height: 52%; }
 .diy__pop { gap: .8rem; }
+@media (max-width: 700px) {
+  .diy__scene--stick { padding: .5rem .4rem; top: 66px; gap: .2rem; }
+  .diy__scene--stick .diy__scene-row { gap: .2rem .35rem; }
+  .diy__scene--stick .diy__scene-row img { height: min(var(--hh, 60px), 60px); }
+  .diy__scene--stick .diy__brush { width: 150px; margin-top: .1rem; }
+}
+.foot__sub a { display: inline-block; }
+.foot__sub a::before { top: 50%; }
