@@ -26,7 +26,7 @@ $curated = function (array $slugs, string $cat, int $n, bool $cutOnly = true) us
 
 // New in: eight pretty pieces across the whole shop, all on the same clean cut-out look.
 $newIn = $chosen(['crystal-gold', 'blue-glass-floral-tumbler', 'majestic-blend', 'in-the-stars-2ml',
-    'silver-glitter-fruit-of-the-spirit-bookmark', 'assorted-small-soaps', 'lip-oils', 'floral-pearl-hair-clips']);
+    'silver-glitter-fruit-of-the-spirit-bookmark', 'assorted-small-soaps', 'floral-pearl-hair-clips', 'pearl-budd']);
 $newIn = array_values(array_filter($newIn, $hasCut));
 foreach (categories() as $c) {
     foreach ($pick($c['slug'], 12) as $p) {
@@ -47,7 +47,7 @@ view('home', [
         'jewellery' => $curated(['golden-flower', 'white-petal-pearl'], 'accessories', 2),
         'nails' => $curated(['plain-love'], 'nails', 1),
         'home' => $curated(['orange-yellow-and-blue-floral-tumbler'], 'home-glow', 1),
-        'bath' => $curated(['charming-rose-3ml'], 'bath-body', 1),
+        'bath' => $curated(['lip-oils'], 'bath-body', 1),
         'book' => $curated(['random-bible-verse-design-plastic-bookmark'], 'christian-girlies', 1),
         'gift' => $curated(['purple-floral-tumbler-and-hairclip'], 'ready-packed-gifts', 1),
     ],
