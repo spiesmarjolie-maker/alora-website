@@ -11,7 +11,7 @@
 <meta property="og:description" content="Alora Mystery Scoops: a scoop of surprise goodies for R150,00. Choose 1 to 7 scoops.">
 <link rel="preload" href="/alora-website/assets/fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/alora-website/assets/fonts/jost-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/alora-website/assets/css/site.css?v=1796024935">
+<link rel="stylesheet" href="/alora-website/assets/css/site.css?v=1796098649">
 <link rel="icon" href="/alora-website/assets/img/icon.png">
 </head>
 <body class=""><div style="position:sticky;top:0;z-index:9999;background:#1a1612;color:#e8d3a8;font:500 13px/1.4 Jost,system-ui,sans-serif;text-align:center;padding:8px 12px">Preview copy for review: browsing only. Bag, checkout and accounts are switched off.</div>
@@ -66,11 +66,25 @@
 
 <section class="sec sec--scoop">
   <form class="scoop" method="post" action="/alora-website/bag/" data-scoop data-each="15000">
-    <input type="hidden" name="csrf" value="df53be86cb0aeb359fc343f70c6d009a22a03d8be4eb248652269ff6ab2adbd1">    <input type="hidden" name="id" value="182">
+    <input type="hidden" name="csrf" value="7ea6cc5dc5adae676c70171b8ebab1272fd53055ff753990de2eabad8de8489a">    <input type="hidden" name="id" value="182">
     <input type="hidden" name="action" value="add">
 
-    <div class="scoop__art" aria-hidden="true">
-      <img src="/alora-website/media/p/mystery-scoop-600.webp" srcset="/alora-website/media/p/mystery-scoop-600.webp 600w, /alora-website/media/p/mystery-scoop-1200.webp 1200w, /alora-website/media/p/mystery-scoop-1600.webp 1600w" sizes="(min-width: 900px) 40vw, 80vw" alt="" >          </div>
+    <!-- Scoop it yourself: each tap carries a scoop of gold olives from the bowl onto the mirror tray
+         (and sets the number of scoops below). Pieces made in Flow: tools/scoop-sprites.py. -->
+    <div class="scoop__art sp" data-scoop-play>
+      <img class="sp__tray" src="/alora-website/assets/img/scoop/mirror-tray.webp" alt="" width="900" height="464">
+      <div class="sp__pile" data-sp-pile aria-hidden="true"></div>
+      <img class="sp__bowl" src="/alora-website/assets/img/scoop/olive-bowl.webp" alt="" width="760" height="595" data-sp-bowl>
+      <div class="sp__tool" data-sp-tool aria-hidden="true">
+        <img class="sp__empty" src="/alora-website/assets/img/scoop/gold-scoop.webp" alt="" width="520" height="146">
+        <img class="sp__full" src="/alora-website/assets/img/scoop/gold-scoop-full.webp" alt="" width="520" height="201">
+      </div>
+      <div class="sp__bar">
+        <button type="button" class="pill pill--gold sp__go" data-sp-go>Scoop!</button>
+        <button type="button" class="sp__undo" data-sp-undo hidden>Tip one back</button>
+      </div>
+      <p class="sp__count" data-sp-count aria-live="polite">Tap <strong>Scoop!</strong> to fill your tray</p>
+    </div>
 
     <div class="scoop__pick">
       <fieldset>
@@ -175,10 +189,10 @@
   </div>
 </footer>
 
-<script>window.ALORA = { csrf: "df53be86cb0aeb359fc343f70c6d009a22a03d8be4eb248652269ff6ab2adbd1" };</script>
+<script>window.ALORA = { csrf: "7ea6cc5dc5adae676c70171b8ebab1272fd53055ff753990de2eabad8de8489a" };</script>
 <script src="/alora-website/assets/vendor/gsap.min.js?v=1795604637" defer></script>
 <script src="/alora-website/assets/vendor/ScrollTrigger.min.js?v=1795604637" defer></script>
 <script src="/alora-website/assets/vendor/lenis.min.js?v=1795604637" defer></script>
-<script src="/alora-website/assets/js/site.js?v=1796024906" defer></script>
+<script src="/alora-website/assets/js/site.js?v=1796098649" defer></script>
 </body>
 </html>
