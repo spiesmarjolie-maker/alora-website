@@ -741,3 +741,4 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 @keyframes deco-twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 40% { opacity: 1; transform: scale(1) rotate(45deg); } 65% { opacity: .5; transform: scale(.8) rotate(60deg); } }
 @media (max-width: 700px) { .deco__sprig { width: calc(110px * var(--s)); } }
 @media (prefers-reduced-motion: reduce) { .deco__sprig, .deco__glint { animation: none; } .deco__glint { opacity: .8; } }
+@media (max-width: 700px) { .deco--about .deco__sprig:nth-of-type(2) { top: 97%; left: 90%; } .deco--about .deco__sprig:nth-of-type(1) { top: 6%; left: 6%; } }
