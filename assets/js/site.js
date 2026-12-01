@@ -163,13 +163,13 @@
     // 3 → 4: the next pieces take their place.
       .to(scene(3), out(), 4.1)
       .to(pieces('a', 'b', 'c'), { autoAlpha: 0, y: -120, stagger: 0.08, duration: 0.8 }, 4.1)
-      .fromTo(pieces('d', 'e', 'f'), { autoAlpha: 0, y: 120, scale: 0.85 },
+      .fromTo(pieces('d', 'e', 'f', 'g'), { autoAlpha: 0, y: 120, scale: 0.85 },
         { autoAlpha: 1, y: 0, scale: 1, stagger: 0.18, duration: 1 }, 4.4)
       .to(scene(4), { autoAlpha: 1, y: 0, duration: 0.6 }, 4.7)
 
     // 4 → 5: the gift arrives in the light.
       .to(scene(4), out(), 5.9)
-      .to(pieces('d', 'e', 'f'), { autoAlpha: 0, y: -120, stagger: 0.08, duration: 0.8 }, 5.9)
+      .to(pieces('d', 'e', 'f', 'g'), { autoAlpha: 0, y: -120, stagger: 0.08, duration: 0.8 }, 5.9)
       .fromTo(pieces('gift'), { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 1.1, ease: 'power3.out' }, 6.1)
       .to(scene(5), { autoAlpha: 1, y: 0, duration: 0.6 }, 6.5)
 
@@ -468,6 +468,8 @@
     const n = clean.replace(/ /g, '').length;
     box.hidden = !n;
     if (photo) photo.hidden = !!n;
+    const brush = $('[data-diy-brush]', f);
+    if (brush) brush.hidden = !n;
     // Letters shrink as the name grows so a whole name fits on one or two lines.
     // Sized so the name fits on one line (letters are ~0.6 as wide as tall); very long names wrap.
     const room = (box.clientWidth || box.parentNode.clientWidth) - 40;
@@ -506,6 +508,29 @@
       const chosen = $$('input[type=checkbox][data-price]:checked', f);
       chosen.forEach((i) => { c += +i.dataset.price; });
       $('[data-diy-total]', f).textContent = rand(c);
+      // Houses: the chosen ones pop up (up to 3 of each), with the brush and paint colours, like the letters.
+      const scene = $('[data-diy-scene]', f);
+      if (scene) {
+        const row = $('[data-diy-row]', scene);
+        const want = [];
+        $$('input[type=number][data-price]', f).forEach((i) => {
+          const n = Math.min(3, Math.max(0, +i.value || 0));
+          const pic = $('img', i.closest('.diy__piece'));
+          for (let k = 0; k < n; k++) want.push({ key: `${i.name}#${k}`, src: pic.currentSrc || pic.src, alt: pic.alt });
+        });
+        [...row.children].forEach((el) => { if (!want.some((w) => w.key === el.dataset.key)) row.removeChild(el); });
+        want.forEach((w, n) => {
+          if ([...row.children].some((el) => el.dataset.key === w.key)) return;
+          const im = document.createElement('img');
+          im.src = w.src; im.alt = w.alt; im.dataset.key = w.key;
+          im.style.setProperty('--tilt', `${((n * 37) % 7) - 3}deg`);
+          row.insertBefore(im, row.children[n] || null);
+        });
+        row.style.setProperty('--hh', `${Math.max(46, Math.min(170, 520 / Math.max(want.length, 1)))}px`);
+        scene.hidden = !want.length;
+        const photo = $('[data-diy-photo]', f);
+        if (photo) photo.hidden = !!want.length;
+      }
       // Picked paint colours appear as little pots under the name / houses.
       const picked = $('[data-diy-picked]', f);
       if (picked) {
