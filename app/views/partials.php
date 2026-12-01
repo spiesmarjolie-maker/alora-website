@@ -66,32 +66,43 @@ function socials(string $class = ''): string
 
 /** A pair of gold olive sprigs with two olives each and a little sparkle: the About page sign-off. */
 /**
- * Decoration for the light home page sections: gold olive leaves (like the logo's) and twinkling gold glitter.
- * $leaves: [x%, y%, rotate deg, scale] each. Purely decorative (aria-hidden), placed behind the content.
- * Needs deco_defs() once on the page.
+ * Decoration for the light home page sections: gold olive sprigs (like the logo's branch, with gold olives)
+ * and clusters of twinkling gold glitter around them. $sprigs: [x%, y%, rotate deg, scale] each.
+ * Purely decorative (aria-hidden), behind the content. Needs deco_defs() once on the page.
  */
-function deco(string $mod, array $leaves, int $glints = 14, int $seed = 1): string
+function deco(string $mod, array $sprigs, int $glints = 14, int $seed = 1): string
 {
     mt_srand($seed);
     $h = '<div class="deco deco--' . $mod . '" aria-hidden="true">';
-    foreach ($leaves as $i => [$x, $y, $r, $s]) {
-        $h .= sprintf('<svg class="deco__leaf" viewBox="-2 -12 40 24" style="--x:%s%%;--y:%s%%;--r:%sdeg;--s:%s;--d:%ss" data-depth="%s"><use href="#gl-leaf"/></svg>',
-            $x, $y, $r, $s, number_format($i * .7, 1), number_format(.4 + $s * .5, 2));
+    foreach ($sprigs as $i => [$x, $y, $r, $s]) {
+        $h .= sprintf('<svg class="deco__sprig" viewBox="20 30 140 100" style="--x:%s%%;--y:%s%%;--r:%sdeg;--s:%s;--d:%ss" data-depth="%s"><use href="#gl-sprig"/></svg>',
+            $x, $y, $r, $s, number_format($i * .9, 1), number_format(.4 + $s * .4, 2));
+        for ($k = 0; $k < 5; $k++) {                         // glitter spilling around each sprig
+            $h .= sprintf('<span class="deco__glint" style="--x:%s%%;--y:%s%%;--s:%s;--d:%ss"></span>',
+                max(1, min(99, $x + mt_rand(-9, 9))), max(2, min(98, $y + mt_rand(-10, 10))),
+                number_format(mt_rand(60, 150) / 100, 2), number_format(mt_rand(0, 40) / 10, 1));
+        }
     }
     for ($i = 0; $i < $glints; $i++) {
         $h .= sprintf('<span class="deco__glint" style="--x:%d%%;--y:%d%%;--s:%s;--d:%ss"></span>',
-            mt_rand(2, 98), mt_rand(4, 96), number_format(mt_rand(40, 120) / 100, 2), number_format(mt_rand(0, 40) / 10, 1));
+            mt_rand(2, 98), mt_rand(4, 96), number_format(mt_rand(50, 130) / 100, 2), number_format(mt_rand(0, 40) / 10, 1));
     }
     return $h . '</div>';
 }
 
-/** The shared gold leaf for deco(): drawn once, used by every leaf on the page. */
+/** The shared gold sprig for deco(): drawn once, used by every sprig on the page (same leaf layout as olive_sprig()). */
 function deco_defs(): string
 {
     return <<<'SVG'
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="gl-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3b4"/><stop offset=".45" stop-color="#d9b46a"/><stop offset="1" stop-color="#a77d43"/></linearGradient>
-<g id="gl-leaf"><path d="M0 0 C8 -9 24 -10.5 37 0 C24 10.5 8 9 0 0Z" fill="url(#gl-gold)"/><path d="M2 0 C13 -.7 25 -.7 34 0" fill="none" stroke="#a77d43" stroke-width=".8" opacity=".55"/></g>
+<radialGradient id="gl-olive" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fbeec8"/><stop offset=".45" stop-color="#d9b46a"/><stop offset="1" stop-color="#8f6a35"/></radialGradient>
+<g id="gl-leaf"><path d="M0 0 C7 -7.5 21 -9 33 0 C21 9 7 7.5 0 0Z" fill="url(#gl-gold)" stroke="#a77d43" stroke-width=".5"/><path d="M3 0 C12 -.6 22 -.6 30 0" fill="none" stroke="#a77d43" stroke-width=".6" opacity=".6"/></g>
+<g id="gl-sprig"><path d="M150,112 C118,110 70,96 30,52" fill="none" stroke="#b8904f" stroke-width="2" stroke-linecap="round"/>
+<use href="#gl-leaf" transform="translate(133.5 110.0) rotate(-132.2) scale(0.95)"/><use href="#gl-leaf" transform="translate(119.9 107.1) rotate(-203.5) scale(1)"/><use href="#gl-leaf" transform="translate(103.0 101.8) rotate(-121.7) scale(1.08)"/><use href="#gl-leaf" transform="translate(86.7 94.8) rotate(-192.0) scale(1.1)"/><use href="#gl-leaf" transform="translate(70.1 85.6) rotate(-110.0) scale(1.05)"/><use href="#gl-leaf" transform="translate(54.8 74.9) rotate(-180.2) scale(0.95)"/><use href="#gl-leaf" transform="translate(39.7 62.0) rotate(-98.3) scale(0.85)"/><use href="#gl-leaf" transform="translate(30 52) rotate(-132.3) scale(.8)"/>
+<path d="M111.5 104.7 L105.1 114.9 M94.3 98.3 L96.0 86.4" stroke="#b8904f" stroke-width="1.4" fill="none"/>
+<ellipse cx="105.1" cy="117.9" rx="6.2" ry="8" transform="rotate(-327.6 105.1 117.9)" fill="url(#gl-olive)"/><ellipse cx="96.0" cy="89.4" rx="6.2" ry="8" transform="rotate(-171.7 96.0 89.4)" fill="url(#gl-olive)"/>
+<ellipse cx="103.1" cy="115.9" rx="1.6" ry="2.4" fill="#fff8e6" opacity=".8"/><ellipse cx="94.0" cy="87.4" rx="1.6" ry="2.4" fill="#fff8e6" opacity=".8"/></g>
 </defs></svg>
 SVG;
 }
