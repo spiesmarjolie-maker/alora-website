@@ -321,7 +321,7 @@
       const o = document.createElement('span');
       o.className = 'sp__olive';
       o.style.cssText = `left:${s.x}%;top:${s.y}%;--r:${s.r}deg;z-index:${s.z}`;
-      o.innerHTML = `<img src="${dir}olive-${s.img}.webp" alt="">`;
+      o.innerHTML = `<img src="${dir}olive-${s.img}.webp?v=2" alt="">`;
       return o;
     };
     const sparkle = (x, y) => {
