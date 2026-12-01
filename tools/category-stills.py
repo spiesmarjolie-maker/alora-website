@@ -15,12 +15,12 @@ W, H = 900, 1200
 # One hero piece per category (a trio where three upright pieces look good together).
 PICKS = {
     'accessories': ('gold-n-turquoise-bud',),
-    'bath-body': ('unsorted-u066-1',),
-    'christian-girlies': ('unsorted-u100-1',),
-    'creative-corner': ('diy-03-succulents-r50',),
+    'bath-body': ('velvet-petals-fantasy-2ml',),
+    'christian-girlies': ('random-bible-verse-design-plastic-bookmark',),
+    'creative-corner': ('paint-a-pot-kit',),
     'home-glow': ('pink-glass-floral-tumbler', 'purple-glass-fynbos-tumbler', 'blue-glass-floral-tumbler'),
     'nails': ('creamy-rose',),
-    'ready-packed-gifts': ('purple-floral-tumbler-and-hairclip',),
+    'ready-packed-gifts': ('orange-senorita-tumbler-scrunchie-and-bookmark-combo',),
     'stationary-lovers': ('unsorted-u083-1',),
 }
 
@@ -41,7 +41,7 @@ def piece(stem):
         f = MEDIA / f'{stem}-cut-{size}.webp'
         if f.exists():
             im = Image.open(f).convert('RGBA')
-            return im.crop(im.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox())
+            return im.crop(im.getchannel('A').point(lambda a: 255 if a > 120 else 0).getbbox())
     raise SystemExit(f'no cut-out for {stem}')
 
 
