@@ -344,7 +344,7 @@
       const t = box(tool), b = box(bowl), pl = box(pile);
       const to = (x, y, rot) => `translate(${x - t.x}px, ${y - t.y}px) rotate(${rot}deg)`;
       const atBowl = to(b.x + b.w * .25, b.y + b.h * .12, -18), dip = to(b.x + b.w * .25, b.y + b.h * .2, -10);
-      const overTray = to(pl.x + pl.w * .22, pl.y - t.h * 1.25, 0), pour = to(pl.x + pl.w * .24, pl.y - t.h * 1.0, -38);
+      const overTray = to(pl.x + pl.w * .36, pl.y + pl.h * .02 - t.h, -4), pour = to(pl.x + pl.w * .4, pl.y + pl.h * .12 - t.h * .9, -38);
       const sp = quick ? .55 : 1;
       const step = (from, toT, ms, easing = 'cubic-bezier(.45,0,.25,1)') =>
         tool.animate([{ transform: from }, { transform: toT }], { duration: ms * sp, easing, fill: 'forwards' }).finished;
@@ -355,7 +355,7 @@
       await step(dip, overTray, 620);
       await step(overTray, pour, 300);
       tool.classList.remove('is-full');
-      const lip = { x: pl.x + pl.w * .24 - t.w * .02, y: pl.y - t.h * .55 };
+      const lip = { x: pl.x + pl.w * .4 + t.w * .12, y: pl.y + pl.h * .12 + t.h * .35 };
       sparkle(lip.x, lip.y);
       mine.forEach((s, i) => {
         const o = olive(s);
