@@ -41,6 +41,7 @@ $piece = function (?array $p, string $cls) {
       <?= $piece($one($f['home']), 'piece--d') ?>
       <?= $piece($one($f['bath']), 'piece--e') ?>
       <?= $piece($one($f['book']), 'piece--f') ?>
+      <?= $piece($one($f['pens'] ?? []), 'piece--g') ?>
       <?= $piece($one($f['gift']), 'piece--gift') ?>
     </div>
 
@@ -152,7 +153,7 @@ $piece = function (?array $p, string $cls) {
     <h2 class="display-sm">Something <em>uniquely yours.</em></h2>
     <p class="lead">Names, verses, teacher gifts, bridesmaid boxes, tumblers with your own design. Tell us your idea and we'll make it.</p>
     <p class="actions">
-      <a class="pill pill--gold" href="<?= e(whatsapp_link('Hi Alora! I would like something personalised.')) ?>" target="_blank" rel="noopener">WhatsApp your idea</a>
+      <a class="pill pill--gold" href="<?= e(whatsapp_link('Hi Alora! I would like something personalised.')) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>WhatsApp your idea</a>
       <a class="link link--light" href="/personalised/">See what we can do →</a>
     </p>
   </div>

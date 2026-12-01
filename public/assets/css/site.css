@@ -207,6 +207,7 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 /* Phones: pieces stay in the top half so the words below are never covered. */
 .piece--a { left: 5%; top: 13%; } .piece--b { right: 5%; top: 10%; } .piece--c { left: 35%; top: 31%; }
 .piece--d { left: 5%; top: 11%; } .piece--e { right: 5%; top: 16%; } .piece--f { left: 33%; top: 33%; }
+.piece--g { right: 6%; top: 44%; } .piece--g.piece--cut img { max-height: min(18svh, 190px); }
 .piece--gift { left: 50%; top: 46%; width: clamp(180px, 40vw, 380px); transform: translate(-50%, -50%); border-radius: 50%; aspect-ratio: 1; }
 /* Layers: glow (1) < pieces (2) < shade + words (3) < the ivory reveal (4). */
 .film__pieces { z-index: 2; }
@@ -244,6 +245,7 @@ html:not(.js) .film__video { display: none; }
   .film__video { left: -30%; right: auto; width: 130%; }
   .piece--a { left: auto; right: 44%; top: 12%; } .piece--b { right: auto; left: 6%; top: 16%; } .piece--c { left: auto; right: 62%; bottom: 8%; }
   .piece--d { left: auto; right: 46%; top: 10%; } .piece--e { right: auto; left: 5%; top: 30%; } .piece--f { left: auto; right: 58%; bottom: 6%; }
+  .piece--g { right: 44%; top: auto; bottom: 10%; }
   .piece--gift { left: 30%; top: 50%; width: min(30vw, 420px); }
 }
 /* No JavaScript: show the film as a simple stacked intro. */
@@ -742,3 +744,27 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 @media (max-width: 700px) { .deco__sprig { width: calc(110px * var(--s)); } }
 @media (prefers-reduced-motion: reduce) { .deco__sprig, .deco__glint { animation: none; } .deco__glint { opacity: .8; } }
 @media (max-width: 700px) { .deco--about .deco__sprig:nth-of-type(2) { top: 97%; left: 90%; } .deco--about .deco__sprig:nth-of-type(1) { top: 6%; left: 6%; } }
+/* WhatsApp / email icons next to their words. */
+.ico-wa { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; margin-right: .45em; }
+.pill .ico-wa { margin-right: .5em; }
+.foot__actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 1rem; }
+.pill--line { background: transparent; color: var(--ivory); border: 1px solid rgba(217, 180, 106, .55); }
+.pill--line:hover { border-color: var(--gold); color: var(--gold); }
+.foot__sub a { padding-left: .9rem; position: relative; font-size: .92em; opacity: .85; }
+.foot__sub a::before { content: ""; position: absolute; left: 0; top: .62em; width: .4rem; height: 1px; background: var(--gold); }
+
+/* DIY: the chosen flower keeps the kit's paints and brush; chosen houses pop up like the letters. */
+.diy__pop .diy__pop-kit { width: 70%; max-height: 22%; animation: none; filter: drop-shadow(0 8px 10px rgba(60, 40, 10, .2)); }
+.diy__pop img:first-child { max-height: 58%; }
+.diy__brush { display: block; width: min(70%, 320px); height: auto; margin: .4rem auto 0; border-radius: 0 !important; filter: drop-shadow(0 4px 6px rgba(60, 40, 10, .2)); }
+.diy__brush[hidden] { display: none; }
+.diy__img--scene { position: relative; }
+.diy__scene { min-height: 260px; display: flex; flex-direction: column; justify-content: center; gap: .4rem; padding: 1rem .5rem;
+  border-radius: 18px; background: radial-gradient(circle at 50% 40%, #fbf3e2, var(--sand)); }
+.diy__scene[hidden] { display: none; }
+.diy__scene-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: .4rem .6rem; }
+.diy__scene-row img { height: var(--hh, 150px); width: auto; border-radius: 0; transform: rotate(var(--tilt, 0deg));
+  filter: drop-shadow(0 8px 12px rgba(80, 60, 30, .2)); animation: diy-pop .35s cubic-bezier(.2, .9, .3, 1.25) both; }
+.diy__scene--stick { position: sticky; top: 84px; z-index: 5; min-height: 0; margin: .6rem 0 1rem; box-shadow: 0 10px 30px rgba(60, 40, 10, .12); }
+.diy__scene--stick .diy__scene-row img { height: min(var(--hh, 110px), 110px); }
+@media (prefers-reduced-motion: reduce) { .diy__scene-row img { animation: none; } }

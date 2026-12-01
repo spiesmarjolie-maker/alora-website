@@ -73,30 +73,35 @@ $msg = flash();
     <div>
       <p class="foot__brand">ALORA</p>
       <p class="foot__line">Where dreams meet light.<br>Chosen with love in South Africa.</p>
-      <a class="pill pill--gold" href="<?= e(whatsapp_link('Hi Alora! I have a question.')) ?>" target="_blank" rel="noopener">WhatsApp us</a>
+      <p class="foot__actions">
+        <a class="pill pill--gold pill--wa" href="<?= e(whatsapp_link('Hi Alora! I have a question.')) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>WhatsApp us</a>
+        <?php if (setting('email')): ?><a class="pill pill--line" href="mailto:<?= e(setting('email')) ?>"><?= mail_icon() ?>Email us</a><?php endif ?>
+      </p>
       <?= socials('socials--foot') ?>
     </div>
     <div>
       <p class="eyebrow">Shop</p>
       <ul>
-        <?php foreach (array_slice(array_filter(categories(), fn ($c) => $c['n'] > 0), 0, 8) as $c): ?>
+        <?php foreach (array_filter(categories(), fn ($c) => $c['n'] > 0 && $c['slug'] !== 'unsorted') as $c): ?>
           <li><a href="/product-category/<?= e($c['slug']) ?>/"><?= e($c['name']) ?></a></li>
+          <?php if ($c['slug'] === 'creative-corner'): ?><li class="foot__sub"><a href="/diy/">DIY paint your own</a></li><?php endif ?>
+          <?php if ($c['slug'] === 'stationary-lovers'): ?>
+            <li class="foot__sub"><a href="/build-a-box/">Build a Box</a></li>
+            <li class="foot__sub"><a href="/mystery-scoop/">Mystery Scoop</a></li>
+            <li class="foot__sub"><a href="/teachers-box/">Teachers Box</a></li>
+          <?php endif ?>
         <?php endforeach ?>
       </ul>
     </div>
     <div>
       <p class="eyebrow">Help</p>
       <ul>
-        <li><a href="/build-a-box/">Build a Box</a></li>
-        <li><a href="/mystery-scoop/">Mystery Scoop</a></li>
-        <li><a href="/teachers-box/">Teachers Box</a></li>
-        <li><a href="/diy/">DIY paint your own</a></li>
-        <li><a href="/about/">Our story</a></li>
         <li><a href="/contact/">Contact</a></li>
+        <?php if (setting('email')): ?><li><a href="mailto:<?= e(setting('email')) ?>">Email us</a></li><?php endif ?>
         <li><a href="/account/">My account</a></li>
+        <li><a href="/about/">Our story</a></li>
         <li><a href="/terms/">Terms &amp; returns</a></li>
         <li><a href="/privacy/">Privacy (POPIA)</a></li>
-        <li><a href="tel:+<?= e(setting('whatsapp')) ?>"><?= e(setting('phone')) ?></a></li>
       </ul>
     </div>
   </div>

@@ -54,12 +54,12 @@ if ($p['price_cents'] <= 0) {
           <button class="pill pill--lg">Add to bag</button>
         </form>
       <?php endif ?>
-      <a class="link" href="<?= e(whatsapp_link("Hi Alora! I'm interested in: {$p['name']}")) ?>" target="_blank" rel="noopener">Ask about this on WhatsApp →</a>
+      <a class="link" href="<?= e(whatsapp_link("Hi Alora! I'm interested in: {$p['name']}")) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Ask about this on WhatsApp →</a>
 
       <ul class="pd__notes">
         <li>Lovingly packed by hand</li>
         <li><strong>Delivery is not included in the price.</strong> It is added at checkout: <?= delivery_prices() ?>.</li>
-        <li>Want it personalised? <a href="<?= e(whatsapp_link("Hi Alora! Can {$p['name']} be personalised?")) ?>">Just ask</a></li>
+        <li>Want it personalised? <a href="<?= e(whatsapp_link("Hi Alora! Can {$p['name']} be personalised?")) ?>"><?= wa_icon() ?>Just ask</a></li>
       </ul>
 
       <?php if ($p['description']): ?><details class="pd__more" open><summary>Details</summary><div class="prose"><?= $p['description'] ?></div></details><?php endif ?>

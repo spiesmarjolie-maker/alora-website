@@ -43,7 +43,7 @@ $addr = json_decode((string) $order['address_json'], true) ?: [];
       <p class="row"><span><?= e($order['shipping_name']) ?></span><span><?= money((int) $order['shipping_cents']) ?></span></p>
       <p class="row row--total"><span>Total</span><strong><?= money((int) $order['total_cents']) ?></strong></p>
       <p class="muted small"><?= e(implode(', ', array_filter([$addr['locker'] ?? '', $addr['street'] ?? '', $addr['suburb'] ?? '', $addr['city'] ?? '', $addr['postcode'] ?? '']))) ?></p>
-      <a class="link" href="<?= e(whatsapp_link("Hi Alora! A question about order {$order['number']}:")) ?>" target="_blank" rel="noopener">Question about this order? WhatsApp us →</a>
+      <a class="link" href="<?= e(whatsapp_link("Hi Alora! A question about order {$order['number']}:")) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Question about this order? WhatsApp us →</a>
     </aside>
   </div>
 </section>

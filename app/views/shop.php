@@ -39,7 +39,7 @@ $qs = fn (array $over) => $base . '?' . http_build_query(array_filter(array_merg
   <?php if ($items): ?>
     <div class="grid"><?php foreach ($items as $p) echo card($p) ?></div>
   <?php else: ?>
-    <p class="empty">Nothing found. <a href="/shop/">See everything</a> or <a href="<?= e(whatsapp_link('Hi Alora! Do you have ' . $search . '?')) ?>">ask us on WhatsApp</a>.</p>
+    <p class="empty">Nothing found. <a href="/shop/">See everything</a> or <a href="<?= e(whatsapp_link('Hi Alora! Do you have ' . $search . '?')) ?>"><?= wa_icon() ?>ask us on WhatsApp</a>.</p>
   <?php endif ?>
 
   <?php if ($pages > 1): ?>

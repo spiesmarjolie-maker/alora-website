@@ -28,7 +28,7 @@ $total = fn ($c) => '<p class="diy__total">Total <strong data-diy-total>' . mone
     <?= csrf_field() ?><input type="hidden" name="kit" value="flower">
     <div class="diy__img diy__img--pop"><?= img($p['diy-flower-kit']['image'], 'Plaster flower with six paint pots and a brush', '(min-width: 900px) 40vw, 100vw', 'loading="lazy"') ?>
       <!-- The flower they choose pops up big over the kit photo. -->
-      <figure class="diy__pop" data-diy-pop hidden><img alt=""><figcaption></figcaption></figure></div>
+      <figure class="diy__pop" data-diy-pop hidden><img alt=""><img class="diy__pop-kit" src="/media/diy/kit-paints.webp" alt="Six paint pots and a brush"><figcaption></figcaption></figure></div>
     <div class="diy__body">
       <h2 class="diy__h">Paint-a-Flower kit <span><?= $price('diy-flower-kit') ?></span></h2>
       <p>A plaster flower with six pots of paint and a brush. Choose your flower:</p>
@@ -73,11 +73,12 @@ $total = fn ($c) => '<p class="diy__total">Total <strong data-diy-total>' . mone
       <?= img($p['diy-letter']['image'], 'Plaster letters spelling ALORA, with paints', '(min-width: 900px) 40vw, 100vw', 'loading="lazy" data-diy-photo') ?>
       <!-- Live preview: the typed name in plaster letters (tiles from tools/diy-letters.py). -->
       <div class="diy__word" data-diy-preview hidden aria-live="polite"></div>
+      <img class="diy__brush" src="/media/diy/kit-brush.webp" alt="" data-diy-brush hidden>
       <div class="diy__picked" data-diy-picked hidden aria-live="polite"></div>
     </div>
     <div class="diy__body">
       <h2 class="diy__h">Letters <span><?= $price('diy-letter') ?> a letter</span></h2>
-      <p>Spell a name or word in plaster letters to paint.</p>
+      <p>Spell a name or word in plaster letters to paint. Comes with a brush.</p>
       <label class="field"><span>Your letters (A to Z)</span>
         <input name="word" maxlength="40" placeholder="ALORA" autocomplete="off" data-diy-word required></label>
       <p class="muted diy__count" data-diy-count>0 letters</p>
@@ -89,11 +90,13 @@ $total = fn ($c) => '<p class="diy__total">Total <strong data-diy-total>' . mone
 
   <form class="diy__kit" id="tall" method="post" action="/diy/" data-diy>
     <?= csrf_field() ?><input type="hidden" name="kit" value="tall">
-    <div class="diy__img"><?= img($p['diy-tall-house']['image'], 'Three tall plaster houses with paints', '(min-width: 900px) 40vw, 100vw', 'loading="lazy"') ?>
-      <div class="diy__picked" data-diy-picked hidden aria-live="polite"></div></div>
+    <div class="diy__img diy__img--scene"><?= img($p['diy-tall-house']['image'], 'Three tall plaster houses with paints', '(min-width: 900px) 40vw, 100vw', 'loading="lazy" data-diy-photo') ?>
+      <!-- The houses they choose pop up here, with the brush and their paint colours (site.js). -->
+      <div class="diy__scene" data-diy-scene hidden aria-live="polite"><div class="diy__scene-row" data-diy-row></div>
+        <img class="diy__brush" src="/media/diy/kit-brush.webp" alt="A brush"><div class="diy__picked" data-diy-picked hidden></div></div></div>
     <div class="diy__body">
       <h2 class="diy__h">Tall houses <span><?= $price('diy-tall-house') ?> a house</span></h2>
-      <p>Choose how many of each house you would like:</p>
+      <p>Choose how many of each house you would like. Comes with a brush.</p>
       <div class="diy__pieces diy__pieces--big">
         <?php foreach (DIY_TALL as $k => [$label, $file]): ?>
           <label class="diy__piece"><?= $piece($file, $label) ?><span><?= e($label) ?></span>
@@ -110,7 +113,9 @@ $total = fn ($c) => '<p class="diy__total">Total <strong data-diy-total>' . mone
     <?= csrf_field() ?><input type="hidden" name="kit" value="little">
     <div class="diy__body">
       <h2 class="diy__h">Little houses &amp; churches <span><?= $price('diy-little-house') ?> a house</span></h2>
-      <p>Choose how many of each design you would like:</p>
+      <p>Choose how many of each design you would like. Comes with a brush.</p>
+      <div class="diy__scene diy__scene--stick" data-diy-scene hidden aria-live="polite"><div class="diy__scene-row" data-diy-row></div>
+        <img class="diy__brush" src="/media/diy/kit-brush.webp" alt="A brush"><div class="diy__picked" data-diy-picked hidden></div></div>
       <?php foreach (DIY_LITTLE as $group => $items): ?>
         <h3 class="diy__group"><?= e($group) ?></h3>
         <div class="diy__pieces">
@@ -121,7 +126,6 @@ $total = fn ($c) => '<p class="diy__total">Total <strong data-diy-total>' . mone
         </div>
       <?php endforeach ?>
       <?= $paints() ?>
-      <div class="diy__picked" data-diy-picked hidden aria-live="polite"></div>
       <?= $total(0) ?>
       <button class="pill">Add to bag</button>
     </div>

@@ -50,7 +50,7 @@ $each = (int) $scoop['price_cents'];
       <ul class="pd__notes">
         <li>Each scoop is a surprise: no two are the same</li>
         <li>Lovingly packed by hand</li>
-        <li>Questions? <a href="<?= e(whatsapp_link('Hi Alora! I have a question about the Mystery Scoops.')) ?>" target="_blank" rel="noopener">Ask us on WhatsApp</a></li>
+        <li>Questions? <a href="<?= e(whatsapp_link('Hi Alora! I have a question about the Mystery Scoops.')) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Ask us on WhatsApp</a></li>
       </ul>
     </div>
   </form>
