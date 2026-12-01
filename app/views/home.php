@@ -80,7 +80,7 @@ $piece = function (?array $p, string $cls) {
 <!-- 2. New in: cards settle onto the grid as the film lands. -->
 <?= deco_defs() ?>
 <section class="sec sec--new has-deco" id="new">
-  <?= deco('new', [[95, 8, -20, 1.1], [3, 62, 160, .9]], 10, 3) ?>
+  <?= deco('new', [[99, 1, -25, 1], [1, 66, 160, .9]], 10, 3) ?>
   <header class="sec__head" data-reveal>
     <p class="eyebrow">Just in</p>
     <h2 class="display-sm">New in <em>the shop</em></h2>
