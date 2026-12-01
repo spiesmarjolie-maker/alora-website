@@ -277,7 +277,7 @@
 
   // ---- Home decoration: the gold leaves drift a little as the page scrolls (deeper leaves move more) ----
   if (!calm) {
-    $$('.deco__leaf[data-depth]').forEach((leaf) => {
+    $$('.deco__sprig[data-depth]').forEach((leaf) => {
       const sec = leaf.closest('.has-deco');
       const d = 80 * +leaf.dataset.depth;   // the CSS sway uses transform; the drift uses the separate translate property
       ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top',

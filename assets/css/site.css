@@ -723,22 +723,21 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .opt:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; background: #fbf3e2; }
 .opt:has(input:focus-visible) { outline: 2px solid var(--gold-line); outline-offset: 2px; }
 @media (max-width: 520px) { .sp__count { top: 9%; font-size: .85rem; } .sp__bar { gap: 10px; } .sp__go { min-width: 8rem; } }
-/* Home decoration: gold olive leaves and twinkling glitter behind the light sections (partials.php deco()). */
+/* Home decoration: gold olive sprigs and twinkling glitter behind the light sections (partials.php deco()). */
 .has-deco { position: relative; isolation: isolate; }
 .rail__pin { position: relative; }
 .deco { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .rail .deco { z-index: 0; }
 .rail__head, .rail__track { position: relative; z-index: 1; }
-.deco__leaf { position: absolute; left: var(--x); top: var(--y); width: calc(clamp(46px, 6vw, 86px) * var(--s)); height: auto; overflow: visible;
-  transform: translate(-50%, -50%) rotate(var(--r)); filter: drop-shadow(0 6px 8px rgba(120, 86, 30, .18)); opacity: .9;
-  animation: deco-sway 7s ease-in-out var(--d) infinite alternate; }
-@keyframes deco-sway { to { transform: translate(-50%, calc(-50% - 6px)) rotate(calc(var(--r) + 7deg)); } }
-.deco__glint { position: absolute; left: var(--x); top: var(--y); width: calc(12px * var(--s)); aspect-ratio: 1;
-  background: radial-gradient(circle, #fffaf0 0 18%, #e9c77f 35%, transparent 70%);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  opacity: 0; animation: deco-twinkle 4.2s ease-in-out var(--d) infinite; }
-.deco__glint:nth-child(3n) { width: calc(5px * var(--s)); clip-path: none; border-radius: 50%; background: #d9b46a; }
-@keyframes deco-twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 45% { opacity: .95; transform: scale(1) rotate(45deg); } 70% { opacity: .4; } }
-.sec--specials .deco__leaf { opacity: .8; }
-@media (max-width: 700px) { .deco__leaf { width: calc(40px * var(--s)); } .deco__glint:nth-child(n+12) { display: none; } }
-@media (prefers-reduced-motion: reduce) { .deco__leaf, .deco__glint { animation: none; } .deco__glint { opacity: .7; } }
+.deco__sprig { position: absolute; left: var(--x); top: var(--y); width: calc(clamp(120px, 15vw, 230px) * var(--s)); height: auto; overflow: visible;
+  transform: translate(-50%, -50%) rotate(var(--r)); filter: drop-shadow(0 8px 10px rgba(120, 86, 30, .2));
+  animation: deco-sway 8s ease-in-out var(--d) infinite alternate; }
+@keyframes deco-sway { to { transform: translate(-50%, calc(-50% - 5px)) rotate(calc(var(--r) + 4deg)); } }
+.deco__glint { position: absolute; left: var(--x); top: var(--y); width: calc(16px * var(--s)); aspect-ratio: 1;
+  background: radial-gradient(circle, #fffdf5 0 14%, #f0d38f 32%, #c99a4e 50%, transparent 72%);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  opacity: 0; animation: deco-twinkle 3.6s ease-in-out var(--d) infinite; }
+.deco__glint:nth-of-type(3n) { width: calc(6px * var(--s)); clip-path: none; border-radius: 50%; background: radial-gradient(circle, #fff6dc, #d9b46a 70%); box-shadow: 0 0 6px rgba(217, 180, 106, .7); }
+@keyframes deco-twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 40% { opacity: 1; transform: scale(1) rotate(45deg); } 65% { opacity: .5; transform: scale(.8) rotate(60deg); } }
+@media (max-width: 700px) { .deco__sprig { width: calc(110px * var(--s)); } }
+@media (prefers-reduced-motion: reduce) { .deco__sprig, .deco__glint { animation: none; } .deco__glint { opacity: .8; } }
