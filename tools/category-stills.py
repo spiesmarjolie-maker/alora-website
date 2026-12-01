@@ -31,7 +31,7 @@ def backdrop():
     ImageDraw.Draw(glow).ellipse((-250, -150, W + 250, H * .78), fill=255)
     bg.paste(Image.new('RGB', (W, H), '#fbf4e6'), (0, 0), glow.filter(ImageFilter.GaussianBlur(170)))
     floor = Image.new('L', (W, H), 0)                       # a soft table edge so things stand on something
-    ImageDraw.Draw(floor).rectangle((0, int(H * .62), W, H), fill=70)
+    ImageDraw.Draw(floor).rectangle((0, int(H * .55), W, H), fill=70)
     bg.paste(Image.new('RGB', (W, H), '#e2d3b8'), (0, 0), floor.filter(ImageFilter.GaussianBlur(60)))
     return bg
 
@@ -60,10 +60,10 @@ def place(bg, im, cx, base, max_h, max_w):
 for slug, stems in PICKS.items():
     bg = backdrop()
     if len(stems) == 3:
-        place(bg, piece(stems[0]), W * .5, H * .66, H * .46, W * .58)
-        place(bg, piece(stems[1]), W * .27, H * .74, H * .30, W * .40)
-        place(bg, piece(stems[2]), W * .73, H * .74, H * .30, W * .40)
+        place(bg, piece(stems[0]), W * .5, H * .56, H * .40, W * .58)
+        place(bg, piece(stems[1]), W * .27, H * .63, H * .27, W * .38)
+        place(bg, piece(stems[2]), W * .73, H * .63, H * .27, W * .38)
     else:
-        place(bg, piece(stems[0]), W * .5, H * .70, H * .50, W * .72)
+        place(bg, piece(stems[0]), W * .5, H * .62, H * .44, W * .70)
     bg.save(OUT / f'{slug}.jpg', quality=90)
     print(slug)
