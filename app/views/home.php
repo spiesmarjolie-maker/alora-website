@@ -75,6 +75,18 @@ $piece = function (?array $p, string $cls) {
         <p class="actions"><a class="pill pill--gold" href="/product-category/ready-packed-gifts/">Ready packed gifts</a><a class="link" href="/personalised/">Make it personal →</a></p>
       </div>
     </div>
+
+    <!-- While the satin flows, a few pieces pop up onto it (site.js), then the page carries on into New in. -->
+    <?php if (!empty($shelf)): ?>
+    <div class="film__shelf" aria-label="Pieces you'll love">
+      <p class="eyebrow film__shelf-label">Pieces you'll love</p>
+      <div class="film__shelf-row">
+        <?php foreach ($shelf as $p): $cut = is_file(PUBLIC_DIR . "/media/{$p['image']}-cut-600.webp"); ?>
+          <a class="shelf__item" href="/product/<?= e($p['slug']) ?>/"><?= img($cut ? $p['image'] . '-cut' : $p['image'], $p['name'], '(min-width: 900px) 16vw, 40vw') ?><span><?= e($p['name']) ?></span></a>
+        <?php endforeach ?>
+      </div>
+    </div>
+    <?php endif ?>
   </div>
 </section>
 

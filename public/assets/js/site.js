@@ -137,7 +137,7 @@
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut', duration: 1 },
       scrollTrigger: {
-        trigger: film, pin: stage, start: 'top top', end: '+=520%', scrub: 1, anticipatePin: 1,
+        trigger: film, pin: stage, start: 'top top', end: '+=580%', scrub: 1, anticipatePin: 1,
         // The nav is dark glass while it sits over the black film (until the film turns ivory).
         onUpdate: (s) => handOver(s.progress),
         onRefresh: (s) => handOver(s.progress),
@@ -183,7 +183,11 @@
       // Full-screen satin, held for a breath; its lower edge softly melts into ivory so that, when the pin lets
       // go, the silk lifts away with the page and "New in" follows on straight from it with no seam.
       .to('.film__hem', { autoAlpha: 1, duration: 1.2, ease: 'sine.inOut' }, 9.3)
-      .to({}, { duration: 1.6 }, 9.1);
+      // The satin keeps flowing while a few pieces pop up onto it, one after another (owner 2 Dec).
+      .fromTo('.film__shelf-label', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 8.8)
+      .fromTo('.film__shelf .shelf__item', { autoAlpha: 0, y: 90, scale: 0.7 },
+        { autoAlpha: 1, y: 0, scale: 1, stagger: 0.22, duration: 0.7, ease: 'back.out(1.7)' }, 9.0)
+      .to({}, { duration: 2.4 }, 9.1);
     // As the silk scrolls away it drifts a little slower than the page and settles, like fabric lifting off.
     const drape = $('.film__drape', stage);
     if (drape) gsap.fromTo(drape, { yPercent: 0, scale: 1 }, {
@@ -243,7 +247,7 @@
       const to = (t, duration, at) => tl.to(play, { t, duration, ease: 'none', onUpdate: () => { want = play.t; seek(); } }, at);
       to(5.5, 2.4, 0);       // scenes 1–2: the gold light blooms behind the branch
       to(10.0, 5.3, 2.4);    // scenes 3–5: the light holds, warm and dark enough for the words
-      to(15.85, 1.4, 7.7);   // hand-over: light floods the frame and settles into ivory silk
+      to(15.85, 2.9, 7.7);   // hand-over: light floods the frame into ivory silk, still flowing as the pieces pop up
       tl.to(stage, { '--shade': 0, duration: 0.8 }, 7.7); // lift the reading shade off the bright silk
       // The branch film only appears once the visitor starts scrolling.
       tl.fromTo(video, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'sine.out', immediateRender: true }, 0.02);

@@ -55,5 +55,7 @@ view('home', [
     'cats' => array_filter(categories(), fn ($c) => $c['n'] > 0),
     'newIn' => array_slice($newIn, 0, 8),
     'gifts' => $gifts,
+    // Pieces that pop up on the satin while it is still flowing at the end of the film (owner 2 Dec).
+    'shelf' => $curated(['pink-glass-floral-tumbler', 'gold-n-turquoise-bud', 'velvet-petals-fantasy-2ml', 'creamy-rose'], 'home-glow', 4),
     'dark' => true,
 ]);
