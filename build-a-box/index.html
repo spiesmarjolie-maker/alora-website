@@ -11,7 +11,7 @@
 <meta property="og:description" content="Build your own Alora gift box: pick any pieces from the shop and we pack them in a beautiful box for R50,00.">
 <link rel="preload" href="/alora-website/assets/fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/alora-website/assets/fonts/jost-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/alora-website/assets/css/site.css?v=1796165095">
+<link rel="stylesheet" href="/alora-website/assets/css/site.css?v=1796242255">
 <link rel="icon" href="/alora-website/assets/img/icon.png">
 </head>
 <body class=""><div style="position:sticky;top:0;z-index:9999;background:#1a1612;color:#e8d3a8;font:500 13px/1.4 Jost,system-ui,sans-serif;text-align:center;padding:8px 12px">Preview copy for review: browsing only. Bag, checkout and accounts are switched off.</div>
@@ -65,7 +65,7 @@
 </section>
 
 <form class="bab" method="post" action="/alora-website/build-a-box/" data-bab data-box="5000">
-  <input type="hidden" name="csrf" value="1090e74b85c00d514862da418016bc2de442d6d1b84942a1f6df2b08441b8de3">
+  <input type="hidden" name="csrf" value="a1a57d366270f396f6e2e5f3756ff8aeccd1617192c05099dc353bdddd00dade">
   <!-- The box: the chosen pieces drop in behind its front panel. -->
   <aside class="bab__side">
     <div class="bab__stage" aria-hidden="true">
@@ -95,6 +95,7 @@
               <button type="button" class="chip-btn" data-bab-cat="nails" aria-pressed="false">Press-Ons &amp; Nail Essentials</button>
               <button type="button" class="chip-btn" data-bab-cat="ready-packed-gifts" aria-pressed="false">Ready Packed Gifts</button>
               <button type="button" class="chip-btn" data-bab-cat="stationary-lovers" aria-pressed="false">Stationery Lovers</button>
+              <button type="button" class="chip-btn" data-bab-cat="digital-downloads" aria-pressed="false">Digital Downloads</button>
           </nav>
     <div class="bab__grid">
               <label class="bab__item" data-cats="bath-body">
@@ -110,6 +111,14 @@
             data-price="12000" data-img="/alora-website/media/p/unsorted-u123-1-cut-600.webp" data-cut="1">
           <span class="bab__img"><img src="/alora-website/media/p/unsorted-u123-1-600.webp" srcset="/alora-website/media/p/unsorted-u123-1-600.webp 600w, /alora-website/media/p/unsorted-u123-1-1200.webp 1200w, /alora-website/media/p/unsorted-u123-1-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 30vw" alt="Apple Bookmark Set" loading="lazy"></span>
           <span class="bab__name">Apple Bookmark Set</span>
+          <span class="bab__price">R120,00</span>
+          <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>
+        </label>
+              <label class="bab__item" data-cats="digital-downloads">
+          <input type="checkbox" name="items[]" value="334" data-name="Art Therapy Worksheets"
+            data-price="12000" data-img="/alora-website/media/p/art-therapy-worksheets-cover-600.webp" data-cut="0">
+          <span class="bab__img"><img src="/alora-website/media/p/art-therapy-worksheets-cover-600.webp" srcset="/alora-website/media/p/art-therapy-worksheets-cover-600.webp 600w, /alora-website/media/p/art-therapy-worksheets-cover-1200.webp 1200w, /alora-website/media/p/art-therapy-worksheets-cover-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 30vw" alt="Art Therapy Worksheets" loading="lazy"></span>
+          <span class="bab__name">Art Therapy Worksheets</span>
           <span class="bab__price">R120,00</span>
           <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>
         </label>
@@ -1273,6 +1282,14 @@
           <span class="bab__price">R80,00</span>
           <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>
         </label>
+              <label class="bab__item" data-cats="digital-downloads">
+          <input type="checkbox" name="items[]" value="332" data-name="Mindful Colouring Pages"
+            data-price="2000" data-img="/alora-website/media/p/mindful-colouring-pages-cover-600.webp" data-cut="0">
+          <span class="bab__img"><img src="/alora-website/media/p/mindful-colouring-pages-cover-600.webp" srcset="/alora-website/media/p/mindful-colouring-pages-cover-600.webp 600w, /alora-website/media/p/mindful-colouring-pages-cover-1200.webp 1200w, /alora-website/media/p/mindful-colouring-pages-cover-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 30vw" alt="Mindful Colouring Pages" loading="lazy"></span>
+          <span class="bab__name">Mindful Colouring Pages</span>
+          <span class="bab__price">R20,00</span>
+          <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>
+        </label>
               <label class="bab__item" data-cats="christian-girlies">
           <input type="checkbox" name="items[]" value="283" data-name="Mini Bible Journaling Kit"
             data-price="4000" data-img="/alora-website/media/p/unsorted-u088-1-cut-600.webp" data-cut="1">
@@ -1399,6 +1416,22 @@
           <span class="bab__img"><img src="/alora-website/media/p/mushroom-uv-dtf-600.webp" srcset="/alora-website/media/p/mushroom-uv-dtf-600.webp 600w, /alora-website/media/p/mushroom-uv-dtf-1200.webp 1200w, /alora-website/media/p/mushroom-uv-dtf-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 30vw" alt="Mushroom Tumbler" loading="lazy"></span>
           <span class="bab__name">Mushroom Tumbler</span>
           <span class="bab__price">R120,00</span>
+          <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>
+        </label>
+              <label class="bab__item" data-cats="digital-downloads">
+          <input type="checkbox" name="items[]" value="335" data-name="My Calm Corner Workbook"
+            data-price="5500" data-img="/alora-website/media/p/my-calm-corner-workbook-cover-600.webp" data-cut="0">
+          <span class="bab__img"><img src="/alora-website/media/p/my-calm-corner-workbook-cover-600.webp" srcset="/alora-website/media/p/my-calm-corner-workbook-cover-600.webp 600w, /alora-website/media/p/my-calm-corner-workbook-cover-1200.webp 1200w, /alora-website/media/p/my-calm-corner-workbook-cover-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 30vw" alt="My Calm Corner Workbook" loading="lazy"></span>
+          <span class="bab__name">My Calm Corner Workbook</span>
+          <span class="bab__price">R55,00</span>
+          <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>
+        </label>
+              <label class="bab__item" data-cats="digital-downloads">
+          <input type="checkbox" name="items[]" value="333" data-name="My Feelings Pages"
+            data-price="1500" data-img="/alora-website/media/p/my-feelings-pages-cover-600.webp" data-cut="0">
+          <span class="bab__img"><img src="/alora-website/media/p/my-feelings-pages-cover-600.webp" srcset="/alora-website/media/p/my-feelings-pages-cover-600.webp 600w, /alora-website/media/p/my-feelings-pages-cover-1200.webp 1200w, /alora-website/media/p/my-feelings-pages-cover-1600.webp 1600w" sizes="(min-width: 900px) 14vw, 30vw" alt="My Feelings Pages" loading="lazy"></span>
+          <span class="bab__name">My Feelings Pages</span>
+          <span class="bab__price">R15,00</span>
           <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>
         </label>
               <label class="bab__item" data-cats="nails">
@@ -2475,7 +2508,8 @@
                                 <li class="foot__sub"><a href="/alora-website/build-a-box/">Build a Box</a></li>
             <li class="foot__sub"><a href="/alora-website/mystery-scoop/">Mystery Scoop</a></li>
             <li class="foot__sub"><a href="/alora-website/teachers-box/">Teachers Box</a></li>
-                        </ul>
+                            <li><a href="/alora-website/product-category/digital-downloads/">Digital Downloads</a></li>
+                                  </ul>
     </div>
     <div>
       <p class="eyebrow">Help</p>
@@ -2494,10 +2528,10 @@
   </div>
 </footer>
 
-<script>window.ALORA = { csrf: "1090e74b85c00d514862da418016bc2de442d6d1b84942a1f6df2b08441b8de3" };</script>
+<script>window.ALORA = { csrf: "a1a57d366270f396f6e2e5f3756ff8aeccd1617192c05099dc353bdddd00dade" };</script>
 <script src="/alora-website/assets/vendor/gsap.min.js?v=1795604637" defer></script>
 <script src="/alora-website/assets/vendor/ScrollTrigger.min.js?v=1795604637" defer></script>
 <script src="/alora-website/assets/vendor/lenis.min.js?v=1795604637" defer></script>
-<script src="/alora-website/assets/js/site.js?v=1796161161" defer></script>
+<script src="/alora-website/assets/js/site.js?v=1796242255" defer></script>
 </body>
 </html>
