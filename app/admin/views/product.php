@@ -70,6 +70,15 @@ $sale = $p && $p['regular_cents'] > $p['price_cents'];
       <input type="hidden" name="image" value="">
       <label>Add photos <small class="muted">JPG, PNG or WebP, up to 15 MB each</small><input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple></label>
     </fieldset>
+    <fieldset>
+      <legend>Digital download <small class="muted">(only for products sold as a file)</small></legend>
+      <?php if (!empty($p['digital_file'])): ?>
+        <p>File: <strong><?= e($p['digital_file']) ?></strong> <?= is_file(DIGITAL_DIR . '/' . basename($p['digital_file'])) ? '(' . round(filesize(DIGITAL_DIR . '/' . basename($p['digital_file'])) / 1048576, 1) . ' MB)' : '<span class="err">missing on the server</span>' ?></p>
+        <p class="muted small">Customers get a one-time link to this file after paying, and pay no delivery fee when their bag only has downloads.</p>
+        <label class="chk"><input type="checkbox" name="digital_remove" value="1"> Stop selling this as a download (the file stays on the server)</label>
+      <?php endif ?>
+      <label><?= empty($p['digital_file']) ? 'Attach a PDF' : 'Replace the PDF' ?> <small class="muted">PDF, up to 20 MB. Kept private, never shown on the site.</small><input type="file" name="digital" accept="application/pdf,.pdf"></label>
+    </fieldset>
     <button class="btn btn--lg" name="do" value="save">Save product</button>
   </section>
 </form>

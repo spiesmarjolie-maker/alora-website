@@ -9,7 +9,7 @@ if ($method === 'POST') {
         $id = (int) ($_POST['id'] ?? 0);
         $opt = trim((string) ($_POST['option'] ?? '')) ?: null;
     }
-    $p = q('SELECT id, name, stock_qty, options FROM products WHERE id = ? AND active = 1 AND price_cents > 0', [$id])->fetch();
+    $p = q('SELECT id, name, stock_qty, options, digital_file FROM products WHERE id = ? AND active = 1 AND price_cents > 0', [$id])->fetch();
     $bag = bag();
     $msg = null;
     if ($p && ($opts = product_options($p)) && !in_array($opt, $opts, true)) {
@@ -26,7 +26,7 @@ if ($method === 'POST') {
                 $other += $q;
             }
         }
-        $max = $p['stock_qty'] === null ? 99 : max(0, (int) $p['stock_qty'] - $other);
+        $max = $p['digital_file'] ? 1 : ($p['stock_qty'] === null ? 99 : max(0, (int) $p['stock_qty'] - $other));
         if ($opt !== null) {
             $p['name'] .= ' – ' . $opt;
         }
@@ -42,7 +42,8 @@ if ($method === 'POST') {
             unset($bag[$id]);
         }
         $_SESSION['bag'] = $bag;
-        $msg = $want > $max ? "Only $max of {$p['name']} available." : ($qty ? "{$p['name']} is in your bag." : "{$p['name']} removed.");
+        $msg = $want > $max && $p['digital_file'] ? "{$p['name']} is a download: one copy is all you need."
+            : ($want > $max ? "Only $max of {$p['name']} available." : ($qty ? "{$p['name']} is in your bag." : "{$p['name']} removed."));
     }
     if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
         header('Content-Type: application/json');
@@ -58,5 +59,6 @@ view('bag', [
     'title' => 'Your bag',
     'lines' => $lines,
     'subtotal' => array_sum(array_column($lines, 'line_cents')),
+    'digitalOnly' => bag_is_digital($lines),
     'shipping' => q('SELECT * FROM shipping_methods WHERE active = 1 ORDER BY sort')->fetchAll(),
 ]);

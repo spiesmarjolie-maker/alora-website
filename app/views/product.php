@@ -3,6 +3,7 @@ require_once __DIR__ . '/partials.php';
 $left = $p['stock_qty'] === null ? null : (int) $p['stock_qty'];
 $sale = $p['regular_cents'] > $p['price_cents'];
 $buyable = $p['price_cents'] > 0 && $left !== 0;
+$digital = !empty($p['digital_file']);                // a PDF download: nothing is posted
 $schema = [
     '@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['name'],
     'image' => array_map(fn ($i) => "/media/{$i['path']}-1200.webp", $images),
@@ -33,7 +34,7 @@ if ($p['price_cents'] <= 0) {
       <?php if ($cats): ?><p class="eyebrow"><?= e(implode(' · ', array_column($cats, 'name'))) ?></p><?php endif ?>
       <h1 class="display-sm"><?= e($p['name']) ?></h1>
       <p class="pd__price"><?php if ($p['price_cents'] > 0): ?><?= $sale ? '<del>' . money($p['regular_cents']) . '</del> ' : '' ?><?= money($p['price_cents']) ?><?php else: ?>Price coming soon<?php endif ?></p>
-      <p class="pd__stock <?= $left === 0 ? 'is-out' : '' ?>"><?= $left === 0 ? 'Sold out' : ($left === 1 ? 'Last one!' : ($left ? "$left in stock" : 'In stock')) ?></p>
+      <p class="pd__stock <?= $left === 0 ? 'is-out' : '' ?>"><?= $digital ? 'Instant PDF download' : '' ?><?= $digital ? '' : ($left === 0 ? 'Sold out' : ($left === 1 ? 'Last one!' : ($left ? "$left in stock" : 'In stock'))) ?></p>
 
       <?php if ($p['short_desc']): ?><div class="prose"><?= $p['short_desc'] ?></div><?php endif ?>
 
@@ -48,19 +49,31 @@ if ($p['price_cents'] <= 0) {
               <?php endforeach ?>
             </fieldset>
           <?php endif ?>
+          <?php if ($digital): ?>
+            <input type="hidden" name="qty" value="1">
+          <?php else: ?>
           <label class="qty"><span class="sr">Quantity</span>
             <input type="number" name="qty" value="1" min="1" max="<?= $left ?? 99 ?>" inputmode="numeric">
           </label>
+          <?php endif ?>
           <button class="pill pill--lg">Add to bag</button>
         </form>
       <?php endif ?>
       <a class="link" href="<?= e(whatsapp_link("Hi Alora! I'm interested in: {$p['name']}")) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Ask about this on WhatsApp →</a>
 
+      <?php if ($digital): ?>
+      <ul class="pd__notes">
+        <li><strong>Instant PDF download, no delivery fee.</strong> Pay securely with Payfast and your download link appears straight away on your order page and in your email.</li>
+        <li>A4 pages: print at home or at a print shop as often as you like for your own use, or fill it in on a tablet.</li>
+        <li>Each download link works once and lasts <?= DOWNLOAD_DAYS ?> days, so save the file when it arrives.</li>
+      </ul>
+      <?php else: ?>
       <ul class="pd__notes">
         <li>Lovingly packed by hand</li>
         <li><strong>Delivery is not included in the price.</strong> It is added at checkout: <?= delivery_prices() ?>.</li>
         <li>Want it personalised? <a href="<?= e(whatsapp_link("Hi Alora! Can {$p['name']} be personalised?")) ?>"><?= wa_icon() ?>Just ask</a></li>
       </ul>
+      <?php endif ?>
 
       <?php if ($p['description']): ?><details class="pd__more" open><summary>Details</summary><div class="prose"><?= $p['description'] ?></div></details><?php endif ?>
     </div>

@@ -30,6 +30,26 @@ function db(): PDO
         }
         $pdo->exec('PRAGMA user_version = 1');
     }
+    // 2 = digital products: products.digital_file (a file in storage/digital) + one-time download links.
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 2) {
+        $cols = $pdo->query('PRAGMA table_info(products)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        if (!in_array('digital_file', $cols, true)) {
+            $pdo->exec('ALTER TABLE products ADD COLUMN digital_file TEXT');
+        }
+        $pdo->exec("CREATE TABLE IF NOT EXISTS downloads (
+            id         INTEGER PRIMARY KEY,
+            order_id   INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+            product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+            name       TEXT NOT NULL,
+            file       TEXT NOT NULL,
+            token      TEXT NOT NULL UNIQUE,
+            expires_at TEXT NOT NULL,
+            used_at    TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )");
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_downloads_order ON downloads(order_id)');
+        $pdo->exec('PRAGMA user_version = 2');
+    }
     return $pdo;
 }
 

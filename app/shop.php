@@ -12,6 +12,11 @@ const BOX_COLOURS = ['blue' => 'Sky blue', 'purple' => 'Purple', 'green' => 'Gre
     'olive' => 'Olive green', 'lime' => 'Lime green', 'grey' => 'Grey', 'black' => 'Black', 'gold' => 'Gold',
     'silver' => 'Silver'];
 
+// Digital products: the paid files live outside the web root and are only served through a one-time link.
+const DIGITAL_DIR = STORAGE . '/digital';
+const DOWNLOAD_DAYS = 7;
+const DIGITAL_SHIP = ['name' => 'Instant download (no delivery)', 'price_cents' => 0, 'needs_address' => 0];
+
 const PROVINCES = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'North West', 'Northern Cape', 'Western Cape'];
 
 function is_dev(): bool
@@ -91,7 +96,7 @@ function order_by_id(int $id): ?array
 
 function order_items(int $orderId): array
 {
-    return q('SELECT oi.*, p.slug, (SELECT path FROM product_images i WHERE i.product_id = oi.product_id ORDER BY sort LIMIT 1) AS image
+    return q('SELECT oi.*, p.slug, p.digital_file, (SELECT path FROM product_images i WHERE i.product_id = oi.product_id ORDER BY sort LIMIT 1) AS image
               FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?', [$orderId])->fetchAll();
 }
 
@@ -134,7 +139,8 @@ function mark_paid(array $order, string $payfastId): void
     if ($order['coupon_code']) {
         q('UPDATE coupons SET used_count = used_count + 1 WHERE code = ?', [$order['coupon_code']]);
     }
-    $note = 'Payment received via Payfast (' . $payfastId . ')' . ($short ? '. Low stock on: ' . implode(', ', $short) : '');
+    $links = make_downloads((int) $order['id']);
+    $note = 'Payment received via Payfast (' . $payfastId . ')' . ($links ? ". $links download link(s) made" : '') . ($short ? '. Low stock on: ' . implode(', ', $short) : '');
     q("INSERT INTO order_events (order_id, status, note) VALUES (?, 'paid', ?)", [$order['id'], $note]);
     $pdo->commit();
 
@@ -146,4 +152,33 @@ function mark_paid(array $order, string $payfastId): void
 function order_url(array $order): string
 {
     return site_url('/order/' . rawurlencode($order['number']) . '/?t=' . $order['access_token']);
+}
+
+/** After payment: one link per digital item, each good for one download within DOWNLOAD_DAYS. Returns how many were made. */
+function make_downloads(int $orderId): int
+{
+    $n = 0;
+    foreach (q('SELECT oi.product_id, oi.name, p.digital_file FROM order_items oi JOIN products p ON p.id = oi.product_id
+                WHERE oi.order_id = ? AND p.digital_file IS NOT NULL AND p.digital_file != \'\'', [$orderId]) as $it) {
+        q("INSERT INTO downloads (order_id, product_id, name, file, token, expires_at) VALUES (?,?,?,?,?, datetime('now', ?))",
+            [$orderId, $it['product_id'], $it['name'], $it['digital_file'], bin2hex(random_bytes(24)), '+' . DOWNLOAD_DAYS . ' days']);
+        $n++;
+    }
+    return $n;
+}
+
+function order_downloads(int $orderId): array
+{
+    return q("SELECT *, (used_at IS NULL AND expires_at > datetime('now')) AS usable FROM downloads WHERE order_id = ? ORDER BY id", [$orderId])->fetchAll();
+}
+
+function download_url(array $d): string
+{
+    return site_url('/download/' . $d['token'] . '/');
+}
+
+/** True when nothing in the order needs posting. */
+function order_is_digital(array $items): bool
+{
+    return $items && !array_filter($items, fn ($i) => empty($i['digital_file']));
 }

@@ -22,6 +22,12 @@ $selMethod = array_values(array_filter($methods, fn ($m) => (int) $m['id'] === $
         <label class="field"><span>Cell number</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required value="<?= $val('phone') ?>" <?= $inv('phone') ?>><?= $err('phone') ?></label>
       </fieldset>
 
+      <?php if ($digitalOnly): ?>
+      <fieldset class="fs">
+        <legend>Delivery</legend>
+        <p class="digital-note"><strong>Instant PDF download, no delivery fee.</strong> As soon as your payment is confirmed you get a one-time download link on your order page and in your email.</p>
+      </fieldset>
+      <?php else: ?>
       <fieldset class="fs">
         <legend>Delivery</legend>
         <?= $err('ship') ?>
@@ -50,6 +56,7 @@ $selMethod = array_values(array_filter($methods, fn ($m) => (int) $m['id'] === $
             </select><?= $err('province') ?></label>
         </div>
       </fieldset>
+      <?php endif ?>
 
       <fieldset class="fs">
         <legend>Anything else?</legend>
@@ -66,8 +73,9 @@ $selMethod = array_values(array_filter($methods, fn ($m) => (int) $m['id'] === $
         <?php foreach ($lines as $l): ?><li><span><?= (int) $l['qty'] ?> × <?= e($l['name']) ?></span><span><?= money($l['line_cents']) ?></span></li><?php endforeach ?>
       </ul>
       <p class="row"><span>Subtotal</span><span><?= money($subtotal) ?></span></p>
-      <p class="row"><span>Delivery</span><span data-ship-cost><?= money((int) $selMethod['price_cents']) ?></span></p>
-      <p class="row row--total"><span>Total</span><strong data-total data-subtotal="<?= $subtotal ?>"><?= money($subtotal + (int) $selMethod['price_cents']) ?></strong></p>
+      <?php $shipCents = $digitalOnly ? 0 : (int) $selMethod['price_cents'] ?>
+      <p class="row"><span><?= $digitalOnly ? 'Instant download' : 'Delivery' ?></span><span data-ship-cost><?= money($shipCents) ?></span></p>
+      <p class="row row--total"><span>Total</span><strong data-total data-subtotal="<?= $subtotal ?>"><?= money($subtotal + $shipCents) ?></strong></p>
       <p class="muted small">A discount code is taken off the total when you continue.</p>
       <button class="pill pill--lg pill--block">Pay securely with Payfast</button>
       <p class="muted small">Card, Instant EFT and more. Your card details go to Payfast only; we never see them.</p>

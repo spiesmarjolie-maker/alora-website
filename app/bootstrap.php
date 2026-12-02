@@ -131,7 +131,7 @@ function flash(?string $msg = null): ?string
 
 // ---- Catalogue --------------------------------------------------------------
 
-const PRODUCT_COLS = 'p.id, p.slug, p.name, p.price_cents, p.regular_cents, p.stock_qty, p.options,
+const PRODUCT_COLS = 'p.id, p.slug, p.name, p.price_cents, p.regular_cents, p.stock_qty, p.options, p.digital_file,
     (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1) AS image';
 
 function categories(): array
@@ -184,6 +184,12 @@ function product_options(array $p): array
 }
 
 /** Bag lines with current prices and stock, quantities capped at what is in stock. */
+/** True when every line in the bag is a download (nothing to post, so no delivery fee). */
+function bag_is_digital(array $lines): bool
+{
+    return $lines && !array_filter($lines, fn ($l) => empty($l['digital_file']));
+}
+
 function bag_lines(): array
 {
     $bag = bag();
@@ -205,6 +211,9 @@ function bag_lines(): array
         }
         if ($p['stock_qty'] !== null) {
             $qty = min($qty, (int) $p['stock_qty'] - ($used[$id] ?? 0));
+        }
+        if (!empty($p['digital_file'])) {
+            $qty = min($qty, 1);                           // a download: one copy is all anyone needs
         }
         if ($qty > 0) {
             $used[$id] = ($used[$id] ?? 0) + $qty;

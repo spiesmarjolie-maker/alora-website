@@ -779,3 +779,13 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 }
 .foot__sub a { display: inline-block; }
 .foot__sub a::before { top: 50%; }
+
+/* ---- Digital downloads (order page, checkout, download page) ---- */
+.digital-note { margin: 0; padding: .9rem 1.1rem; background: var(--ivory-2); border-left: 3px solid var(--gold-line); border-radius: 6px; }
+.downloads { margin: 0 0 2rem; padding: 1.2rem 1.4rem; background: var(--ivory-2); border: 1px solid var(--sand); border-radius: 12px; }
+.downloads__title { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; margin: 0 0 .8rem; }
+.downloads ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.downloads__item { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.downloads__item > span { flex: 1 1 220px; }
+.download { margin: 1.4rem 0 .6rem; }
+.download__note { max-width: 34rem; margin-inline: auto; }

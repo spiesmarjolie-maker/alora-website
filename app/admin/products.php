@@ -99,6 +99,22 @@ if ($method === 'POST') {
             [$path, $w, $h, $orig] = $r;
             q('INSERT INTO product_images (product_id, original, path, alt, width, height, sort) VALUES (?,?,?,?,?,?,?)', [$id, $orig, $path, $name, $w, $h, $next++]);
         }
+        // Digital download: the PDF goes to storage/digital (outside the web root), the product remembers its name.
+        if (!empty($_POST['digital_remove'])) {
+            q("UPDATE products SET digital_file = NULL, updated_at = datetime('now') WHERE id = ?", [$id]);
+        }
+        foreach (uploaded_list('digital') as $f) {
+            $isPdf = $f['error'] === UPLOAD_ERR_OK && is_uploaded_file($f['tmp_name'])
+                && file_get_contents($f['tmp_name'], false, null, 0, 5) === '%PDF-';
+            if (!$isPdf) {
+                $uploadErrors[] = $f['name'] . ': not a PDF, or too big (20 MB max)';
+                continue;
+            }
+            @mkdir(DIGITAL_DIR, 0770, true);
+            $file = $slug . '-' . bin2hex(random_bytes(4)) . '.pdf';
+            move_uploaded_file($f['tmp_name'], DIGITAL_DIR . '/' . $file);
+            q("UPDATE products SET digital_file = ?, stock_qty = NULL, updated_at = datetime('now') WHERE id = ?", [$file, $id]);
+        }
         flash('Saved.' . ($uploadErrors ? ' Some photos were not added: ' . implode('; ', $uploadErrors) : ''));
         redirect("/admin/products/$id/");
     }

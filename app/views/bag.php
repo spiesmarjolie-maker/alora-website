@@ -19,7 +19,7 @@
           <form method="post" action="/bag/" class="line__qty">
             <?= csrf_field() ?><input type="hidden" name="key" value="<?= e($l['key']) ?>"><input type="hidden" name="action" value="set">
             <label><span class="sr">Quantity for <?= e($l['name']) ?></span>
-              <input type="number" name="qty" value="<?= (int) $l['qty'] ?>" min="0" max="<?= $l['stock_qty'] ?? 99 ?>" onchange="this.form.submit()"></label>
+              <input type="number" name="qty" value="<?= (int) $l['qty'] ?>" min="0" max="<?= $l['digital_file'] ? 1 : ($l['stock_qty'] ?? 99) ?>" onchange="this.form.submit()"></label>
             <noscript><button>Update</button></noscript>
           </form>
           <span class="line__total"><?= money($l['line_cents']) ?></span>
@@ -31,10 +31,14 @@
 
     <aside class="bag__sum">
       <p class="row"><span>Subtotal</span><strong><?= money($subtotal) ?></strong></p>
+      <?php if ($digitalOnly): ?>
+      <p class="note-delivery"><strong>Instant PDF download:</strong> no delivery fee. Your download link arrives as soon as you have paid.</p>
+      <?php else: ?>
       <p class="note-delivery"><strong>Delivery is not included</strong> in the prices above. Choose your delivery option at checkout:</p>
       <ul class="muted">
         <?php foreach ($shipping as $s): ?><li><?= e($s['name']) ?>: <?= money((int) $s['price_cents']) ?></li><?php endforeach ?>
       </ul>
+      <?php endif ?>
       <a class="pill pill--lg pill--block" href="/checkout/">Checkout</a>
       <a class="link" href="<?= e(whatsapp_link("Hi Alora! I'd like to order:\n" . implode("\n", array_map(fn ($l) => "{$l['qty']} × {$l['name']}", $lines)))) ?>" target="_blank" rel="noopener">Or order on WhatsApp →</a>
     </aside>

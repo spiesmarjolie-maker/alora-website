@@ -19,5 +19,6 @@ view('order', [
     'title' => 'Order ' . $order['number'],
     'order' => $order,
     'items' => order_items((int) $order['id']),
+    'downloads' => order_downloads((int) $order['id']),
     'events' => q('SELECT status, note, created_at FROM order_events WHERE order_id = ? ORDER BY id', [$order['id']])->fetchAll(),
 ]);

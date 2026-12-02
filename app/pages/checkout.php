@@ -8,6 +8,7 @@ if (!$lines) {
 }
 $methods = q('SELECT * FROM shipping_methods WHERE active = 1 ORDER BY sort')->fetchAll();
 $subtotal = array_sum(array_column($lines, 'line_cents'));
+$digitalOnly = bag_is_digital($lines);                 // downloads only: nothing to post, no delivery fee
 // Remember what they typed if they come back; signed-in customers start from their saved details.
 $saved = [];
 if (!customer()) {
@@ -46,8 +47,8 @@ if ($method === 'POST') {
     if (!empty($_SESSION['diy']) && array_intersect_key(bag(), array_flip($diyIds))) {
         $buyer['note'] = trim(implode("\n", $_SESSION['diy']) . "\n" . $buyer['note']);
     }
-    $ship = null;
-    foreach ($methods as $m) {
+    $ship = $digitalOnly ? DIGITAL_SHIP : null;
+    foreach ($digitalOnly ? [] : $methods as $m) {
         if ((int) $m['id'] === (int) ($_POST['ship'] ?? 0)) {
             $ship = $m;
         }
@@ -59,7 +60,9 @@ if ($method === 'POST') {
     if (!$ship) $errors['ship'] = 'Please choose a delivery option.';
     if (empty($_POST['agree'])) $errors['agree'] = 'Please accept the terms and privacy notice.';
 
-    if ($ship && !$ship['needs_address']) {
+    if ($digitalOnly) {
+        $buyer['address'] = [];
+    } elseif ($ship && !$ship['needs_address']) {
         $buyer['address'] = ['locker' => $v('locker', 160)];
         if (mb_strlen($buyer['address']['locker']) < 3) $errors['locker'] = 'Tell us which PUDO locker (area or name) suits you.';
     } else {
@@ -100,4 +103,5 @@ view('checkout', [
     'in' => $in,
     'errors' => $errors,
     'sandbox' => pf_sandbox(),
+    'digitalOnly' => $digitalOnly,
 ]);

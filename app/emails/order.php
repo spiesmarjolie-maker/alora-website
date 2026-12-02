@@ -9,11 +9,25 @@ $intro = [
     'cancelled' => "Your order has been cancelled, $first. If you paid, your refund will follow. Please reply if you have any questions.",
 ][$kind] ?? "There's an update on your order, $first.";
 $addr = json_decode((string) $order['address_json'], true) ?: [];
+$downloads = $kind === 'paid' ? array_filter(order_downloads((int) $order['id']), fn ($d) => $d['usable']) : [];
+if ($downloads && order_is_digital($items)) {
+    $intro = "Thank you, $first! We've received your payment. Your download is ready below.";
+}
 ?>
 <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:26px;margin:0 0 12px;">Order <?= e($order['number']) ?></h1>
 <p style="margin:0 0 18px;"><?= e($intro) ?></p>
 <?php if ($kind === 'shipped' && $order['tracking']): ?>
   <p style="margin:0 0 18px;padding:12px 14px;background:#f8f4ec;border-radius:8px;">Tracking number: <strong><?= e($order['tracking']) ?></strong></p>
+<?php endif ?>
+<?php if ($downloads): ?>
+  <div style="margin:0 0 18px;padding:14px 16px;background:#f8f4ec;border-radius:8px;">
+    <p style="margin:0 0 10px;"><strong>Your download<?= count($downloads) > 1 ? 's' : '' ?></strong></p>
+    <?php foreach ($downloads as $d): ?>
+      <p style="margin:0 0 10px;"><?= e($d['name']) ?> (PDF)<br>
+        <a href="<?= e(download_url($d)) ?>" style="display:inline-block;margin-top:6px;background:#b08d3c;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:999px;">Download your PDF</a></p>
+    <?php endforeach ?>
+    <p style="margin:0;color:#6b604f;font-size:13px;">Each link works once and expires after <?= DOWNLOAD_DAYS ?> days. Save the file once it has downloaded.</p>
+  </div>
 <?php endif ?>
 <?php if ($note): ?><p style="margin:0 0 18px;"><?= nl2br(e($note)) ?></p><?php endif ?>
 
