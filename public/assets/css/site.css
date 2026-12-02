@@ -789,3 +789,23 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .downloads__item > span { flex: 1 1 220px; }
 .download { margin: 1.4rem 0 .6rem; }
 .download__note { max-width: 34rem; margin-inline: auto; }
+
+/* Film end: pieces pop up onto the flowing satin (site.js), sitting on the ivory hem. */
+.film__shelf { position: absolute; left: 0; right: 0; bottom: 7%; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: .9rem;
+  padding: 0 var(--gut); color: var(--ink); pointer-events: none; }
+.film__shelf-label { margin: 0; color: var(--gold-ink); opacity: 0; visibility: hidden; }
+.film__shelf-row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(18px, 4vw, 64px); }
+.shelf__item { display: flex; flex-direction: column; align-items: center; gap: .5rem; text-decoration: none; color: var(--ink); pointer-events: auto;
+  opacity: 0; visibility: hidden; }
+.shelf__item img { width: auto; height: auto; max-width: 18vw; max-height: min(30svh, 280px); object-fit: contain;
+  filter: drop-shadow(0 20px 22px rgba(80, 56, 20, .28)); transition: transform .4s var(--ease); }
+.shelf__item:hover img { transform: translateY(-6px); }
+.shelf__item span { font: 500 1rem/1.2 var(--serif); text-align: center; max-width: 16ch; }
+@media (max-width: 700px) {
+  .film__shelf { bottom: 5%; gap: .6rem; }
+  .film__shelf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+  .shelf__item img { max-width: 36vw; max-height: 15svh; }
+  .shelf__item span { font-size: .85rem; }
+}
+html:not(.js) .film__shelf { display: none; }
+@media (prefers-reduced-motion: reduce) { .shelf__item, .film__shelf-label { opacity: 1; visibility: visible; } }
