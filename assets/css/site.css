@@ -809,3 +809,4 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 }
 html:not(.js) .film__shelf { display: none; }
 @media (prefers-reduced-motion: reduce) { .shelf__item, .film__shelf-label { opacity: 1; visibility: visible; } }
+.film__shelf-label { color: #8a6a35; font-weight: 600; text-shadow: 0 1px 10px rgba(255, 250, 240, .95), 0 0 2px rgba(255, 250, 240, .9); }
