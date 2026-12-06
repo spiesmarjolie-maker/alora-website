@@ -47,7 +47,8 @@ def centred(d, y, text, f, fill):
     d.text(((A4[0] - w) / 2, y), text, font=f, fill=fill)
 
 
-def cover(p, pages):
+def cover(p, pages, named=True):
+    """The cover. named=False is the shop picture: no product name on it (owner, 6 Dec: the shop shows the name)."""
     c = Image.new('RGB', A4, IVORY)
     d = ImageDraw.Draw(c)
     d.rectangle((40, 40, A4[0] - 41, A4[1] - 41), outline=GOLD, width=3)
@@ -66,6 +67,8 @@ def cover(p, pages):
         else:
             line = t
     lines.append(line)
+    if not named:
+        lines, y = [], y + 60
     for ln in lines:
         centred(d, y, ln, title, INK)
         y += 118
@@ -126,7 +129,7 @@ def main():
         pdf = os.path.join(OUT_PDF, p['slug'] + '.pdf')
         front.save(pdf, 'PDF', resolution=DPI, save_all=True, append_images=body, quality=88,
                    title=p['name'], author='Alora', subject=p['sub'])
-        front.save(os.path.join(OUT_IMG, p['slug'] + '-cover.png'))
+        cover(p, pages, named=False).save(os.path.join(OUT_IMG, p['slug'] + '-cover.png'))
         peek(p, pages).save(os.path.join(OUT_IMG, p['slug'] + '-inside.png'))
         print(f"{p['slug']}: {len(pages)} pages + cover, {os.path.getsize(pdf) / 1048576:.1f} MB")
 
