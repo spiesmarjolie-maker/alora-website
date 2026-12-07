@@ -21,7 +21,7 @@ PICKS = {
     'home-glow': ('pink-glass-floral-tumbler', 'purple-glass-fynbos-tumbler', 'blue-glass-floral-tumbler'),
     'nails': ('creamy-rose',),
     'ready-packed-gifts': ('orange-senorita-tumbler-scrunchie-and-bookmark-combo',),
-    'stationary-lovers': ('unsorted-u083-1',),
+    # stationary-lovers and digital-downloads: Flow photos (pen holder, laptop; owner 7 Dec) in storage/enhanced/cats-flow, not built here.
 }
 
 
