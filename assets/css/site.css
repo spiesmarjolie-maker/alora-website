@@ -810,3 +810,29 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 html:not(.js) .film__shelf { display: none; }
 @media (prefers-reduced-motion: reduce) { .shelf__item, .film__shelf-label { opacity: 1; visibility: visible; } }
 .film__shelf-label { color: #8a6a35; font-weight: 600; text-shadow: 0 1px 10px rgba(255, 250, 240, .95), 0 0 2px rgba(255, 250, 240, .9); }
+
+/* ---- Owner review 7 Dec ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Footer sub-links (DIY, Build a Box, Mystery Scoop, Teachers Box): no dash in front. */
+.foot__sub a { padding-left: 0; }
+.foot__sub a::before { content: none; display: none; }
+/* Pieces you'll love: pictures only, centred. */
+.shelf__item span { display: none; }
+/* Find your thing: the gold sprig sits just past the words. */
+.rail__title { display: inline-flex; align-items: center; gap: .15em; }
+.rail__sprig { width: clamp(70px, 9vw, 130px); height: auto; overflow: visible; transform: rotate(-12deg) translateY(-.08em);
+  filter: drop-shadow(0 6px 8px rgba(120, 86, 30, .2)); }
+/* Scene 5: the gift tumbler a little bigger. */
+.piece--gift.piece--cut img { max-height: min(44svh, 440px); }
+@media (min-width: 900px) {
+  /* Scene 3 words centred on the screen, pieces around them. */
+  .scene-text[data-scene="3"] { position: relative; text-align: center; left: calc(max(var(--gut), (100vw - var(--wide)) / 2 + var(--gut)) - 30vw); }
+  .scene-text[data-scene="3"] .chips { justify-content: center; }
+  .piece--a { right: 5%; left: auto; top: 14%; }
+  .piece--b { left: 5%; right: auto; top: 12%; }
+  .piece--c { left: 7%; right: auto; bottom: 8%; }
+  /* Scene 4: tumbler and pens kept clear of the words. */
+  .piece--d { right: 58%; top: 8%; }
+  .piece--g { right: auto; left: 7%; bottom: 7%; }
+  .piece--gift.piece--cut img { max-height: min(56svh, 560px); }
+}
