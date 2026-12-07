@@ -12,11 +12,11 @@ import json
 import sys
 from pathlib import Path
 from PIL import Image, ImageFilter, ImageOps
-from rembg import new_session, remove
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from photos import on_backdrop  # noqa: E402
+from cutout_onnx import remove  # noqa: E402  (BiRefNet via onnxruntime)
 
 SRC = ROOT / 'storage' / 'unsorted-src'
 CUT = ROOT / 'storage' / 'enhanced' / 'cutout'
@@ -25,7 +25,6 @@ for d in (CUT, SHOP):
     d.mkdir(parents=True, exist_ok=True)
 
 only = set(sys.argv[1:])
-session = new_session('birefnet-general')  # much better than isnet on busy backgrounds (tablecloths, pouches, towels)
 for item in json.load(open(SRC / 'manifest.json')):
     for ph in item['photos']:
         stem = ph['stem']
@@ -39,7 +38,7 @@ for item in json.load(open(SRC / 'manifest.json')):
         if ph['asis']:
             cut = img.convert('RGBA')
         else:
-            cut = remove(img, session=session, post_process_mask=True)
+            cut = remove(img)
             cut.save(CUT / f'unsorted-{stem}.png')
         shop = on_backdrop(cut).filter(ImageFilter.UnsharpMask(radius=1.4, percent=50, threshold=3))
         shop.save(SHOP / f'unsorted-{stem}.jpg', quality=92)

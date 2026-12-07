@@ -3,16 +3,15 @@
   "slug": "mindful-colouring-pages",
   "name": "Mindful Colouring Pages",
   "sub": "Breathe. Relax. Be present.",
-  "nums": "7-8, 11-12",
+  "nums": "7, 11-12 (8 left out: same flowers as 7)",
   "pages": [
    "file_0000000054a48210a08f1b67d902cbac.png",
-   "file_00000000fdd081f4992562b2d98ce002.png",
    "file_00000000173481f49ecd3656ac9a25f9.png",
    "file_0000000061b081f6b544278fec1aede1.png"
   ],
   "preview": null,
   "blurb": "Calming colouring pages with gentle reminders to slow down, breathe and be present.",
-  "price_rand": 20
+  "price_rand": 15
  },
  {
   "slug": "my-feelings-pages",
@@ -32,9 +31,8 @@
   "slug": "art-therapy-worksheets",
   "name": "Art Therapy Worksheets",
   "sub": "Draw it. Write it. Heal it.",
-  "nums": "16-40 (37 left out: second Dream Life)",
+  "nums": "16-40 (37 second Dream Life; 16, 25, 26, 33 left out 7 Dec: repeats of pages in the other packs)",
   "pages": [
-   "file_00000000027081f993e4ae503064cb1b.png",
    "file_00000000bec081f4bc817e539bf16c76.png",
    "file_00000000e68081f69a9baf3c4c5e7d10.png",
    "file_000000003db481f494403f8eb11ed38e.png",
@@ -43,15 +41,12 @@
    "file_0000000089e08210bde58ccbb583b855.png",
    "file_00000000e12c820caa967f70e4658008.png",
    "file_00000000bc808243a4cf4aab729e1e63.png",
-   "file_00000000c19481f4a7b862c859956a57.png",
-   "file_000000000e2481f4a1a3f95e241e01a4.png",
    "file_00000000637481f48b4bd9081beeb6bc.png",
    "file_00000000407c81f6b34a449fe5eeabc5.png",
    "file_0000000093c481f6ada5b463a65756e9.png",
    "file_00000000d66c81f695284c515246c189.png",
    "file_0000000034888210b9317f0c61971713.png",
    "file_00000000b3b081f4a2f8eab649553db8.png",
-   "file_000000008800820c83a3250b273ed598.png",
    "file_00000000104881f9ba329aacd4ad6b5c.png",
    "file_000000002d8481f48890f160bb744140.png",
    "file_00000000abc882468988388e6a8e62b1.png",
@@ -60,8 +55,8 @@
    "file_00000000e718822f850c0e32e2c54e62.png"
   ],
   "preview": null,
-  "blurb": "Creative self-care worksheets: emotions as colours, worries, self-love, inner child, anxiety, boundaries of your peace, dream life, happiness jar and more.",
-  "price_rand": 120
+  "blurb": "Creative self-care worksheets: worries, self-love, inner child, anxiety, boundaries of your peace, dream life, happiness jar and more.",
+  "price_rand": 100
  },
  {
   "slug": "my-calm-corner-workbook",

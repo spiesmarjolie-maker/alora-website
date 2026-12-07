@@ -50,8 +50,8 @@ $piece = function (?array $p, string $cls) {
     <div class="film__copy">
       <div class="scene-text" data-scene="1">
         <p class="eyebrow">Gifts · Jewellery · Pamper<span class="only-wide"> · South Africa</span></p>
-        <h1 class="display">Alora</h1>
-        <p class="lead">Where dreams <em>meet light.</em></p>
+        <h1 class="sr-only">Alora</h1>
+        <p class="display-sm">Where dreams <em>meet light.</em></p>
         <p class="scroll-cue" aria-hidden="true">Scroll</p>
       </div>
       <div class="scene-text" data-scene="2">
@@ -82,7 +82,7 @@ $piece = function (?array $p, string $cls) {
       <p class="eyebrow film__shelf-label">Pieces you'll love</p>
       <div class="film__shelf-row">
         <?php foreach ($shelf as $p): $cut = is_file(PUBLIC_DIR . "/media/{$p['image']}-cut-600.webp"); ?>
-          <a class="shelf__item" href="/product/<?= e($p['slug']) ?>/"><?= img($cut ? $p['image'] . '-cut' : $p['image'], $p['name'], '(min-width: 900px) 16vw, 40vw') ?><span><?= e($p['name']) ?></span></a>
+          <a class="shelf__item" href="/product/<?= e($p['slug']) ?>/"><?= img($cut ? $p['image'] . '-cut' : $p['image'], $p['name'], '(min-width: 900px) 16vw, 40vw') ?></a>
         <?php endforeach ?>
       </div>
     </div>
@@ -105,10 +105,10 @@ $piece = function (?array $p, string $cls) {
 <!-- 3. Categories: a sideways walk through the shop, driven by vertical scroll. -->
 <section class="rail has-deco" data-rail aria-label="Shop by category">
   <div class="rail__pin">
-    <?= deco('rail', [[6, 10, 200, 1], [95, 90, -15, 1]], 10, 5) ?>
+    <?= deco('rail', [[95, 90, -15, 1]], 10, 5) ?>
     <header class="rail__head">
       <p class="eyebrow">Shop by category</p>
-      <h2 class="display-sm">Find <em>your thing</em></h2>
+      <h2 class="display-sm rail__title">Find <em>your thing</em><svg class="rail__sprig" viewBox="20 30 140 100" aria-hidden="true"><use href="#gl-sprig"/></svg></h2>
     </header>
     <div class="rail__track" data-rail-track>
       <?php foreach ($cats as $c): ?>

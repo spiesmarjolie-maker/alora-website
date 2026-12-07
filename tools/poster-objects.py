@@ -128,7 +128,7 @@ def add_pots(poster: np.ndarray, stem: str) -> None:
 
 
 # Degrees to turn a framed photo (counter-clockwise) so it lies flat; Houbart's lid stands upright in its poster.
-TURN = {'tb-lid-houbart': 92, 'unsorted-u099-1': -90,
+TURN = {'tb-lid-houbart': 92,
         'tb-lid-labuschagne': -90, 'tb-lid-houbart-2': 90, 'tb-lid-burger': 90, 'tb-lid-rulyn': -90, 'tb-lid-spies-2': -90}
 
 # Shown as a neat framed photo instead of a cut-out.
@@ -162,7 +162,6 @@ FRAMED = {
     'unsorted-u069-1':                ('u069-1.jpg', (30, 420, 3000, 3360)),
     'unsorted-u079-1':                ('u079-1.jpg', (300, 650, 3750, 2000)),
     'unsorted-u087-1':                ('u087-1.jpg', (40, 620, 3000, 3400)),
-    'unsorted-u099-1':                ('u099-1.jpg', (760, 820, 2300, 3520)),
     'tb-lid-houbart':                 ('u003-1.webp', (678, 292, 988, 754)),
     # Starter Set: the owner's own flat-lay of what is in the set (WhatsApp 30 Nov, replaces the flyer crop).
     'tb-starter':                     ('tb-starter-2.png', (295, 655, 805, 1290)),

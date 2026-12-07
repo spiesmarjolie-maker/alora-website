@@ -20,6 +20,7 @@ LOGO = os.path.join(ROOT, 'public', 'assets', 'img', 'alora-logo-gold.webp')
 DPI = 150
 A4 = (1240, 1754)                        # A4 portrait at 150 dpi
 IVORY, GOLD, INK, SOFT = (248, 244, 236), (176, 141, 60), (26, 22, 18), (107, 96, 79)
+DEEP_GOLD, LABEL = (128, 94, 30), (58, 48, 36)   # cover words: darker so they read clearly (owner, 7 Dec)
 
 
 def font(name, size):
@@ -72,10 +73,10 @@ def cover(p, pages, named=True):
     for ln in lines:
         centred(d, y, ln, title, INK)
         y += 118
-    centred(d, y + 6, p['sub'], font('great-vibes-400', 72), GOLD)
-    y += 120
-    d.line((A4[0] / 2 - 90, y, A4[0] / 2 + 90, y), fill=GOLD, width=2)
-    centred(d, y + 26, f'PRINTABLE PDF  ·  {len(pages)} A4 PAGES', font('jost-500', 30), SOFT)
+    centred(d, y + 2, p['sub'], font('great-vibes-400', 88), DEEP_GOLD)
+    y += 132
+    d.line((A4[0] / 2 - 90, y, A4[0] / 2 + 90, y), fill=DEEP_GOLD, width=3)
+    centred(d, y + 24, f'PRINTABLE PDF  ·  {len(pages)} A4 PAGES', font('jost-600', 40), LABEL)
     # A fan of the first pages at the bottom.
     fan = [Image.open(os.path.join(SRC, f)).convert('RGB') for f in pages[:3]]
     tw = 330
