@@ -214,7 +214,7 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 /* Flow film behind everything; when it is there, it replaces the drawn glow and branch. */
 .film__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; z-index: 0; pointer-events: none; }
 /* The film opens on the logo itself and melts it into the branch, so the still ones would double it. */
-.js .film__stage:not(.is-filmless):has(.film__video) :is(.film__logo, .film__glow, .film__branch), .is-filmless .film__video { display: none; }
+.js .film__stage:not(.is-filmless):has(.film__video) :is(.film__logo, .film__glow, .film__branch, .film__ivory), .is-filmless .film__video { display: none; }
 html:not(.js) .film__video { display: none; }
 .film__ivory { position: absolute; inset: 0; z-index: 4; background: var(--ivory); opacity: 0; visibility: hidden; }
 .film__stage::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: var(--shade, 1);
