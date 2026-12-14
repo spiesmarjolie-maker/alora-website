@@ -77,6 +77,7 @@
   });
   const form = $('[data-add-form]');
   form?.addEventListener('submit', (e) => {
+    if (form.picture?.files.length) return;      // an own picture goes up with the normal form
     e.preventDefault();
     addToBag(form.id.value, form.qty.value, form.querySelector('input[name=option]:checked')?.value || '');
   });
@@ -709,4 +710,38 @@
   }
 
   addEventListener('load', () => ScrollTrigger.refresh());
+})();
+
+/* WhatsApp button (every page) and the message writer on the Personalised page. Kept apart from the scroll piece, so they always work. */
+(() => {
+  const wa = document.querySelector('[data-wa].wa');
+  if (wa) {
+    document.addEventListener('click', (e) => { if (wa.open && (!wa.contains(e.target) || e.target.closest('.wa__box a'))) wa.open = false; });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && wa.open) { wa.open = false; wa.querySelector('summary').focus(); } });
+  }
+
+  const form = document.querySelector('[data-wish]');
+  if (!form) return;
+  const msg = form.querySelector('[data-wish-msg]'), send = form.querySelector('[data-wish-send]');
+  const picked = (n) => [...form.querySelectorAll(`input[name=${n}]:checked`)].map((i) => i.value);
+  const link = () => { send.href = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(msg.value.trim())}`; };
+  const write = () => {
+    const what = picked('what').filter((w) => w !== 'Something else').map((w) => w.toLowerCase());
+    const list = what.length > 1 ? `${what.slice(0, -1).join(', ')} and ${what.at(-1)}` : what[0];
+    const other = picked('what').includes('Something else');
+    const l = [`Hi Alora! I would like to order something personalised${list ? `: a ${list}` : ''}${other ? (list ? ', and I have another idea too' : ', I have my own idea') : ''}.`];
+    const who = picked('for')[0];
+    if (who) l.push(`It is for: ${who}`);
+    const how = picked('how');
+    if (how.length) l.push(`Please: ${how.map((h) => h.toLowerCase()).join(', ')}`);
+    if (form.words.value.trim()) l.push(`The words: ${form.words.value.trim()}`);
+    if (form.by.value) l.push(`I need it by: ${form.by.value.split('-').reverse().join('/')}`);
+    if (how.some((h) => h.includes('picture'))) l.push('I will send my picture in the next message.');
+    l.push('Could you please tell me the price and how long it takes? Thank you!');
+    msg.value = l.join('\n');
+    link();
+  };
+  form.addEventListener('input', (e) => (e.target === msg ? link() : write()));
+  form.addEventListener('submit', (e) => { e.preventDefault(); send.click(); });
+  write();
 })();
