@@ -212,9 +212,9 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 /* Layers: glow (1) < pieces (2) < shade + words (3) < the ivory reveal (4). */
 .film__pieces { z-index: 2; }
 /* Flow film behind everything; when it is there, it replaces the drawn glow and branch. */
-.film__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; z-index: 0; pointer-events: none;
-  transform: scaleX(-1); } /* mirrored so Flow's branch grows the same way as the logo's (up to the right) */
-.film__stage:has(.film__video) :is(.film__glow, .film__branch) { display: none; }
+.film__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; z-index: 0; pointer-events: none; }
+/* The film opens on the logo itself and melts it into the branch, so the still ones would double it. */
+.js .film__stage:not(.is-filmless):has(.film__video) :is(.film__logo, .film__glow, .film__branch), .is-filmless .film__video { display: none; }
 html:not(.js) .film__video { display: none; }
 .film__ivory { position: absolute; inset: 0; z-index: 4; background: var(--ivory); opacity: 0; visibility: hidden; }
 .film__stage::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: var(--shade, 1);
@@ -237,7 +237,7 @@ html:not(.js) .film__video { display: none; }
 .scroll-cue { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); margin: 0; }
 .scroll-cue::after { content: ""; display: block; width: 1px; height: 40px; margin-top: 10px; background: linear-gradient(var(--gold), transparent); }
 @media (min-width: 900px) {
-  /* The film is mirrored, so its light sits left of centre: logo and products on the left, words on the right. */
+  /* The film's light sits left of centre: logo and products on the left, words on the right. */
   .film__copy { right: max(var(--gut), calc((100% - var(--wide)) / 2 + var(--gut))); left: auto; width: 40%; bottom: 40px; }
   .scene-text { align-self: center; }
   .film__logo { left: 34%; width: min(34vw, 440px); top: 50%; }
@@ -729,6 +729,10 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 .has-deco { position: relative; isolation: isolate; }
 .rail__pin { position: relative; }
 .deco { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+/* The sections stop at --wide; their leaves and glitter use the whole screen, so nothing is cut off at an invisible edge. */
+.sec > .deco { left: calc(50% - 50vw); right: calc(50% - 50vw); overflow: visible; }
+main { overflow-x: clip; }
+@media (max-width: 700px) { .deco--new .deco__sprig:nth-of-type(1) { left: 82%; } }
 .rail .deco { z-index: 0; }
 .rail__head, .rail__track { position: relative; z-index: 1; }
 .deco__sprig { position: absolute; left: var(--x); top: var(--y); width: calc(clamp(120px, 15vw, 230px) * var(--s)); height: auto; overflow: visible;
@@ -809,7 +813,7 @@ html:not(.js) .rail__track { overflow-x: auto; width: auto; }
 }
 html:not(.js) .film__shelf { display: none; }
 @media (prefers-reduced-motion: reduce) { .shelf__item, .film__shelf-label { opacity: 1; visibility: visible; } }
-.film__shelf-label { color: #8a6a35; font-weight: 600; text-shadow: 0 1px 10px rgba(255, 250, 240, .95), 0 0 2px rgba(255, 250, 240, .9); }
+.film .film__shelf-label { color: #7a5a28; font-weight: 600; text-shadow: 0 1px 10px rgba(255, 250, 240, .95), 0 0 2px rgba(255, 250, 240, .9); }
 
 /* ---- Owner review 7 Dec ---- */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

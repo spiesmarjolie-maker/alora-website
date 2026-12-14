@@ -137,57 +137,56 @@
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut', duration: 1 },
       scrollTrigger: {
-        trigger: film, pin: stage, start: 'top top', end: '+=580%', scrub: 1, anticipatePin: 1,
+        trigger: film, pin: stage, start: 'top top', end: '+=560%', scrub: 1, anticipatePin: 1,
         // The nav is dark glass while it sits over the black film (until the film turns ivory).
         onUpdate: (s) => handOver(s.progress),
         onRefresh: (s) => handOver(s.progress),
       },
     });
 
-    // 1 → 2: a soft gold light rises behind the logo, the olive branch grows.
+    // 1 → 2: the logo melts into liquid gold and becomes the olive branch. The film itself does this;
+    // the still logo, drawn glow and drawn branch only show if the film could not load (.is-filmless).
     tl.fromTo('.film__glow', { autoAlpha: 0.35, scale: 0.8 }, { autoAlpha: 1, scale: 1.15, duration: 2, ease: 'none' }, 0)
       .to(scene(1), out(), 0.6)
-      .to('.film__logo', { scale: 0.7, y: -70, autoAlpha: 0.35, duration: 1 }, 0.6)
       .to('.film__branch', { autoAlpha: 1, duration: 0.3 }, 0.8)
       .to(branchLines, { strokeDashoffset: 0, stagger: 0.08, duration: 1 }, 0.8)
       .to(olives, { scale: 1, stagger: 0.1, ease: 'back.out(2)', duration: 0.4 }, 1.6)
-      .to(scene(2), { autoAlpha: 1, y: 0, duration: 0.6 }, 1.1)
+      .to(scene(2), { autoAlpha: 1, y: 0, duration: 0.6 }, 2.4)
 
     // 2 → 3: jewellery and nails float in.
-      .to(scene(2), out(), 2.4)
-      .to(['.film__logo', '.film__branch'], { autoAlpha: 0, duration: 0.5 }, 2.4)
+      .to(scene(2), out(), 3.8)
+      .to(['.film__logo', '.film__branch'], { autoAlpha: 0, duration: 0.5 }, 3.8)
       .fromTo(pieces('a', 'b', 'c'), { autoAlpha: 0, y: 120, scale: 0.85, rotate: (i) => [-6, 5, -3][i] },
-        { autoAlpha: 1, y: 0, scale: 1, rotate: (i) => [-3, 3, -1][i], stagger: 0.18, duration: 1 }, 2.5)
-      .to(scene(3), { autoAlpha: 1, y: 0, duration: 0.6 }, 2.9)
+        { autoAlpha: 1, y: 0, scale: 1, rotate: (i) => [-3, 3, -1][i], stagger: 0.18, duration: 1 }, 3.9)
+      .to(scene(3), { autoAlpha: 1, y: 0, duration: 0.6 }, 4.3)
 
     // 3 → 4: the next pieces take their place.
-      .to(scene(3), out(), 4.1)
-      .to(pieces('a', 'b', 'c'), { autoAlpha: 0, y: -120, stagger: 0.08, duration: 0.8 }, 4.1)
+      .to(scene(3), out(), 5.5)
+      .to(pieces('a', 'b', 'c'), { autoAlpha: 0, y: -120, stagger: 0.08, duration: 0.8 }, 5.5)
       .fromTo(pieces('d', 'e', 'f', 'g'), { autoAlpha: 0, y: 120, scale: 0.85 },
-        { autoAlpha: 1, y: 0, scale: 1, stagger: 0.18, duration: 1 }, 4.4)
-      .to(scene(4), { autoAlpha: 1, y: 0, duration: 0.6 }, 4.7)
+        { autoAlpha: 1, y: 0, scale: 1, stagger: 0.18, duration: 1 }, 5.8)
+      .to(scene(4), { autoAlpha: 1, y: 0, duration: 0.6 }, 6.1)
 
     // 4 → 5: the gift arrives in the light.
-      .to(scene(4), out(), 5.9)
-      .to(pieces('d', 'e', 'f', 'g'), { autoAlpha: 0, y: -120, stagger: 0.08, duration: 0.8 }, 5.9)
-      .fromTo(pieces('gift'), { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 1.1, ease: 'power3.out' }, 6.1)
-      .to(scene(5), { autoAlpha: 1, y: 0, duration: 0.6 }, 6.5)
+      .to(scene(4), out(), 7.3)
+      .to(pieces('d', 'e', 'f', 'g'), { autoAlpha: 0, y: -120, stagger: 0.08, duration: 0.8 }, 7.3)
+      .fromTo(pieces('gift'), { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 1.1, ease: 'power3.out' }, 7.5)
+      .to(scene(5), { autoAlpha: 1, y: 0, duration: 0.6 }, 7.9)
 
     // 5 → shop: black warms to ivory and the film hands over to the page.
-      .to(scene(5), { autoAlpha: 0, duration: 0.5 }, 7.7)
-      .to('.film__glow', { autoAlpha: 0, duration: 0.6 }, 7.7)
+      .to(scene(5), { autoAlpha: 0, duration: 0.5 }, 9.1)
+      .to('.film__glow', { autoAlpha: 0, duration: 0.6 }, 9.1)
       // The gift drifts away softly; no shapes or flashes on the way out.
-      .to(pieces('gift'), { autoAlpha: 0, y: -30, duration: 0.9, ease: 'sine.inOut' }, 7.8)
-      .set(stage, { '--shade': 0 }, 9.1)
-      .set($('.film__glow, .film__pieces, .film__copy, .film__logo, .film__branch', stage), { autoAlpha: 0 }, 9.1)
-      // Full-screen satin, held for a breath; its lower edge softly melts into ivory so that, when the pin lets
+      .to(pieces('gift'), { autoAlpha: 0, y: -30, duration: 0.9, ease: 'sine.inOut' }, 9.2)
+      .set(stage, { '--shade': 0, backgroundColor: '#f8f4ec' }, 10.5) // ivory behind the silk: no dark line at its lower edge
+      .set($('.film__glow, .film__pieces, .film__copy, .film__logo, .film__branch', stage), { autoAlpha: 0 }, 10.5)
+      // Full-screen satin, always moving; its lower edge softly melts into ivory so that, when the pin lets
       // go, the silk lifts away with the page and "New in" follows on straight from it with no seam.
-      .to('.film__hem', { autoAlpha: 1, duration: 1.2, ease: 'sine.inOut' }, 9.3)
+      .to('.film__hem', { autoAlpha: 1, duration: 1.2, ease: 'sine.inOut' }, 10.7)
       // The satin keeps flowing while a few pieces pop up onto it, one after another (owner 2 Dec).
-      .fromTo('.film__shelf-label', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 8.8)
+      .fromTo('.film__shelf-label', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 10.2)
       .fromTo('.film__shelf .shelf__item', { autoAlpha: 0, y: 90, scale: 0.7 },
-        { autoAlpha: 1, y: 0, scale: 1, stagger: 0.22, duration: 0.7, ease: 'back.out(1.7)' }, 9.0)
-      .to({}, { duration: 2.4 }, 9.1);
+        { autoAlpha: 1, y: 0, scale: 1, stagger: 0.22, duration: 0.7, ease: 'back.out(1.7)' }, 10.4);
     // As the silk scrolls away it drifts a little slower than the page and settles, like fabric lifting off.
     const drape = $('.film__drape', stage);
     if (drape) gsap.fromTo(drape, { yPercent: 0, scale: 1 }, {
@@ -205,7 +204,9 @@
     const video = $('[data-film-video]', film);
     if (video) {
       // Held in memory as a blob: scrubbing then never waits on the network or on server range support.
-      // Full HD on computers, 720p on phones (data); the loading screen shows how far the download is.
+      // Full HD on computers, its own upright cut on phones (less data); the loading screen shows how far the download is.
+      const filmless = () => { stage.classList.add('is-filmless'); filmDone(); }; // logo and drawn branch take over
+      if (innerWidth < 900) video.poster = video.dataset.posterNarrow;
       const url = innerWidth >= 900 ? video.dataset.srcWide : video.dataset.srcNarrow;
       fetch(url)
         .then(async (r) => {
@@ -226,31 +227,31 @@
         })
         .then((b) => {
           video.addEventListener('loadeddata', () => { prog.film = 1; showProg(); filmDone(); }, { once: true });
-          video.addEventListener('error', filmDone, { once: true });
+          video.addEventListener('error', filmless, { once: true });
           video.preload = 'auto';
           video.src = URL.createObjectURL(b);
         })
-        .catch(filmDone); // no film: the poster stays and the rest of the scene still plays
-      const play = { t: 0 };
-      let want = 0, busy = false;
+        .catch(filmless);
+      // One clock for the film: `pinned` runs with the scenes, `leaving` carries on while the silk scrolls away,
+      // so the satin never freezes before the page moves on.
+      const pinned = { t: 0 }, leaving = { t: 0 };
+      let busy = false;
+      const want = () => Math.min(pinned.t + leaving.t, (video.duration || 17) - 0.05);
       const seek = () => {
-        if (busy || video.readyState < 1) return;
-        const t = Math.min(want, (video.duration || 16) - 0.05);
-        if (Math.abs(video.currentTime - t) < 0.02) return;
+        if (busy || video.readyState < 1 || Math.abs(video.currentTime - want()) < 0.02) return;
         busy = true;
-        video.currentTime = t;
+        video.currentTime = want();
       };
-      video.addEventListener('seeked', () => { busy = false; want = play.t; seek(); });
-      video.addEventListener('loadeddata', () => { busy = false; want = play.t; seek(); });
-      // Self-check every frame: the picture always catches up with the scroll, even after a jump or a reload mid-page.
-      gsap.ticker.add(() => { if (!busy && video.readyState > 1 && Math.abs(video.currentTime - Math.min(play.t, video.duration - 0.05)) > 0.03) { want = play.t; seek(); } });
-      const to = (t, duration, at) => tl.to(play, { t, duration, ease: 'none', onUpdate: () => { want = play.t; seek(); } }, at);
-      to(5.5, 2.4, 0);       // scenes 1–2: the gold light blooms behind the branch
-      to(10.0, 5.3, 2.4);    // scenes 3–5: the light holds, warm and dark enough for the words
-      to(15.85, 2.9, 7.7);   // hand-over: light floods the frame into ivory silk, still flowing as the pieces pop up
-      tl.to(stage, { '--shade': 0, duration: 0.8 }, 7.7); // lift the reading shade off the bright silk
-      // The branch film only appears once the visitor starts scrolling.
-      tl.fromTo(video, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'sine.out', immediateRender: true }, 0.02);
+      const settled = () => { busy = false; seek(); };
+      video.addEventListener('seeked', settled);
+      video.addEventListener('loadeddata', settled);
+      gsap.ticker.add(seek);   // checked every frame: the picture always catches up, even after a jump or a reload mid-page
+      const to = (t, duration, at) => tl.to(pinned, { t, duration, ease: 'none' }, at);
+      to(9.2, 3.7, 0.1);       // scenes 1–2: logo → liquid gold → olive branch
+      to(11.35, 5.3, 3.8);     // scenes 3–5: the light holds, warm and dark enough for the words
+      to(15.3, 2.9, 9.1);      // hand-over: light floods the frame into ivory silk while the pieces pop up
+      gsap.to(leaving, { t: 1.8, ease: 'none', scrollTrigger: { trigger: film, start: 'bottom bottom', end: 'bottom top', scrub: 1 } });
+      tl.to(stage, { '--shade': 0, duration: 0.8 }, 9.1); // lift the reading shade off the bright silk
     } else {
       // No film: the black stage fades evenly to ivory instead.
       tl.fromTo('.film__ivory', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.1, ease: 'sine.inOut' }, 8.0);
