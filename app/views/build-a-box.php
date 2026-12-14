@@ -40,7 +40,7 @@ $boxCents = (int) $box['price_cents'];
         <label class="bab__item" data-cats="<?= e(implode(' ', $p['cats'])) ?>">
           <input type="checkbox" name="items[]" value="<?= (int) $p['id'] ?>" data-name="<?= e($p['name']) ?>"
             data-price="<?= (int) $p['price_cents'] ?>" data-img="<?= e($p['cut'] ?? ($p['image'] ? '/media/' . $p['image'] . '-600.webp' : '')) ?>" data-cut="<?= $p['cut'] ? 1 : 0 ?>">
-          <span class="bab__img"><?= img($p['image'], $p['name'], '(min-width: 900px) 14vw, 30vw', 'loading="lazy"') ?></span>
+          <span class="bab__img"><?= img($p['image'], $p['name'], '(min-width: 900px) 14vw, 42vw', 'loading="lazy"') ?></span>
           <span class="bab__name"><?= e($p['name']) ?></span>
           <span class="bab__price"><?= money((int) $p['price_cents']) ?></span>
           <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>

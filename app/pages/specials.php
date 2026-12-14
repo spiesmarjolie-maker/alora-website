@@ -15,10 +15,12 @@ if ($path === '/mystery-scoop/') {
 // ---- Build a Box ----
 $box = $special('build-a-box-gift-box') ?: not_found();
 
+$physical = "COALESCE(p.digital_file, '') = ''";   // PDFs are emailed, they cannot go into a gift box
+
 if ($method === 'POST') {
     csrf_check();
     $ids = array_slice(array_unique(array_map('intval', (array) ($_POST['items'] ?? []))), 0, 40);
-    $picked = $ids ? products('p.id IN (' . implode(',', $ids) . ') AND (p.stock_qty IS NULL OR p.stock_qty > 0)') : [];
+    $picked = $ids ? products('p.id IN (' . implode(',', $ids) . ') AND (p.stock_qty IS NULL OR p.stock_qty > 0) AND ' . $physical) : [];
     if (!$picked) {
         flash('Pick at least one piece for your box.');
         redirect('/build-a-box/');
@@ -35,7 +37,7 @@ if ($method === 'POST') {
 }
 
 // Every piece that is in stock, with its categories (for the filter) and its cut-out (to sit inside the drawn box).
-$items = products('p.stock_qty IS NULL OR p.stock_qty > 0', [], 'p.name');
+$items = products("(p.stock_qty IS NULL OR p.stock_qty > 0) AND $physical", [], 'p.name');
 $cats = [];
 foreach (q('SELECT pc.product_id, c.slug FROM product_categories pc JOIN categories c ON c.id = pc.category_id') as $r) {
     $cats[$r['product_id']][] = $r['slug'];
@@ -51,5 +53,5 @@ view('build-a-box', [
     'description' => 'Build your own Alora gift box: pick any pieces from the shop and we pack them in a beautiful box for ' . money((int) $box['price_cents']) . '.',
     'box' => $box,
     'items' => $items,
-    'cats' => array_filter(categories(), fn ($c) => $c['n'] > 0),
+    'cats' => array_filter(categories(), fn ($c) => in_array($c['slug'], array_merge(...array_column($items, 'cats')), true)),
 ]);

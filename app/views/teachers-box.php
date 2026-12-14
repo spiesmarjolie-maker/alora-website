@@ -52,7 +52,7 @@ $themes = TB_THEMES;
                    data-label="Teachers Box · <?= e($c['label']) ?>"
                    <?= $f['combo'] === $slug ? 'checked' : '' ?>>
             <?php if (!empty($c['image'])): ?>
-              <span class="tb__combo-img"><?= img($c['image'], $c['name'], '(min-width: 900px) 18vw, 44vw', 'loading="lazy"') ?></span>
+              <span class="tb__combo-img"><?= img($c['image'], $c['name'], '(min-width: 900px) 18vw, 75vw', 'loading="lazy"') ?></span>
             <?php endif ?>
             <span class="tb__combo-head">
               <strong><?= e($c['label']) ?></strong>
@@ -142,7 +142,7 @@ $themes = TB_THEMES;
         <?php foreach ($items as $p): ?>
           <label class="bab__item">
             <input type="checkbox" name="extras[]" value="<?= (int) $p['id'] ?>" data-price="<?= (int) $p['price_cents'] ?>">
-            <span class="bab__img"><?= img($p['image'], $p['name'], '(min-width: 900px) 14vw, 30vw', 'loading="lazy"') ?></span>
+            <span class="bab__img"><?= img($p['image'], $p['name'], '(min-width: 900px) 14vw, 36vw', 'loading="lazy"') ?></span>
             <span class="bab__name"><?= e($p['name']) ?></span>
             <span class="bab__price"><?= money((int) $p['price_cents']) ?></span>
             <span class="bab__add"><span class="bab__add-in">Add to box</span><span class="bab__add-on">In your box ✓</span></span>

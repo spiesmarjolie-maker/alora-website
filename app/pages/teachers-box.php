@@ -40,10 +40,10 @@ $box = $combos['teachers-box'] ?? reset($combos) ?: not_found();
 $addons = q("SELECT " . PRODUCT_COLS . " FROM products p WHERE p.active = 1 AND p.slug IN ('" . implode("','", TB_ADDONS) . "')
              ORDER BY p.price_cents")->fetchAll();
 // Extra stationery: anything in stock in Stationery Lovers.
-$extras = products("(p.stock_qty IS NULL OR p.stock_qty > 0) AND p.id IN (SELECT pc.product_id FROM product_categories pc
+$extras = products("(p.stock_qty IS NULL OR p.stock_qty > 0) AND p.digital_file IS NULL AND p.id IN (SELECT pc.product_id FROM product_categories pc
                     JOIN categories c ON c.id = pc.category_id WHERE c.slug = 'stationary-lovers')", [], 'p.name');
 // Pampering (owner 14 Dec): masks, bath bombs, lip gloss and the other Beauty pieces. No DIY kits, no ready-made sets.
-$pamper = products("(p.stock_qty IS NULL OR p.stock_qty > 0) AND p.price_cents > 0 AND p.slug NOT LIKE 'diy-%'
+$pamper = products("(p.stock_qty IS NULL OR p.stock_qty > 0) AND p.digital_file IS NULL AND p.price_cents > 0 AND p.slug NOT LIKE 'diy-%'
                     AND p.id IN (SELECT pc.product_id FROM product_categories pc JOIN categories c ON c.id = pc.category_id WHERE c.slug = 'bath-body')
                     AND p.id NOT IN (SELECT pc.product_id FROM product_categories pc JOIN categories c ON c.id = pc.category_id
                                      WHERE c.slug IN ('creative-corner', 'ready-packed-gifts', 'stationary-lovers'))", [], 'p.name');
