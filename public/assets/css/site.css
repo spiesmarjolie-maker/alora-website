@@ -163,6 +163,8 @@ html:not(.js) .film { background: #000; }
 /* Silk exit: the satin's lower edge melts into ivory, then the stage scrolls away and "New in" follows on. */
 .js .film { margin-bottom: -2px; }   /* overlap so no sub-pixel line of the black page shows between silk and shop */
 .film__drape { position: absolute; inset: 0; z-index: 0; transform-origin: 50% 0; }
+/* Ivory lip over the join with the shop: on some phones (2.6x screens) one pixel row of satin showed below the fade. */
+.js .film::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 6px; background: var(--ivory); z-index: 6; pointer-events: none; }
 .film__hem { position: absolute; left: 0; right: 0; bottom: -3px; height: calc(42% + 3px); z-index: 4; pointer-events: none; opacity: 0; visibility: hidden;
   background: linear-gradient(to bottom, rgba(248, 244, 236, 0), rgba(248, 244, 236, .55) 45%, var(--ivory) 92%); }
 
