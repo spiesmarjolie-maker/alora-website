@@ -26,8 +26,8 @@ $piece = function (?array $p, string $cls) {
     <!-- The Flow film: scrubbed by scroll in site.js (no autoplay). The poster is the still for reduced motion. -->
     <div class="film__drape">
     <video class="film__video" data-film-video muted playsinline preload="none" aria-hidden="true" tabindex="-1"
-      poster="/media/film/alora-logo-film-poster.webp"
-      data-src-wide="/media/film/alora-logo-film-1080.mp4" data-src-narrow="/media/film/alora-logo-film-phone.mp4" data-poster-narrow="/media/film/alora-logo-film-poster-phone.webp"></video>
+      poster="/media/film/alora-logo-film-poster-1440.webp"
+      data-src-sharp="/media/film/alora-logo-film-1440.mp4" data-src-wide="/media/film/alora-logo-film-1080.mp4" data-src-narrow="/media/film/alora-logo-film-phone.mp4" data-poster-narrow="/media/film/alora-logo-film-poster-phone.webp"></video>
     </div>
     <?php endif ?>
     <div class="film__glow" aria-hidden="true"></div>

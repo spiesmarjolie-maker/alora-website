@@ -8,7 +8,7 @@
   // ---- Loading screen (home): the site opens only once the film, photos and fonts are all in ----------
   const loader = $('[data-loader]');
   let lenis = null;
-  let filmDone;
+  let filmDone, filmIn = false;   // filmIn: the film itself has arrived (not just given up on)
   const filmReady = new Promise((r) => { filmDone = r; });
   if (!$('[data-film-video]')) filmDone();
   const prog = { film: 0, page: 0 };
@@ -23,9 +23,11 @@
       .then(() => { prog.page = 1; showProg(); });
     const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
     const everything = Promise.all([pageLoaded, fonts, filmReady]);
-    const tooLong = new Promise((r) => setTimeout(r, 40000));   // a very slow line still gets in, never stuck
+    const tooLong = new Promise((r) => setTimeout(r, 30000));   // a very slow line still gets in, never stuck
     Promise.race([everything, tooLong]).then(() => {
       prog.film = prog.page = 1; showProg();
+      // Not here in time: open with the still logo and drawn branch; the film takes over at the top once it arrives.
+      if (!filmIn) $('.film__stage')?.classList.add('is-filmless');
       setTimeout(() => {
         // Two frames so the first film frame is painted under the loader before it lifts.
         requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -133,7 +135,13 @@
 
     const out = () => ({ autoAlpha: 0, y: -40, duration: 0.5 });
     // The nav is dark glass while it sits over the black film (until the film turns ivory).
-    const handOver = (p) => nav.classList.toggle('is-over-dark', p < 0.85);
+    let hd = null;   // the HD film, when a slow line started on the light one
+    const takeOver = (p) => {
+      if (!filmIn || p > 0.005) return;
+      stage.classList.remove('is-filmless');
+      if (hd) { const v = $('[data-film-video]', film); v.src = URL.createObjectURL(hd); hd = null; }
+    };
+    const handOver = (p) => { nav.classList.toggle('is-over-dark', p < 0.85); takeOver(p); };
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut', duration: 1 },
       scrollTrigger: {
@@ -148,6 +156,7 @@
     // the still logo, drawn glow and drawn branch only show if the film could not load (.is-filmless).
     tl.fromTo('.film__glow', { autoAlpha: 0.35, scale: 0.8 }, { autoAlpha: 1, scale: 1.15, duration: 2, ease: 'none' }, 0)
       .to(scene(1), out(), 0.6)
+      .to('.film__logo', { scale: 0.7, y: -70, autoAlpha: 0.35, duration: 1 }, 0.6)
       .to('.film__branch', { autoAlpha: 1, duration: 0.3 }, 0.8)
       .to(branchLines, { strokeDashoffset: 0, stagger: 0.08, duration: 1 }, 0.8)
       .to(olives, { scale: 1, stagger: 0.1, ease: 'back.out(2)', duration: 0.4 }, 1.6)
@@ -207,31 +216,40 @@
       // Full HD on computers, its own upright cut on phones (less data); the loading screen shows how far the download is.
       const filmless = () => { stage.classList.add('is-filmless'); filmDone(); }; // logo and drawn branch take over
       if (innerWidth < 900) video.poster = video.dataset.posterNarrow;
-      const url = innerWidth >= 900 ? video.dataset.srcWide : video.dataset.srcNarrow;
-      fetch(url)
-        .then(async (r) => {
-          if (!r.ok) throw r.status;
-          const size = +r.headers.get('content-length') || 14e6;
-          if (!r.body) return r.blob();
-          const reader = r.body.getReader(), parts = [];
-          let got = 0;
-          for (;;) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            parts.push(value);
-            got += value.length;
-            prog.film = Math.min(0.97, got / size);
-            showProg();
-          }
-          return new Blob(parts, { type: 'video/mp4' });
-        })
-        .then((b) => {
-          video.addEventListener('loadeddata', () => { prog.film = 1; showProg(); filmDone(); }, { once: true });
-          video.addEventListener('error', filmless, { once: true });
-          video.preload = 'auto';
-          video.src = URL.createObjectURL(b);
-        })
-        .catch(filmless);
+      const wide = innerWidth >= 900;
+      const url = !wide ? video.dataset.srcNarrow
+        : innerWidth * devicePixelRatio > 2000 ? video.dataset.srcSharp : video.dataset.srcWide; // 1440p for sharp screens
+      // Slow line (over 15 s still to go after 2.5 s): open with the light cut, then fetch the HD one quietly
+      // and swap it in the next time the visitor is at the top, where both show the same still logo.
+      const light = (wide ? video.dataset.srcWide : video.dataset.srcNarrow).replace('.mp4', '-light.mp4');
+      const get = async (u, bar, maySwitch) => {
+        const stop = new AbortController(), r = await fetch(u, { signal: stop.signal });
+        if (!r.ok) throw r.status;
+        const size = +r.headers.get('content-length') || 8e6, t0 = performance.now();
+        if (!r.body) return r.blob();
+        const reader = r.body.getReader(), parts = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          parts.push(value);
+          got += value.length;
+          const t = performance.now() - t0;
+          if (maySwitch && t > 2500 && (t * (size - got)) / got > 15000) { stop.abort(); return null; }
+          if (bar) { prog.film = Math.max(prog.film, Math.min(0.97, got / size)); showProg(); }
+        }
+        return new Blob(parts, { type: 'video/mp4' });
+      };
+      const play = (b) => { video.preload = 'auto'; video.src = URL.createObjectURL(b); };
+      video.addEventListener('loadeddata', () => { filmIn = true; prog.film = 1; showProg(); filmDone(); takeOver(tl.progress()); }, { once: true });
+      video.addEventListener('error', filmless, { once: true });
+      get(url, true, true).then(async (b) => {
+        if (b) return play(b);
+        play(await get(light, true));
+        if (navigator.connection?.saveData) return;
+        hd = await get(url).catch(() => null);
+        takeOver(tl.progress());
+      }).catch(filmless);
       // One clock for the film: `pinned` runs with the scenes, `leaving` carries on while the silk scrolls away,
       // so the satin never freezes before the page moves on.
       const pinned = { t: 0 }, leaving = { t: 0 };
@@ -252,10 +270,9 @@
       to(15.3, 2.9, 9.1);      // hand-over: light floods the frame into ivory silk while the pieces pop up
       gsap.to(leaving, { t: 1.8, ease: 'none', scrollTrigger: { trigger: film, start: 'bottom bottom', end: 'bottom top', scrub: 1 } });
       tl.to(stage, { '--shade': 0, duration: 0.8 }, 9.1); // lift the reading shade off the bright silk
-    } else {
-      // No film: the black stage fades evenly to ivory instead.
-      tl.fromTo('.film__ivory', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.1, ease: 'sine.inOut' }, 8.0);
     }
+    // No film (yet): the black stage fades evenly to ivory instead. Hidden by CSS while the film is in charge.
+    tl.fromTo('.film__ivory', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.1, ease: 'sine.inOut' }, 9.2);
 
     nav.classList.add('is-over-dark');
   }
