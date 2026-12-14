@@ -6,6 +6,10 @@ $lines = bag_lines();
 if (!$lines) {
     redirect('/bag/');
 }
+if (!pf_open()) {
+    flash('Online payment opens soon. For now, please send us your order on WhatsApp.');
+    redirect('/bag/');
+}
 $methods = q('SELECT * FROM shipping_methods WHERE active = 1 ORDER BY sort')->fetchAll();
 $subtotal = array_sum(array_column($lines, 'line_cents'));
 $digitalOnly = bag_is_digital($lines);                 // downloads only: nothing to post, no delivery fee

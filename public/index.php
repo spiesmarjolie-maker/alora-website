@@ -6,7 +6,13 @@ if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . parse_url($_SERVER['REQUEST_U
     return false;
 }
 
-require __DIR__ . '/../app/bootstrap.php';
+// On xneelo the web folder is a link to /usr/www/users/{user}; app/ and storage/ sit in /usr/home/{user}.
+$home = '/usr/home/' . basename(__DIR__);
+define('APP', @is_file("$home/app/bootstrap.php") ? "$home/app" : __DIR__ . '/../app');
+if (PHP_SAPI !== 'cli-server') {
+    ini_set('display_errors', '0');   // errors go to the log, never to customers
+}
+require APP . '/bootstrap.php';
 
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
 $method = $_SERVER['REQUEST_METHOD'];
@@ -32,20 +38,20 @@ if ($method === 'GET' && !preg_match('#^/(admin|account|order|payfast|bag|checko
 
 $m = [];
 match (true) {
-    $path === '/' => require __DIR__ . '/../app/pages/home.php',
-    $path === '/shop/' => require __DIR__ . '/../app/pages/shop.php',
-    (bool) preg_match('#^/product-category/([a-z0-9-]+)/$#', $path, $m) => require __DIR__ . '/../app/pages/shop.php',
-    (bool) preg_match('#^/product/([a-z0-9-]+)/$#', $path, $m) => require __DIR__ . '/../app/pages/product.php',
-    in_array($path, ['/mystery-scoop/', '/build-a-box/'], true) => require __DIR__ . '/../app/pages/specials.php',
-    $path === '/teachers-box/' => require __DIR__ . '/../app/pages/teachers-box.php',
-    $path === '/diy/' => require __DIR__ . '/../app/pages/diy.php',
-    $path === '/bag/' => require __DIR__ . '/../app/pages/bag.php',
-    $path === '/checkout/' => require __DIR__ . '/../app/pages/checkout.php',
-    str_starts_with($path, '/account/') => require __DIR__ . '/../app/pages/account.php',
-    str_starts_with($path, '/admin/') => require __DIR__ . '/../app/admin/router.php',
-    $path === '/payfast/notify/' => require __DIR__ . '/../app/pages/payfast-notify.php',
-    (bool) preg_match('#^/download/([a-f0-9]{48})/$#', $path, $m) => require __DIR__ . '/../app/pages/download.php',
-    (bool) preg_match('#^/order/([A-Z]{1,4}-\d+)/$#', $path, $m) => require __DIR__ . '/../app/pages/order.php',
+    $path === '/' => require APP . '/pages/home.php',
+    $path === '/shop/' => require APP . '/pages/shop.php',
+    (bool) preg_match('#^/product-category/([a-z0-9-]+)/$#', $path, $m) => require APP . '/pages/shop.php',
+    (bool) preg_match('#^/product/([a-z0-9-]+)/$#', $path, $m) => require APP . '/pages/product.php',
+    in_array($path, ['/mystery-scoop/', '/build-a-box/'], true) => require APP . '/pages/specials.php',
+    $path === '/teachers-box/' => require APP . '/pages/teachers-box.php',
+    $path === '/diy/' => require APP . '/pages/diy.php',
+    $path === '/bag/' => require APP . '/pages/bag.php',
+    $path === '/checkout/' => require APP . '/pages/checkout.php',
+    str_starts_with($path, '/account/') => require APP . '/pages/account.php',
+    str_starts_with($path, '/admin/') => require APP . '/admin/router.php',
+    $path === '/payfast/notify/' => require APP . '/pages/payfast-notify.php',
+    (bool) preg_match('#^/download/([a-f0-9]{48})/$#', $path, $m) => require APP . '/pages/download.php',
+    (bool) preg_match('#^/order/([A-Z]{1,4}-\d+)/$#', $path, $m) => require APP . '/pages/order.php',
     in_array($path, ['/about/', '/personalised/', '/contact/', '/terms/', '/privacy/'], true)
         => view(trim($path, '/'), ['title' => ucfirst(trim($path, '/'))]),
     default => not_found(),

@@ -4,7 +4,8 @@ declare(strict_types=1);
 /** Paths. app/ and storage/ live outside the public web root. */
 const ROOT = __DIR__ . '/..';
 const STORAGE = ROOT . '/storage';
-const PUBLIC_DIR = ROOT . '/public';
+// The web root is public/ on this PC and public_html/ on xneelo.
+define('PUBLIC_DIR', is_dir(ROOT . '/public_html') ? ROOT . '/public_html' : ROOT . '/public');
 
 function db(): PDO
 {

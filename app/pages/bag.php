@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../shop.php';
+require_once __DIR__ . '/../payfast.php';
 // The bag. POST actions: add, set (quantity), remove. Answers JSON to fetch() calls, redirects otherwise.
 if ($method === 'POST') {
     csrf_check();
@@ -60,5 +62,6 @@ view('bag', [
     'lines' => $lines,
     'subtotal' => array_sum(array_column($lines, 'line_cents')),
     'digitalOnly' => bag_is_digital($lines),
+    'payOpen' => pf_open(),
     'shipping' => q('SELECT * FROM shipping_methods WHERE active = 1 ORDER BY sort')->fetchAll(),
 ]);

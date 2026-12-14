@@ -5,6 +5,7 @@ require __DIR__ . '/db.php';
 require __DIR__ . '/images.php';
 require_once __DIR__ . '/shop.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/views/partials.php';   // the footer needs it on every page
 
 date_default_timezone_set('Africa/Johannesburg');
 

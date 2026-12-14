@@ -17,6 +17,15 @@ function pf_sandbox(): bool
     return setting('payfast_mode', 'sandbox') !== 'live';
 }
 
+/**
+ * Online payment is open when live keys are on. In test mode a "payment" costs nothing but still marks the order
+ * paid and hands out downloads, so on the live server only signed-in staff can use it; customers order on WhatsApp.
+ */
+function pf_open(): bool
+{
+    return !pf_sandbox() || is_dev() || staff() !== null;
+}
+
 function pf_host(): string
 {
     return pf_sandbox() ? 'sandbox.payfast.co.za' : 'www.payfast.co.za';

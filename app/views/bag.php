@@ -39,8 +39,14 @@
         <?php foreach ($shipping as $s): ?><li><?= e($s['name']) ?>: <?= money((int) $s['price_cents']) ?></li><?php endforeach ?>
       </ul>
       <?php endif ?>
+      <?php $waOrder = whatsapp_link("Hi Alora! I'd like to order:\n" . implode("\n", array_map(fn ($l) => "{$l['qty']} × {$l['name']}", $lines))) ?>
+      <?php if ($payOpen): ?>
       <a class="pill pill--lg pill--block" href="/checkout/">Checkout</a>
-      <a class="link" href="<?= e(whatsapp_link("Hi Alora! I'd like to order:\n" . implode("\n", array_map(fn ($l) => "{$l['qty']} × {$l['name']}", $lines)))) ?>" target="_blank" rel="noopener">Or order on WhatsApp →</a>
+      <a class="link" href="<?= e($waOrder) ?>" target="_blank" rel="noopener">Or order on WhatsApp →</a>
+      <?php else: ?>
+      <a class="pill pill--lg pill--block" href="<?= e($waOrder) ?>" target="_blank" rel="noopener"><?= wa_icon() ?> Order on WhatsApp</a>
+      <p class="muted small">Online card payment opens soon. Send us your bag on WhatsApp and we will confirm your total and how to pay.</p>
+      <?php endif ?>
     </aside>
   </div>
 <?php endif ?>

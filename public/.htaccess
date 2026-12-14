@@ -1,0 +1,32 @@
+# Alora on xneelo (Apache). Local dev uses php -S and ignores this file.
+Options -Indexes
+DirectoryIndex index.php
+
+RewriteEngine On
+
+# SSL certificate checks must stay reachable.
+RewriteRule ^\.well-known/ - [L]
+
+# One address: https://helloalora.co.za (no www).
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://helloalora.co.za%{REQUEST_URI} [R=301,L,NE]
+
+# Never serve hidden files or the local photo tool.
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^_photolab\.php$ - [F,L]
+
+# Real files are served as they are; everything else is the shop.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webp|png|svg|woff2|mp4|css|js)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+</IfModule>

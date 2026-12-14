@@ -23,7 +23,7 @@ $msg = flash();
 </head>
 <body class="<?= !empty($dark) ? 'is-dark-top' : '' ?>">
 <a class="skip" href="#main">Skip to content</a>
-<div class="preview-strip">Website preview by NFC Software Solutions</div>
+<?php if (is_dev()): ?><div class="preview-strip">Website preview by NFC Software Solutions</div><?php endif ?>
 
 <header class="nav" data-nav>
   <a class="nav__brand" href="/" aria-label="<?= e($shop) ?> home">ALORA</a>
