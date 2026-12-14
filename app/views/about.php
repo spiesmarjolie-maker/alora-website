@@ -11,6 +11,19 @@
       <p>Our vision has grown, and <strong>the heart behind everything</strong> remains the same.</p>
     </div>
 
+    <?php // The owner's own photos and words, filled in under Admin, About page.
+    $me = trim((string) setting('about_me', ''));
+    $photos = json_decode((string) setting('about_photos', '[]'), true) ?: [];
+    if ($me !== '' || $photos): ?>
+    <div class="story__part owner" data-reveal>
+      <h2 class="display-sm">Meet the heart <em>behind Alora.</em></h2>
+      <?php if ($photos): ?><div class="owner__photos owner__photos--<?= count($photos) ?>">
+        <?php foreach ($photos as $p) echo img($p, 'The owner of Alora', '(min-width: 900px) 24vw, 46vw', 'loading="lazy"') ?>
+      </div><?php endif ?>
+      <?php foreach (preg_split('/\R\s*\R/', $me, -1, PREG_SPLIT_NO_EMPTY) as $para): ?><p><?= nl2br(e(trim($para))) ?></p><?php endforeach ?>
+    </div>
+    <?php endif ?>
+
     <div class="story__part" data-reveal>
       <h2 class="display-sm">A little something <em>for everyone.</em></h2>
       <p>We believe that beauty can be found in the simplest things. A little self-care after a long day, a beautiful journal waiting to be filled, a personalised gift <strong>chosen with love</strong>, or something special that <strong>simply makes you smile</strong>.</p>

@@ -11,7 +11,7 @@ if ($method === 'POST') {
         $id = (int) ($_POST['id'] ?? 0);
         $opt = trim((string) ($_POST['option'] ?? '')) ?: null;
     }
-    $p = q('SELECT id, name, stock_qty, options, digital_file FROM products WHERE id = ? AND active = 1 AND price_cents > 0', [$id])->fetch();
+    $p = q('SELECT id, slug, name, stock_qty, options, digital_file FROM products WHERE id = ? AND active = 1 AND price_cents > 0', [$id])->fetch();
     $bag = bag();
     $msg = null;
     if ($p && ($opts = product_options($p)) && !in_array($opt, $opts, true)) {
@@ -44,6 +44,15 @@ if ($method === 'POST') {
             unset($bag[$id]);
         }
         $_SESSION['bag'] = $bag;
+        // The customer's own picture for products we print (cookies): noted with the order.
+        if ($qty && ($_POST['action'] ?? 'add') === 'add' && in_array($p['slug'], PICTURE_PRODUCTS, true)) {
+            [$pic, $bad] = save_customer_picture($_FILES['picture'] ?? null);
+            $_SESSION['pictures'][$p['slug']][] = strtoupper($p['name']) . ': ' . ($pic ? 'own black and white picture to print on the cookies, picture /admin/uploads/' . $pic : 'one of the Alora designs') . '.';
+            if ($bad) {
+                flash($bad . ' The cookie box is in your bag; you can also send the picture on WhatsApp.');
+                redirect('/bag/');
+            }
+        }
         $msg = $want > $max && $p['digital_file'] ? "{$p['name']} is a download: one copy is all you need."
             : ($want > $max ? "Only $max of {$p['name']} available." : ($qty ? "{$p['name']} is in your bag." : "{$p['name']} removed."));
     }

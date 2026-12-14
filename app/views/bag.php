@@ -39,7 +39,9 @@
         <?php foreach ($shipping as $s): ?><li><?= e($s['name']) ?>: <?= money((int) $s['price_cents']) ?></li><?php endforeach ?>
       </ul>
       <?php endif ?>
-      <?php $waOrder = whatsapp_link("Hi Alora! I'd like to order:\n" . implode("\n", array_map(fn ($l) => "{$l['qty']} × {$l['name']}", $lines))) ?>
+      <?php $waOrder = whatsapp_link("Hi Alora! I'd like to order:\n" . implode("\n", array_map(fn ($l) => "{$l['qty']} × {$l['name']}", $lines))
+        // Boxes and own pictures: the details go along (a picture itself is sent in the chat).
+        . (($n = bag_notes()) ? "\n\n" . preg_replace('#, picture /admin/uploads/\d{8}-[a-f0-9]{16}\.\w+#', ' (I will send my picture here)', implode("\n", $n)) : '')) ?>
       <?php if ($payOpen): ?>
       <a class="pill pill--lg pill--block" href="/checkout/">Checkout</a>
       <a class="link" href="<?= e($waOrder) ?>" target="_blank" rel="noopener">Or order on WhatsApp →</a>

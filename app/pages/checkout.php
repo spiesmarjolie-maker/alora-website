@@ -35,22 +35,7 @@ if ($method === 'POST') {
         'name' => $v('name', 120), 'email' => $v('email', 160), 'phone' => preg_replace('/[^\d+ ]/', '', $v('phone', 30)),
         'note' => $v('note', 1000), 'customer_id' => $_SESSION['customer_id'] ?? null,
     ];
-    $boxId = (int) q("SELECT id FROM products WHERE slug = 'build-a-box-gift-box'")->fetchColumn();
-    if (!empty($_SESSION['box']) && isset(bag()[$boxId])) {
-        $buyer['note'] = trim('BUILD A BOX, pack together: ' . implode(', ', $_SESSION['box']) . "
-" . $buyer['note']);
-    }
-    // Teachers Boxes: name, design, picture link and what to pack, one line per box still in the bag.
-    $tbId = (int) q("SELECT id FROM products WHERE slug = 'teachers-box'")->fetchColumn();
-    if (!empty($_SESSION['teachers_boxes']) && isset(bag()[$tbId])) {
-        $tb = array_slice($_SESSION['teachers_boxes'], -(int) bag()[$tbId]);
-        $buyer['note'] = trim(implode("\n", $tb) . "\n" . $buyer['note']);
-    }
-    // DIY paint-your-own: which flower, letters, house designs and paint colours.
-    $diyIds = q("SELECT id FROM products WHERE slug LIKE 'diy-%'")->fetchAll(PDO::FETCH_COLUMN);
-    if (!empty($_SESSION['diy']) && array_intersect_key(bag(), array_flip($diyIds))) {
-        $buyer['note'] = trim(implode("\n", $_SESSION['diy']) . "\n" . $buyer['note']);
-    }
+    $buyer['note'] = trim(implode("\n", bag_notes()) . "\n" . $buyer['note']);
     $ship = $digitalOnly ? DIGITAL_SHIP : null;
     foreach ($digitalOnly ? [] : $methods as $m) {
         if ((int) $m['id'] === (int) ($_POST['ship'] ?? 0)) {

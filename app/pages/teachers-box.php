@@ -28,7 +28,6 @@ const TB_COMBOS = [
     ],
 ];
 const TB_ADDONS = ['teachers-box-sticker-pack', 'teachers-box-sticky-notes', 'teachers-box-eraser', 'teachers-box-stapler'];
-const TB_UPLOAD_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/heic' => 'heic', 'image/heif' => 'heic'];
 
 $comboRows = q("SELECT " . PRODUCT_COLS . " FROM products p WHERE p.active = 1 AND p.slug IN ('" . implode("','", array_keys(TB_COMBOS)) . "')
                 ORDER BY p.price_cents")->fetchAll();
@@ -43,6 +42,11 @@ $addons = q("SELECT " . PRODUCT_COLS . " FROM products p WHERE p.active = 1 AND 
 // Extra stationery: anything in stock in Stationery Lovers.
 $extras = products("(p.stock_qty IS NULL OR p.stock_qty > 0) AND p.id IN (SELECT pc.product_id FROM product_categories pc
                     JOIN categories c ON c.id = pc.category_id WHERE c.slug = 'stationary-lovers')", [], 'p.name');
+// Pampering (owner 14 Dec): masks, bath bombs, lip gloss and the other Beauty pieces. No DIY kits, no ready-made sets.
+$pamper = products("(p.stock_qty IS NULL OR p.stock_qty > 0) AND p.price_cents > 0 AND p.slug NOT LIKE 'diy-%'
+                    AND p.id IN (SELECT pc.product_id FROM product_categories pc JOIN categories c ON c.id = pc.category_id WHERE c.slug = 'bath-body')
+                    AND p.id NOT IN (SELECT pc.product_id FROM product_categories pc JOIN categories c ON c.id = pc.category_id
+                                     WHERE c.slug IN ('creative-corner', 'ready-packed-gifts', 'stationary-lovers'))", [], 'p.name');
 
 if ($method === 'POST') {
     csrf_check();
@@ -66,30 +70,16 @@ if ($method === 'POST') {
     }
 
     // The customer's own picture (optional; needed for the "My own picture" design).
-    $upload = null;
-    $f = $_FILES['picture'] ?? null;
-    if ($f && $f['error'] !== UPLOAD_ERR_NO_FILE) {
-        if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > 10 * 1024 * 1024) {
-            $back('That picture could not be uploaded. Please use a photo under 10 MB.');
-        }
-        $type = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
-        $ext = TB_UPLOAD_TYPES[$type] ?? null;
-        if (!$ext || ($ext !== 'heic' && !@getimagesize($f['tmp_name']))) {
-            $back('Please upload a photo (JPG, PNG, WEBP or iPhone HEIC).');
-        }
-        $dir = STORAGE . '/uploads/teachers-box';
-        is_dir($dir) || mkdir($dir, 0750, true);
-        $upload = date('Ymd') . '-' . bin2hex(random_bytes(8)) . '.' . $ext;
-        if (!move_uploaded_file($f['tmp_name'], "$dir/$upload")) {
-            $back('That picture could not be saved. Please try again.');
-        }
+    [$upload, $bad] = save_customer_picture($_FILES['picture'] ?? null);
+    if ($bad) {
+        $back($bad);
     }
     if ($theme === 'own' && !$upload) {
         $back('Please choose the picture you want on the box, or pick one of our designs.');
     }
 
     // Add-ons and extra stationery: only ids that are really on offer here.
-    $offered = array_column($addons, null, 'id') + array_column($extras, null, 'id');
+    $offered = array_column($addons, null, 'id') + array_column($extras, null, 'id') + array_column($pamper, null, 'id');
     $ids = array_unique(array_map('intval', array_merge((array) ($_POST['addons'] ?? []), (array) ($_POST['extras'] ?? []))));
     $picked = array_values(array_intersect_key($offered, array_flip($ids)));
 
@@ -120,15 +110,14 @@ foreach ($extras as &$p) {
 unset($p);
 
 $lids = [
-    ['path' => 'p/tb-lid-houbart-2',   'caption' => 'Mrs. Houbart · Gr 1 Teacher, pink roses'],
-    ['path' => 'p/tb-lid-burger',      'caption' => 'Mrs. Burger · Physics & Life Science'],
-    ['path' => 'p/tb-lid-labuschagne', 'caption' => 'Mrs. Labuschagne · Natuurwetenskappe'],
-    ['path' => 'p/tb-lid-rulyn',       'caption' => 'Juffrou Rulyn · ocean blues'],
-    ['path' => 'p/tb-lid-spies-2',     'caption' => 'Ms. Spies · Grade 1 Teacher'],
-    ['path' => 'p/tb-lid-houbart','caption' => 'Mrs. Houbart · botanical & dinosaurs'],
-    ['path' => 'p/tb-lid-elma',    'caption' => 'Juffrou Elma · blue roses'],
-    ['path' => 'p/tb-lid-spies',   'caption' => 'Juffrou Spies · blue florals'],
-    ['path' => 'p/tb-lid-inge',    'caption' => 'Juffrou Inge · bright sunflower'],
+    ['path' => 'p/tb-lid-houbart-2-v2',   'caption' => 'Mrs. Houbart · Gr 1 Teacher, pink roses'],
+    ['path' => 'p/tb-lid-burger-v2',      'caption' => 'Mrs. Burger · Physics & Life Science'],
+    ['path' => 'p/tb-lid-labuschagne-v2', 'caption' => 'Mrs. Labuschagne · Natuurwetenskappe'],
+    ['path' => 'p/tb-lid-rulyn-v2',       'caption' => 'Juffrou Rulyn · ocean blues'],
+    ['path' => 'p/tb-lid-spies-2-v2',     'caption' => 'Ms. Spies · Grade 1 Teacher'],
+    ['path' => 'p/tb-lid-houbart-v2','caption' => 'Mrs. Houbart · botanical & dinosaurs'],
+    ['path' => 'p/tb-lid-spies-v2',   'caption' => 'Juffrou Spies · blue florals'],
+    ['path' => 'p/tb-lid-inge-v2',    'caption' => 'Juffrou Inge · bright sunflower'],
 ];
 $lids = array_values(array_filter($lids, fn ($l) => is_file(PUBLIC_DIR . "/media/{$l['path']}-600.webp")));
 
@@ -140,5 +129,6 @@ view('teachers-box', [
     'lids' => $lids,
     'addons' => $addons,
     'extras' => $extras,
+    'pamper' => $pamper,
     'form' => $form,
 ]);

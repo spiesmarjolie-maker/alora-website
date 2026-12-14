@@ -51,6 +51,13 @@ function db(): PDO
         $pdo->exec('CREATE INDEX IF NOT EXISTS idx_downloads_order ON downloads(order_id)');
         $pdo->exec('PRAGMA user_version = 2');
     }
+    // 3 = owner's walk-through 14 Dec 2026: products taken out, cookie box text, new photos.
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 3) {
+        $pdo->beginTransaction();
+        (require __DIR__ . '/migrations/3-walkthrough-14dec.php')($pdo);
+        $pdo->exec('PRAGMA user_version = 3');
+        $pdo->commit();
+    }
     return $pdo;
 }
 

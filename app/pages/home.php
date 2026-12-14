@@ -42,20 +42,21 @@ $gifts = $curated(['orange-senorita-tumbler-scrunchie-and-bookmark-combo', 'pink
 view('home', [
     'title' => setting('shop_name') . ', ' . setting('tagline'),
     'description' => 'Alora: where dreams meet light. Gifts, jewellery, press-on nails, pamper treats and personalised pieces. Shop online or order on WhatsApp.',
+    // Colours stay close to gold, ivory and green, never pink (owner 14 Dec).
     // The film only shows clean cut-outs (no backgrounds or packaging floating in the light).
     'film' => [
         'jewellery' => $curated(['golden-flower', 'white-petal-pearl'], 'accessories', 2),
-        'nails' => $curated(['plain-love'], 'nails', 1),
+        'nails' => $curated(['creamy-pollen-power', 'greek-gold', 'culture-gold'], 'nails', 1),
         'home' => $curated(['orange-yellow-and-blue-floral-tumbler'], 'home-glow', 1),
-        'bath' => $curated(['facial-masks'], 'bath-body', 1),
+        'bath' => $curated(['medium-heart-hand-soaps', 'hexagon-bath-salts'], 'bath-body', 1),
         'book' => $curated(['bath-bomb'], 'bath-body', 1),
-        'pens' => $curated(['calligraphy-pens'], 'stationary-lovers', 1),
+        'pens' => $curated(['gold-baby-chick-bookmark', 'random-bible-verse-design-plastic-bookmark'], 'stationary-lovers', 1),
         'gift' => $curated(['purple-floral-tumbler-and-hairclip'], 'ready-packed-gifts', 1),
     ],
     'cats' => array_filter(categories(), fn ($c) => $c['n'] > 0),
     'newIn' => array_slice($newIn, 0, 8),
     'gifts' => $gifts,
     // Pieces that pop up on the satin while it is still flowing at the end of the film (owner 2 Dec).
-    'shelf' => $curated(['pink-glass-floral-tumbler', 'gold-n-turquoise-bud', 'velvet-petals-fantasy-2ml', 'creamy-rose'], 'home-glow', 4),
+    'shelf' => $curated(['pink-glass-floral-tumbler', 'gold-n-turquoise-bud', 'velvet-petals-fantasy-2ml', 'green-glitter-frog-bookmark'], 'home-glow', 4),
     'dark' => true,
 ]);

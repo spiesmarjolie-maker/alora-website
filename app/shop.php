@@ -17,6 +17,56 @@ const DIGITAL_DIR = STORAGE . '/digital';
 const DOWNLOAD_DAYS = 7;
 const DIGITAL_SHIP = ['name' => 'Instant download (no delivery)', 'price_cents' => 0, 'needs_address' => 0];
 
+// Customers' own pictures (Teachers Box lid, printed cookies): kept outside the web root, only staff can open them.
+const PICTURE_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/heic' => 'heic', 'image/heif' => 'heic'];
+// Products where the customer may add a picture that we print for them.
+const PICTURE_PRODUCTS = ['paint-your-own-cookie-box'];
+
+/** Save a customer's picture. Returns [file name or null when none was chosen, error message or null]. */
+function save_customer_picture(?array $f): array
+{
+    if (!$f || $f['error'] === UPLOAD_ERR_NO_FILE) {
+        return [null, null];
+    }
+    if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > 10 * 1024 * 1024) {
+        return [null, 'That picture could not be uploaded. Please use a photo under 10 MB.'];
+    }
+    $ext = PICTURE_TYPES[(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name'])] ?? null;
+    if (!$ext || ($ext !== 'heic' && !@getimagesize($f['tmp_name']))) {
+        return [null, 'Please upload a photo (JPG, PNG, WEBP or iPhone HEIC).'];
+    }
+    $dir = STORAGE . '/uploads/teachers-box';
+    is_dir($dir) || mkdir($dir, 0750, true);
+    $name = date('Ymd') . '-' . bin2hex(random_bytes(8)) . '.' . $ext;
+    return move_uploaded_file($f['tmp_name'], "$dir/$name") ? [$name, null] : [null, 'That picture could not be saved. Please try again.'];
+}
+
+/** What staff need to know to make what is in the bag, one line each: goes into the order note (and the WhatsApp order). */
+function bag_notes(): array
+{
+    $bag = bag();
+    $notes = [];
+    $inBag = fn (string $like) => array_sum(array_intersect_key($bag, array_flip(q('SELECT id FROM products WHERE slug LIKE ?', [$like])->fetchAll(PDO::FETCH_COLUMN))));
+    // Printed cookies: the customer's own picture, one per box still in the bag.
+    foreach (PICTURE_PRODUCTS as $slug) {
+        if (!empty($_SESSION['pictures'][$slug]) && ($n = $inBag($slug))) {
+            $notes = array_merge($notes, array_slice($_SESSION['pictures'][$slug], -$n));
+        }
+    }
+    // DIY paint-your-own: which flower, letters, house designs and paint colours.
+    if (!empty($_SESSION['diy']) && $inBag('diy-%')) {
+        $notes = array_merge($notes, array_values($_SESSION['diy']));
+    }
+    // Teachers Boxes: name, design, picture link and what to pack, one line per box still in the bag.
+    if (!empty($_SESSION['teachers_boxes']) && ($n = $inBag('teachers-box') + $inBag('teachers-box-combo-%'))) {
+        $notes = array_merge($notes, array_slice($_SESSION['teachers_boxes'], -$n));
+    }
+    if (!empty($_SESSION['box']) && $inBag('build-a-box-gift-box')) {
+        $notes[] = 'BUILD A BOX, pack together: ' . implode(', ', $_SESSION['box']);
+    }
+    return $notes;
+}
+
 const PROVINCES = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'North West', 'Northern Cape', 'Western Cape'];
 
 function is_dev(): bool

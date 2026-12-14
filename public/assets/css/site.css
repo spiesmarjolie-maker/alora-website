@@ -824,21 +824,104 @@ html:not(.js) .film__shelf { display: none; }
 .foot__sub a::before { content: none; display: none; }
 /* Pieces you'll love: pictures only, centred. */
 .shelf__item span { display: none; }
-/* Find your thing: the gold sprig sits just past the words. */
-.rail__title { display: inline-flex; align-items: center; gap: .15em; }
-.rail__sprig { width: clamp(70px, 9vw, 130px); height: auto; overflow: visible; transform: rotate(-12deg) translateY(-.08em);
+/* Find your thing: the gold sprig rests on the shoulder of the first window and travels with it. */
+.rail__sprig { position: absolute; z-index: 2; left: calc(var(--gut) - 14px); top: -6px; width: clamp(130px, 13vw, 170px); height: auto; overflow: visible; transform: rotate(-78deg);
   filter: drop-shadow(0 6px 8px rgba(120, 86, 30, .2)); }
 /* Scene 5: the gift tumbler a little bigger. */
 .piece--gift.piece--cut img { max-height: min(44svh, 440px); }
 @media (min-width: 900px) {
   /* Scene 3 words centred on the screen, pieces around them. */
-  .scene-text[data-scene="3"] { position: relative; text-align: center; left: calc(max(var(--gut), (100vw - var(--wide)) / 2 + var(--gut)) - 30vw); }
-  .scene-text[data-scene="3"] .chips { justify-content: center; }
   .piece--a { right: 5%; left: auto; top: 14%; }
   .piece--b { left: 5%; right: auto; top: 12%; }
   .piece--c { left: 7%; right: auto; bottom: 8%; }
-  /* Scene 4: tumbler and pens kept clear of the words. */
-  .piece--d { right: 58%; top: 8%; }
-  .piece--g { right: auto; left: 7%; bottom: 7%; }
   .piece--gift.piece--cut img { max-height: min(56svh, 560px); }
 }
+
+/* ---- Owner walk-through 14 Dec ---- */
+/* Scene 3: eyebrow, words and buttons share one centre line, on every screen. */
+.scene-text[data-scene="3"] { text-align: center; }
+.scene-text[data-scene="3"] .chips { justify-content: center; }
+@media (min-width: 900px) {
+  .film__copy { left: max(var(--gut), calc((100% - var(--wide)) / 2 + var(--gut))); width: auto; max-width: none; }
+  .scene-text { justify-self: end; width: min(40vw, 620px); }
+  .scene-text[data-scene="3"] { justify-self: center; }
+}
+/* Scene 4: home, bath and stationery stand in one straight line, nothing on top of anything else. */
+.piece--d, .piece--e, .piece--f, .piece--g { top: auto; right: auto; width: 34vw; }
+.piece--d, .piece--e { bottom: 69%; } .piece--f, .piece--g { bottom: 47%; }
+.piece--d, .piece--f { left: 12%; } .piece--e, .piece--g { left: 54%; }
+.film :is(.piece--d, .piece--e, .piece--f, .piece--g).piece--cut img { max-height: 15svh; }
+:is(.piece--d, .piece--e, .piece--f, .piece--g) span { white-space: nowrap; }
+@media (min-width: 900px) {
+  .piece--d, .piece--e, .piece--f, .piece--g { width: 11.5vw; bottom: 30%; }
+  .piece--d { left: 3%; } .piece--e { left: 15%; } .piece--f { left: 27%; } .piece--g { left: 39%; }
+  .film :is(.piece--d, .piece--e, .piece--f, .piece--g).piece--cut img { max-height: min(40svh, 400px); }
+}
+/* Build a Box and Mystery Scoop: one sprig top left, one top right. */
+@media (max-width: 700px) { .deco--new .deco__sprig:nth-of-type(1) { left: 92%; top: 3%; }
+  .deco--specials .deco__sprig { top: 5%; } .deco--specials .deco__sprig:nth-of-type(1) { left: 14%; } .deco--specials .deco__sprig:nth-of-type(2) { left: 86%; } }
+/* Footer: every line in the Shop list the same size. */
+.foot__sub a { display: inline-flex; font-size: inherit; opacity: 1; }
+.piece--c { top: auto; } @media (max-width: 899px) { .piece--c { top: 31%; } }
+@media (max-width: 899px) { .band .actions { justify-content: center; } }
+
+/* WhatsApp on every page: a gold round button with ready-written messages. */
+.wa { position: fixed; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 45; }
+.wa__btn { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; cursor: pointer; list-style: none; color: #fff;
+  background: linear-gradient(145deg, #7d8c4b, #4d5a2c); border: 2px solid var(--gold); box-shadow: 0 10px 26px rgba(14, 12, 10, .35); transition: transform .25s var(--ease); }
+.wa__btn::-webkit-details-marker { display: none; }
+.wa__btn:hover { transform: scale(1.06); }
+.wa__btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.wa__btn .ico-wa { width: 30px; height: 30px; margin: 0; }
+.wa__box { position: absolute; right: 0; bottom: 70px; width: min(300px, calc(100vw - 32px)); padding: 16px; display: grid; gap: 8px; color: var(--ink);
+  background: var(--ivory); border: 1px solid var(--gold-line); border-radius: 18px; box-shadow: 0 24px 60px rgba(14, 12, 10, .35); }
+.wa__hi { margin: 0 0 4px; font-size: .95rem; }
+.wa__box a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--sand); border-radius: 999px; background: #fff; text-decoration: none; color: inherit; font-size: .95rem; }
+.wa__box a:hover { border-color: var(--gold); background: #fbf3e2; }
+/* The page-bottom bar of Build a Box on phones keeps its button free; the loading screen and open menu hide it. */
+@media (max-width: 899px) { body:has(.bab__bar) .wa { bottom: calc(92px + env(safe-area-inset-bottom)); } }
+.is-loading .wa, body.menu-open .wa { display: none; }
+@media print { .wa { display: none; } }
+
+/* Personalised: the gallery of real work and the message writer. */
+.work { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+@media (min-width: 900px) { .work { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 18px; } }
+.work a { display: block; overflow: hidden; border-radius: 200px 200px 16px 16px; aspect-ratio: 4 / 5; background: var(--ivory-2); border: 1px solid var(--gold-line); }
+.work img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.work a:hover img { transform: scale(1.04); }
+.work span { display: block; margin-top: .6rem; text-align: center; font: 500 1.15rem/1.2 var(--serif); }
+.wish { max-width: 860px; margin: 0 auto; padding: clamp(1.4rem, 5vw, 3rem); display: grid; gap: 1.6rem; background: var(--ivory-2); border: 1px solid var(--gold-line); border-radius: 28px; }
+.wish__head { text-align: center; } .wish__head .lead { margin-inline: auto; }
+.wish fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.wish legend { padding: 0; margin-bottom: .6rem; font: 500 1.35rem/1.2 var(--serif); }
+.wish__opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wish__opt { position: relative; cursor: pointer; }
+.wish__opt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.wish__opt span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--sand); border-radius: 999px; background: #fff; }
+.wish__opt input:checked + span { border-color: var(--gold); background: var(--black); color: var(--ivory); }
+.wish__opt input:focus-visible + span { outline: 2px solid var(--gold-line); outline-offset: 2px; }
+.wish__row { display: grid; gap: 1rem; } @media (min-width: 700px) { .wish__row { grid-template-columns: 2fr 1fr; } }
+.wish__row label, .wish__msg { display: grid; gap: .4rem; font-weight: 500; }
+.wish__row small { font-weight: 400; }
+.wish__row input, .wish__msg textarea { width: 100%; min-height: 48px; padding: .7rem .9rem; border: 1px solid var(--sand); border-radius: 12px; background: #fff; font: inherit; font-weight: 400; color: var(--ink); }
+.wish__pic { margin: 0; padding: .9rem 1.1rem; background: #fff; border-left: 3px solid var(--gold-line); border-radius: 6px; }
+.pd__buy:has(.pd__pic) { flex-wrap: wrap; }
+.pd__pic { flex: 1 0 100%; padding: 1rem 1.1rem; background: var(--ivory-2); border: 1px dashed var(--gold-line); border-radius: 14px; }
+.pd__pic input { margin-top: .6rem; max-width: 100%; }
+.owner__photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 1.4rem 0; }
+.owner__photos--1 { grid-template-columns: minmax(0, 420px); justify-content: center; }
+.owner__photos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 200px 200px 18px 18px; border: 1px solid var(--gold-line); }
+
+/* Phones: the words and buttons on the film stay clear of the floating WhatsApp button; short phones get smaller words so they never cover a product. */
+@media (max-width: 899px) and (min-height: 741px) { .js .film .scene-text { margin-bottom: 58px; } }
+@media (max-width: 899px) and (max-height: 740px) {
+  .film .display-sm { font-size: 1.7rem; }
+  .film .chips { gap: 6px; padding-right: 62px; } .film .chips a { font-size: .8rem; padding: 6px 12px; }
+  .scene-text[data-scene="3"] .chips { padding-left: 62px; }
+  .film .piece--c.piece--cut img { max-height: 24svh; }
+  .film :is(.piece--d, .piece--e, .piece--f, .piece--g).piece--cut img { max-height: 14svh; }
+}
+/* Teachers box photos: the row never grows wider than its card, so no side of a box is cut off. */
+.tb__step { grid-template-columns: minmax(0, 1fr); }
+/* Phones: the four home pieces sit a little higher, clear of the small heading. */
+@media (max-width: 899px) { .piece--d, .piece--e { bottom: 73%; } .piece--f, .piece--g { bottom: 53%; } .film :is(.piece--f, .piece--g).piece--cut img { max-height: 13svh; } }

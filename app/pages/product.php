@@ -12,6 +12,7 @@ view('product', [
     'title' => $p['name'],
     'description' => trim(strip_tags($p['short_desc'] ?: $p['description'])) ?: "{$p['name']} at Alora: where dreams meet light.",
     'ogImage' => $images ? "/media/{$images[0]['path']}-1200.webp" : null,
+    'waAbout' => $p['name'],
     'p' => $p,
     'images' => $images,
     'cats' => $cats,

@@ -67,16 +67,18 @@ function socials(string $class = ''): string
 /** A pair of gold olive sprigs with two olives each and a little sparkle: the About page sign-off. */
 /**
  * Decoration for the light home page sections: gold olive sprigs (like the logo's branch, with gold olives)
- * and clusters of twinkling gold glitter around them. $sprigs: [x%, y%, rotate deg, scale] each.
+ * and clusters of twinkling gold glitter around them. $sprigs: [x%, y%, rotate deg, scale, mirrored?] each.
  * Purely decorative (aria-hidden), behind the content. Needs deco_defs() once on the page.
  */
 function deco(string $mod, array $sprigs, int $glints = 14, int $seed = 1): string
 {
     mt_srand($seed);
     $h = '<div class="deco deco--' . $mod . '" aria-hidden="true">';
-    foreach ($sprigs as $i => [$x, $y, $r, $s]) {
-        $h .= sprintf('<svg class="deco__sprig" viewBox="20 30 140 100" style="--x:%s%%;--y:%s%%;--r:%sdeg;--s:%s;--d:%ss" data-depth="%s"><use href="#gl-sprig"/></svg>',
-            $x, $y, $r, $s, number_format($i * .9, 1), number_format(.4 + $s * .4, 2));
+    foreach ($sprigs as $i => $sprig) {
+        [$x, $y, $r, $s] = $sprig;
+        $h .= sprintf('<svg class="deco__sprig" viewBox="20 30 140 100" style="--x:%s%%;--y:%s%%;--r:%sdeg;--s:%s;--d:%ss" data-depth="%s"><use href="#gl-sprig"%s/></svg>',
+            $x, $y, $r, $s, number_format($i * .9, 1), number_format(.4 + $s * .4, 2),
+            !empty($sprig[4]) ? ' transform="translate(180 0) scale(-1 1)"' : '');
         for ($k = 0; $k < 5; $k++) {                         // glitter spilling around each sprig
             $h .= sprintf('<span class="deco__glint" style="--x:%s%%;--y:%s%%;--s:%s;--d:%ss"></span>',
                 max(1, min(99, $x + mt_rand(-9, 9))), max(2, min(98, $y + mt_rand(-10, 10))),

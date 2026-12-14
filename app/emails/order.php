@@ -3,14 +3,15 @@
 $first = explode(' ', trim($order['name']))[0];
 $intro = [
     'paid' => "Thank you, $first! We've received your payment and we're getting your order ready with love.",
+    'download' => "Hi $first, here is your new download link.",
     'packed' => "Good news, $first: your order is packed and waiting for the courier.",
     'shipped' => "Your order is on its way, $first!",
     'completed' => "Your order is complete. We hope you love it, $first!",
     'cancelled' => "Your order has been cancelled, $first. If you paid, your refund will follow. Please reply if you have any questions.",
 ][$kind] ?? "There's an update on your order, $first.";
 $addr = json_decode((string) $order['address_json'], true) ?: [];
-$downloads = $kind === 'paid' ? array_filter(order_downloads((int) $order['id']), fn ($d) => $d['usable']) : [];
-if ($downloads && order_is_digital($items)) {
+$downloads = in_array($kind, ['paid', 'download'], true) ? array_filter(order_downloads((int) $order['id']), fn ($d) => $d['usable']) : [];
+if ($kind === 'paid' && $downloads && order_is_digital($items)) {
     $intro = "Thank you, $first! We've received your payment. Your download is ready below.";
 }
 ?>

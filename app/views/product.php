@@ -39,7 +39,8 @@ if ($p['price_cents'] <= 0) {
       <?php if ($p['short_desc']): ?><div class="prose"><?= $p['short_desc'] ?></div><?php endif ?>
 
       <?php if ($buyable): ?>
-        <form class="pd__buy" method="post" action="/bag/" data-add-form>
+        <?php $ownPic = in_array($p['slug'], PICTURE_PRODUCTS, true) ?>
+        <form class="pd__buy" method="post" action="/bag/" data-add-form<?= $ownPic ? ' enctype="multipart/form-data"' : '' ?>>
           <?= csrf_field() ?>
           <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
           <?php if ($opts = product_options($p)): ?>
@@ -48,6 +49,10 @@ if ($p['price_cents'] <= 0) {
                 <label class="opt"><input type="radio" name="option" value="<?= e($o) ?>" required><span class="opt__dot" style="--c: <?= e(colour_hex($o)) ?>"></span><?= e($o) ?></label>
               <?php endforeach ?>
             </fieldset>
+          <?php endif ?>
+          <?php if ($ownPic): ?>
+            <label class="field pd__pic"><span><strong>Want your own picture on the cookies?</strong> (optional)<br>Please use a <strong>black and white picture</strong>: we print it onto the cookies, ready to paint. Simple line drawings work best. JPG, PNG or iPhone photo, up to 10 MB.</span>
+              <input type="file" name="picture" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic"></label>
           <?php endif ?>
           <?php if ($digital): ?>
             <input type="hidden" name="qty" value="1">

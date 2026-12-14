@@ -12,7 +12,7 @@ $themes = TB_THEMES;
 <section class="page-head page-head--center">
   <p class="eyebrow">Unique designs · your name · your grade · your subject · your style</p>
   <h1 class="display-sm">Teachers <em>Box</em></h1>
-  <p class="lead">A personalised plastic stationery &amp; classroom organiser box, filled and ready for class. Pick your combo below, add your name and design (or upload your own picture), and add any extra stationery.</p>
+  <p class="lead">A personalised plastic stationery &amp; classroom organiser box, filled and ready for class. Pick your combo below, add your name and design (or upload your own picture), and add extra stationery or a little pampering.</p>
 </section>
 
 <form class="tb" method="post" action="/teachers-box/" enctype="multipart/form-data" data-tb data-box="<?= $boxCents ?>">
@@ -132,12 +132,14 @@ $themes = TB_THEMES;
     </fieldset>
     <?php endif ?>
 
-    <?php if ($extras): ?>
+    <?php $groups = [[6, 'Add stationery from the shop', 'We pack these into your box too.', $extras],
+        [7, 'Add a little pampering', 'Masks, bath bombs, lip gloss and other beauty treats for a teacher who deserves a break.', $pamper]];
+    foreach ($groups as [$no, $head, $sub, $items]): if (!$items) continue; ?>
     <fieldset class="tb__step">
-      <legend class="tb__h"><span>6</span> Add stationery from the shop</legend>
-      <p class="muted">We pack these into your box too.</p>
+      <legend class="tb__h"><span><?= $no ?></span> <?= $head ?></legend>
+      <p class="muted"><?= $sub ?></p>
       <div class="bab__grid">
-        <?php foreach ($extras as $p): ?>
+        <?php foreach ($items as $p): ?>
           <label class="bab__item">
             <input type="checkbox" name="extras[]" value="<?= (int) $p['id'] ?>" data-price="<?= (int) $p['price_cents'] ?>">
             <span class="bab__img"><?= img($p['image'], $p['name'], '(min-width: 900px) 14vw, 30vw', 'loading="lazy"') ?></span>
@@ -148,7 +150,7 @@ $themes = TB_THEMES;
         <?php endforeach ?>
       </div>
     </fieldset>
-    <?php endif ?>
+    <?php endforeach ?>
   </div>
 
   <div class="bab__bar">

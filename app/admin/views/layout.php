@@ -3,10 +3,10 @@
 $msg = flash();
 $cur = $GLOBALS['section'] ?? '';
 $toPack = $me ? (int) q("SELECT COUNT(*) FROM orders WHERE status = 'paid'")->fetchColumn() : 0;
-$nav = ['dashboard' => 'Dashboard', 'orders' => 'Orders', 'products' => 'Products', 'categories' => 'Categories',
+$nav = ['dashboard' => 'Dashboard', 'orders' => 'Orders', 'pdf-orders' => 'PDF orders', 'products' => 'Products', 'categories' => 'Categories',
     'coupons' => 'Discount codes', 'shipping' => 'Delivery'];
 if (($me['role'] ?? '') === 'owner') {
-    $nav += ['settings' => 'Settings', 'staff' => 'Staff'];
+    $nav += ['about' => 'About page', 'settings' => 'Settings', 'staff' => 'Staff'];
 }
 ?><!doctype html>
 <html lang="en-ZA">

@@ -48,15 +48,17 @@ $section = $parts[0] ?? 'dashboard';
 $file = __DIR__ . '/' . match ($section) {
     'dashboard' => 'dashboard.php',
     'orders' => 'orders.php',
+    'pdf-orders' => 'pdfs.php',
     'products' => 'products.php',
     'categories' => 'categories.php',
     'coupons' => 'coupons.php',
     'shipping' => 'shipping.php',
+    'about' => 'about.php',
     'settings' => 'settings.php',
     'staff' => 'staff.php',
     default => 'missing.php',
 };
-if (in_array($section, ['settings', 'staff'], true) && $me['role'] !== 'owner') {
+if (in_array($section, ['about', 'settings', 'staff'], true) && $me['role'] !== 'owner') {
     http_response_code(403);
     admin_view('message', ['title' => 'Owners only', 'message' => 'Only the shop owner can change this.']);
     return;

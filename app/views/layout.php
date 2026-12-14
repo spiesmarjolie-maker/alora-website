@@ -111,6 +111,28 @@ $msg = flash();
   </div>
 </footer>
 
+<?php
+// WhatsApp, always within reach: opens a short list of ready-written messages (works without JavaScript).
+$waAsk = [
+    'Ask a question' => "Hi Alora! I have a question about: ",
+    'Place an order' => "Hi Alora! I would like to order: ",
+    'Something personalised' => "Hi Alora! I would like something personalised. My idea is: ",
+    'Help me choose a gift' => "Hi Alora! I am looking for a gift. It is for: \nMy budget is about: R",
+    'Delivery' => "Hi Alora! I would like to know about delivery to: ",
+    'Where is my order?' => "Hi Alora! I would like to know where my order is. My order number is: ",
+];
+if (!empty($waAbout)) {                       // product pages: ask about this very product
+    $waAsk = ['Ask about this product' => "Hi Alora! I would like to know more about: $waAbout"] + $waAsk;
+}
+?>
+<details class="wa" data-wa>
+  <summary class="wa__btn" aria-label="Chat to us on WhatsApp"><?= wa_icon() ?></summary>
+  <div class="wa__box">
+    <p class="wa__hi"><strong>Hi, how can we help?</strong><br>Pick one and WhatsApp opens with the message ready.</p>
+    <?php foreach ($waAsk as $label => $text): ?><a href="<?= e(whatsapp_link($text)) ?>" target="_blank" rel="noopener"><?= e($label) ?></a><?php endforeach ?>
+  </div>
+</details>
+
 <script>window.ALORA = { csrf: <?= json_encode(csrf_token()) ?> };</script>
 <script src="<?= asset('vendor/gsap.min.js') ?>" defer></script>
 <script src="<?= asset('vendor/ScrollTrigger.min.js') ?>" defer></script>

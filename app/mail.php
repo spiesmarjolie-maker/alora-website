@@ -49,6 +49,7 @@ function send_order_email(array $order, string $kind, string $note = ''): void
 {
     $subjects = [
         'paid' => "Thank you! Your order {$order['number']} is confirmed",
+        'download' => "Your new download link, order {$order['number']}",
         'packed' => "Your order {$order['number']} is packed",
         'shipped' => "Your order {$order['number']} is on its way",
         'completed' => "Your order {$order['number']} is complete",

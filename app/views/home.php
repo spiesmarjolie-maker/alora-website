@@ -22,12 +22,12 @@ $piece = function (?array $p, string $cls) {
 <!-- 1. The film: one pinned stage, scrubbed by scroll. Scenes hand over to each other. -->
 <section class="film" data-film aria-label="Alora: where dreams meet light">
   <div class="film__stage">
-    <?php if (is_file(PUBLIC_DIR . '/media/film/alora-logo-film-1080.mp4')): ?>
+    <?php if (is_file(PUBLIC_DIR . '/media/film/alora-logo-film-v2-1080.mp4')): ?>
     <!-- The Flow film: scrubbed by scroll in site.js (no autoplay). The poster is the still for reduced motion. -->
     <div class="film__drape">
     <video class="film__video" data-film-video muted playsinline preload="none" aria-hidden="true" tabindex="-1"
       poster="/media/film/alora-logo-film-poster-1440.webp"
-      data-src-sharp="/media/film/alora-logo-film-1440.mp4" data-src-wide="/media/film/alora-logo-film-1080.mp4" data-src-narrow="/media/film/alora-logo-film-phone.mp4" data-poster-narrow="/media/film/alora-logo-film-poster-phone.webp"></video>
+      data-src-sharp="/media/film/alora-logo-film-v2-1440.mp4" data-src-wide="/media/film/alora-logo-film-v2-1080.mp4" data-src-narrow="/media/film/alora-logo-film-v2-phone.mp4" data-poster-narrow="/media/film/alora-logo-film-poster-phone.webp"></video>
     </div>
     <?php endif ?>
     <div class="film__glow" aria-hidden="true"></div>
@@ -93,7 +93,7 @@ $piece = function (?array $p, string $cls) {
 <!-- 2. New in: cards settle onto the grid as the film lands. -->
 <?= deco_defs() ?>
 <section class="sec sec--new has-deco" id="new">
-  <?= deco('new', [[64, 8, -25, 1], [1, 66, 160, .9]], 10, 3) ?>
+  <?= deco('new', [[99, 5, -20, .9], [1, 66, 160, .9]], 10, 3) ?>
   <header class="sec__head" data-reveal>
     <p class="eyebrow">Just in</p>
     <h2 class="display-sm">New in <em>the shop</em></h2>
@@ -105,12 +105,13 @@ $piece = function (?array $p, string $cls) {
 <!-- 3. Categories: a sideways walk through the shop, driven by vertical scroll. -->
 <section class="rail has-deco" data-rail aria-label="Shop by category">
   <div class="rail__pin">
-    <?= deco('rail', [[95, 90, -15, 1]], 10, 5) ?>
+    <?= deco('rail', [], 10, 5) ?>
     <header class="rail__head">
       <p class="eyebrow">Shop by category</p>
-      <h2 class="display-sm rail__title">Find <em>your thing</em><svg class="rail__sprig" viewBox="20 30 140 100" aria-hidden="true"><use href="#gl-sprig"/></svg></h2>
+      <h2 class="display-sm rail__title">Find <em>your thing</em></h2>
     </header>
     <div class="rail__track" data-rail-track>
+      <svg class="rail__sprig" viewBox="20 30 140 100" aria-hidden="true"><use href="#gl-sprig"/></svg>
       <?php foreach ($cats as $c): ?>
         <a class="cat" href="/product-category/<?= e($c['slug']) ?>/">
           <?= img($c['image'], '', '(min-width: 900px) 28vw, 70vw', 'loading="lazy"') ?>
@@ -141,7 +142,7 @@ $piece = function (?array $p, string $cls) {
 
 <!-- 4b. Build a Box and Mystery Scoop. -->
 <section class="sec sec--specials has-deco">
-  <?= deco('specials', [[50, 4, 0, .8]], 8, 9) ?>
+  <?= deco('specials', [[7, 15, 8, 1, true], [93, 15, -8, 1]], 8, 9) ?>
   <div class="specials">
     <a class="special" href="/build-a-box/" data-reveal>
       <p class="eyebrow">Made by you, packed by us</p>
@@ -173,9 +174,8 @@ $piece = function (?array $p, string $cls) {
 
 <!-- 6. About, in one breath. -->
 <section class="sec sec--about has-deco">
-  <?= deco('about', [[8, 30, 200, 1.1], [92, 72, -15, 1.1]], 12, 11) ?>
+  <?= deco('about', [], 12, 11) ?>
   <div class="about" data-reveal>
-    <?= olive_sprig('about__branch') ?>
     <p class="eyebrow">Our story</p>
     <h2 class="display-sm">For women, <em>by women.</em></h2>
     <p class="lead">Alora was born from a love for beautiful things, creativity and the little details that make life special. Established in 2025, what began as a small South African business grew into a dream of bringing beauty, pampering, thoughtful gifting and everyday luxuries together in one place.</p>

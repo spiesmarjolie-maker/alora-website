@@ -13,3 +13,5 @@ Sources in `storage/film/logo-morph/` (Flow, Veo 3.1 Lite, 720p): `take2` (logo 
 
 Sharp screens: `compose1440.py` (after c2out -> `c2up/` with realesr-animevideov3 x2) -> `fq/` -> `alora-logo-film-1440.mp4` (crf 25, -g 4).
 Slow lines start on `*-light.mp4` (still 1080p / 720 wide; crf 30 -g 12 and crf 28 -g 8); site.js then fetches the full one quietly. Never below 1080p on computers (owner, 14 Dec).
+
+Sharp branch (14 Dec, evening; files `*-v2-*`): frame `fq/0221.png` redrawn in full focus (`storage/film/logo-morph/alora-tip.png`, `alora-low.png`, pasted into `plate.npy` at 1120,290-1870,790 and 560,300-1180,1230) -> `sharpbranch.py --track` follows the branch and puts it into frames 172-313 -> `fq2/`, `fd2/`, `fp2/` -> the same ffmpeg settings.
