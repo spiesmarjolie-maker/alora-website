@@ -22,12 +22,12 @@ $piece = function (?array $p, string $cls) {
 <!-- 1. The film: one pinned stage, scrubbed by scroll. Scenes hand over to each other. -->
 <section class="film" data-film aria-label="Alora: where dreams meet light">
   <div class="film__stage">
-    <?php if (is_file(PUBLIC_DIR . '/media/film/alora-film-1080.mp4')): ?>
+    <?php if (is_file(PUBLIC_DIR . '/media/film/alora-logo-film-1080.mp4')): ?>
     <!-- The Flow film: scrubbed by scroll in site.js (no autoplay). The poster is the still for reduced motion. -->
     <div class="film__drape">
     <video class="film__video" data-film-video muted playsinline preload="none" aria-hidden="true" tabindex="-1"
-      poster="/media/film/alora-film-poster.webp"
-      data-src-wide="/media/film/alora-film-1080.mp4" data-src-narrow="/media/film/alora-film-720.mp4"></video>
+      poster="/media/film/alora-logo-film-poster.webp"
+      data-src-wide="/media/film/alora-logo-film-1080.mp4" data-src-narrow="/media/film/alora-logo-film-phone.mp4" data-poster-narrow="/media/film/alora-logo-film-poster-phone.webp"></video>
     </div>
     <?php endif ?>
     <div class="film__glow" aria-hidden="true"></div>
@@ -93,7 +93,7 @@ $piece = function (?array $p, string $cls) {
 <!-- 2. New in: cards settle onto the grid as the film lands. -->
 <?= deco_defs() ?>
 <section class="sec sec--new has-deco" id="new">
-  <?= deco('new', [[99, 1, -25, 1], [1, 66, 160, .9]], 10, 3) ?>
+  <?= deco('new', [[64, 8, -25, 1], [1, 66, 160, .9]], 10, 3) ?>
   <header class="sec__head" data-reveal>
     <p class="eyebrow">Just in</p>
     <h2 class="display-sm">New in <em>the shop</em></h2>
