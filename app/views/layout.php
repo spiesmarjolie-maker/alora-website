@@ -38,6 +38,9 @@ $msg = flash();
     <a class="nav__wide" href="/about/">About</a>
     <a class="nav__wide" href="/contact/">Contact</a>
   </nav>
+  <button class="nav__bag nav__find" type="button" aria-label="Search the shop" aria-expanded="false" aria-controls="find" data-find-btn>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
   <a class="nav__bag nav__acct" href="/account/" aria-label="<?= customer() ? 'My account' : 'Sign in' ?>">
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
   </a>
@@ -50,6 +53,26 @@ $msg = flash();
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
   </button>
 </header>
+<div class="find" id="find" data-find hidden data-lenis-prevent data-wa="<?= e(whatsapp_link('')) ?>">
+  <form class="find__form" action="/shop/" method="get" role="search">
+    <label class="sr" for="find-q">Search the shop</label>
+    <input id="find-q" type="search" name="q" placeholder="What are you looking for?" autocomplete="off" enterkeyhint="search" data-find-input>
+    <button class="pill" type="submit">Search</button>
+  </form>
+  <div class="find__body" data-find-body>
+    <p class="find__h">Popular</p>
+    <p class="find__chips">
+      <?php foreach (['Earrings', 'Tumblers', 'Bookmarks', 'Press-on nails', 'Spa sets', 'Lip gloss', 'Perfume', 'Bible journaling'] as $w): ?>
+        <a href="/shop/?q=<?= e(rawurlencode($w)) ?>"><?= e($w) ?></a>
+      <?php endforeach ?>
+    </p>
+    <p class="find__h">Gifts made for you</p>
+    <p class="find__chips">
+      <a href="/teachers-box/">Teachers Box</a><a href="/build-a-box/">Build a Box</a><a href="/mystery-scoop/">Mystery Scoop</a><a href="/diy/">DIY paint your own</a><a href="/personalised/">Personalised</a>
+    </p>
+  </div>
+  <div class="find__results" data-find-results aria-live="polite"></div>
+</div>
 <div class="menu" id="menu" data-menu hidden>
   <nav aria-label="Menu">
     <a href="/shop/">Shop</a>
@@ -61,6 +84,12 @@ $msg = flash();
     <a href="/personalised/">Personalised</a>
     <a href="/about/">About</a>
     <a href="/contact/">Contact</a>
+  </nav>
+  <nav class="menu__cats" aria-label="Shop by category">
+    <p class="menu__h">Shop by category</p>
+    <?php foreach (array_filter(categories(), fn ($c) => $c['n'] > 0) as $c): ?>
+      <a href="/product-category/<?= e($c['slug']) ?>/"><?= e($c['name']) ?> <small><?= (int) $c['n'] ?></small></a>
+    <?php endforeach ?>
   </nav>
 </div>
 

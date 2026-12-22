@@ -928,3 +928,38 @@ html:not(.js) .film__shelf { display: none; }
 /* Smooth scrolling (22 Dec): the film's pieces grow, turn and fade with soft shadows. As their own layers the
    shadows are drawn once and then only moved, instead of being redrawn every frame while scrolling. */
 .film .piece, .film .shelf__item, .film__drape, .film .scene-text { will-change: transform, opacity; }
+/* ---- Easy finding (22 Dec): search from every page, quick results while typing, categories in the phone menu ---- */
+.find { position: fixed; z-index: 51; top: 74px; left: 50%; transform: translate(-50%, -8px); width: min(calc(100% - 20px), 720px);
+  max-height: calc(100svh - 90px); overflow-y: auto; overscroll-behavior: contain; padding: 14px; border-radius: 24px;
+  background: var(--ivory); color: var(--ink); border: 1px solid rgba(184, 147, 90, .35); box-shadow: 0 24px 60px rgba(26, 22, 18, .22);
+  opacity: 0; transition: opacity .2s var(--ease), transform .2s var(--ease); }
+.find.is-open { opacity: 1; transform: translate(-50%, 0); }
+.nav__find { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font: inherit; }
+.nav__find:hover, .nav__find[aria-expanded="true"] { background: rgba(184, 147, 90, .16); }
+.find__form { display: flex; gap: 8px; }
+.find__form input { flex: 1; min-width: 0; min-height: 52px; padding: 0 1.2rem; border-radius: 999px; border: 1px solid var(--sand); background: #fff; font-size: 1rem; }
+.find__form input:focus { outline: 2px solid var(--gold-ink); outline-offset: 1px; }
+.find__form .pill { flex: none; }
+.find__h { margin: 1rem 4px .5rem; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); }
+.find__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.find__chips a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .95rem; border: 1px solid var(--sand); border-radius: 999px; background: #fff; text-decoration: none; font-size: .92rem; }
+.find__chips a:hover, .find__chips a:focus-visible { border-color: var(--ink); background: var(--ink); color: var(--ivory); }
+.find__results:empty { display: none; }
+.find__list { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; }
+.find__item a { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 8px; border-radius: 14px; text-decoration: none; }
+.find__item a:hover, .find__item a:focus-visible, .find__item a[aria-selected="true"] { background: var(--ivory-2); }
+.find__item img, .find__item .find__noimg { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--sand); }
+.find__name { font: 500 1.05rem/1.2 var(--serif); }
+.find__name small { display: block; font: .78rem/1.3 inherit; color: #8b2c2c; }
+.find__price { font-size: .9rem; color: var(--gold-ink); white-space: nowrap; }
+.find__all { display: block; margin-top: 8px; padding: 12px; border-radius: 14px; text-align: center; background: var(--ink); color: var(--ivory); text-decoration: none; font-weight: 500; }
+.find__none { margin: 1rem 4px .4rem; }
+.find__none a { color: var(--gold-ink); }
+body.find-open::before { content: ""; position: fixed; inset: 0; z-index: 48; background: rgba(26, 22, 18, .35); }
+.menu .menu__cats { display: grid; max-width: 520px; margin: 2.2rem auto 0; }
+.menu__h { margin: 0 0 .3rem; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-ink); }
+.menu .menu__cats a { font-size: 1.25rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.menu__cats small { font: .8rem var(--sans, inherit); color: #8a7a62; }
+/* Shop page: on computers every category shows at once (no sideways scrolling). */
+@media (min-width: 760px) { .sec--shop .chips--scroll { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; } }
+.empty__cats { margin-top: 1rem; }

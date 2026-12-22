@@ -39,7 +39,10 @@ $qs = fn (array $over) => $base . '?' . http_build_query(array_filter(array_merg
   <?php if ($items): ?>
     <div class="grid"><?php foreach ($items as $p) echo card($p) ?></div>
   <?php else: ?>
-    <p class="empty">Nothing found. <a href="/shop/">See everything</a> or <a href="<?= e(whatsapp_link('Hi Alora! Do you have ' . $search . '?')) ?>"><?= wa_icon() ?>ask us on WhatsApp</a>.</p>
+    <p class="empty">Nothing found<?= $search !== '' ? ' for “' . e($search) . '”' : '' ?>. Try another word, pick a category below, or <a href="<?= e(whatsapp_link('Hi Alora! Do you have ' . $search . '?')) ?>"><?= wa_icon() ?>ask us on WhatsApp</a>: we may have it.</p>
+    <nav class="chips empty__cats" aria-label="Categories">
+      <?php foreach ($cats as $c): ?><a href="/product-category/<?= e($c['slug']) ?>/"><?= e($c['name']) ?></a><?php endforeach ?>
+    </nav>
   <?php endif ?>
 
   <?php if ($pages > 1): ?>

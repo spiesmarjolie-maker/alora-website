@@ -693,6 +693,96 @@
     sync();
   });
 
+  // ---- Search from every page (22 Dec): quick results while typing ----------------------------------
+  const findBtn = $('[data-find-btn]');
+  const find = $('[data-find]');
+  if (findBtn && find) {
+    const input = $('[data-find-input]', find), body = $('[data-find-body]', find), results = $('[data-find-results]', find);
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    const setFind = (open) => {
+      findBtn.setAttribute('aria-expanded', String(open));
+      document.body.classList.toggle('find-open', open);
+      if (open) {
+        if ($('[data-menu-btn]')?.getAttribute('aria-expanded') === 'true') $('[data-menu-btn]').click();
+        const nav = $('[data-nav]');   // just under the header, wherever it sits
+        if (nav) find.style.top = Math.round(nav.getBoundingClientRect().bottom + 8) + 'px';
+        find.style.maxHeight = `calc(100svh - ${parseInt(find.style.top || 74) + 12}px)`;
+        find.hidden = false; requestAnimationFrame(() => find.classList.add('is-open')); lenis?.stop();
+        setTimeout(() => input.focus(), 30);
+      } else {
+        find.classList.remove('is-open'); setTimeout(() => { if (!find.classList.contains('is-open')) find.hidden = true; }, 200); lenis?.start();
+      }
+    };
+    findBtn.addEventListener('click', () => setFind(findBtn.getAttribute('aria-expanded') !== 'true'));
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !find.hidden) { setFind(false); findBtn.focus(); }
+      // "/" opens search on computers, unless the visitor is typing somewhere
+      if (e.key === '/' && find.hidden && !e.target.closest?.('input, textarea, select, [contenteditable]')) { e.preventDefault(); setFind(true); }
+    });
+    document.addEventListener('click', (e) => { if (!find.hidden && !find.contains(e.target) && !findBtn.contains(e.target)) setFind(false); });
+
+    let timer = 0, seq = 0;
+    const show = (d) => {
+      results.replaceChildren();
+      body.hidden = !!d.q;
+      if (!d.q) return;
+      if (d.links.length) {
+        const p = el('p', 'find__chips');
+        d.links.forEach((l) => { const a = el('a', '', l.name); a.href = l.url; p.append(a); });
+        results.append(el('p', 'find__h', 'Go to'), p);
+      }
+      if (d.items.length) {
+        const ul = el('ul', 'find__list');
+        d.items.forEach((it) => {
+          const li = el('li', 'find__item'), a = el('a');
+          a.href = it.url;
+          const im = it.img ? el('img') : el('span', 'find__noimg');
+          if (it.img) { im.src = it.img; im.alt = ''; im.loading = 'lazy'; }
+          const nm = el('span', 'find__name', it.name);
+          if (it.out) nm.append(el('small', '', 'Sold out'));
+          a.append(im, nm, el('span', 'find__price', it.price));
+          li.append(a); ul.append(li);
+        });
+        results.append(el('p', 'find__h', 'Pieces'), ul);
+        const all = el('a', 'find__all', d.total > d.items.length ? `See all ${d.total} results` : 'See them in the shop');
+        all.href = '/shop/?q=' + encodeURIComponent(d.q);
+        results.append(all);
+      } else if (!d.links.length) {
+        const p = el('p', 'find__none', `Nothing found for “${d.q}”. `);
+        const wa = el('a', '', 'Ask us on WhatsApp');
+        wa.href = find.dataset.wa + encodeURIComponent(`Hi Alora! Do you have ${d.q}?`);
+        wa.target = '_blank'; wa.rel = 'noopener';
+        p.append(wa, document.createTextNode(' or try one of these:'));
+        results.append(p);
+        body.hidden = false;
+      }
+    };
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.length < 2) { show({ q: '' }); return; }
+      timer = setTimeout(async () => {
+        const mine = ++seq;
+        try {
+          const d = await (await fetch('/search/suggest/?q=' + encodeURIComponent(q))).json();
+          if (mine === seq) show(d);
+        } catch { /* offline: the Search button still works */ }
+      }, 180);
+    });
+    // Arrow keys move through the results; Enter opens the one chosen (or searches).
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown') return;
+      const first = $('a', results); if (first) { e.preventDefault(); first.focus(); }
+    });
+    results.addEventListener('keydown', (e) => {
+      if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      const links = $$('a', results), i = links.indexOf(document.activeElement);
+      e.preventDefault();
+      if (e.key === 'ArrowUp' && i <= 0) { input.focus(); return; }
+      links[Math.min(links.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1))]?.focus();
+    });
+  }
+
   // ---- Phone menu --------------------------------------------------------------------------------
   const menuBtn = $('[data-menu-btn]');
   const menu = $('[data-menu]');
@@ -702,6 +792,7 @@
       menuBtn.setAttribute('aria-expanded', String(open));
       menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
       document.body.classList.toggle('menu-open', open);
+      if (open && $('[data-find-btn]')?.getAttribute('aria-expanded') === 'true') $('[data-find-btn]').click();
       if (open) { menu.hidden = false; requestAnimationFrame(() => menu.classList.add('is-open')); lenis?.stop(); }
       else { menu.classList.toggle('is-open', false); setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 300); lenis?.start(); }
     };

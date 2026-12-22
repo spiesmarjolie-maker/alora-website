@@ -40,6 +40,7 @@ $m = [];
 match (true) {
     $path === '/' => require APP . '/pages/home.php',
     $path === '/shop/' => require APP . '/pages/shop.php',
+    $path === '/search/suggest/' => require APP . '/pages/suggest.php',
     (bool) preg_match('#^/product-category/([a-z0-9-]+)/$#', $path, $m) => require APP . '/pages/shop.php',
     (bool) preg_match('#^/product/([a-z0-9-]+)/$#', $path, $m) => require APP . '/pages/product.php',
     in_array($path, ['/mystery-scoop/', '/build-a-box/'], true) => require APP . '/pages/specials.php',
