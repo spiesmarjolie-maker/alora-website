@@ -255,7 +255,9 @@
       // so the satin never freezes before the page moves on.
       const pinned = { t: 0 }, leaving = { t: 0 };
       let busy = false;
-      const want = () => Math.min(pinned.t + leaving.t, (video.duration || 17) - 0.05);
+      // Snapped to the film's own frames (24 a second): a seek that would show the same picture is skipped,
+      // so the browser only decodes when the image really changes (smoother scrolling).
+      const want = () => Math.round(Math.min(pinned.t + leaving.t, (video.duration || 17) - 0.05) * 24) / 24;
       const seek = () => {
         if (busy || video.readyState < 1 || Math.abs(video.currentTime - want()) < 0.02) return;
         busy = true;
