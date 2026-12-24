@@ -28,6 +28,7 @@ if (($me['role'] ?? '') === 'owner') {
     <?php endforeach ?>
   </nav>
   <div class="who">
+    <a href="/admin/app/">Phone app</a>
     <a href="/" target="_blank" rel="noopener">View shop ↗</a>
     <span><?= e($me['name'] ?? '') ?></span>
     <form method="post" action="/admin/logout/"><?= csrf_field() ?><button>Sign out</button></form>

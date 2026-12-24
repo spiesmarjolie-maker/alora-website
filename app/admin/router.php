@@ -6,6 +6,10 @@ require_once __DIR__ . '/helpers.php';
 
 $sub = trim(substr($path, strlen('/admin/')), '/');
 $parts = $sub === '' ? [] : explode('/', $sub);
+if (($parts[0] ?? '') === 'app') {                         // the phone app does its own sign-in and CSRF checks
+    require __DIR__ . '/app.php';
+    return;
+}
 if ($method === 'POST') {
     csrf_check();
 }
@@ -22,6 +26,7 @@ if (!$me) {
 }
 if (($parts[0] ?? '') === 'logout') {
     if ($method === 'POST') {
+        app_forget();
         unset($_SESSION['staff_id']);
         session_regenerate_id(true);
     }

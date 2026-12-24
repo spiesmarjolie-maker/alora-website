@@ -70,7 +70,9 @@ function save_upload(array $file, string $pathBase): array|string
         return 'Please upload a JPG, PNG or WebP photo.';
     }
     $original = 'up-' . bin2hex(random_bytes(8)) . '.' . $ext;
-    if (!move_uploaded_file($file['tmp_name'], STORAGE . '/originals/' . $original)) {
+    // The app sends photos in small pieces (the server refuses big requests), so its file is joined up here already.
+    $save = !empty($file['joined']) ? rename(...) : move_uploaded_file(...);
+    if (!$save($file['tmp_name'], STORAGE . '/originals/' . $original)) {
         return 'Could not save the photo.';
     }
     $path = $pathBase . '-' . substr(bin2hex(random_bytes(3)), 0, 6);
@@ -111,4 +113,38 @@ function restock(int $orderId): void
             q('UPDATE products SET stock_qty = stock_qty + ? WHERE id = ? AND stock_qty IS NOT NULL', [$it['qty'] * $part['qty'], $part['product_id']]);
         }
     }
+}
+
+/** Change an order's status or add a note (used by the admin page and the phone app). Returns [done, message]. */
+function change_order(array $order, array $in, int $staffId): array
+{
+    $id = (int) $order['id'];
+    $new = (string) ($in['status'] ?? '');
+    $note = mb_substr(trim((string) ($in['note'] ?? '')), 0, 1000);
+    $tracking = mb_substr(trim((string) ($in['tracking'] ?? '')), 0, 80);
+    // An unpaid order can only be cancelled or noted; it becomes "paid" only through Payfast.
+    $allowed = $order['status'] === 'pending' ? ['cancelled', 'note'] : ['packed', 'shipped', 'completed', 'cancelled', 'note'];
+    if (!in_array($new, $allowed, true) || ($new !== 'note' && $order['status'] === 'cancelled')) {
+        return [false, 'That change is not possible for this order.'];
+    }
+    if ($new === 'note') {
+        q('INSERT INTO order_events (order_id, status, note, by_staff) VALUES (?, ?, ?, ?)', [$id, $order['status'], $note ?: '(note)', $staffId]);
+        return [true, 'Note added.'];
+    }
+    if ($new === 'shipped' && $tracking === '' && empty($in['no_tracking'])) {
+        return [false, 'Add the PUDO tracking number, or tick "no tracking number".'];
+    }
+    db()->beginTransaction();
+    q("UPDATE orders SET status = ?, tracking = COALESCE(NULLIF(?, ''), tracking), updated_at = datetime('now') WHERE id = ?", [$new, $tracking, $id]);
+    if ($new === 'cancelled' && !empty($in['restock']) && $order['status'] !== 'pending') {
+        restock($id);
+        $note = trim($note . ' (stock put back)');
+    }
+    $email = !empty($in['email_customer']) && $order['status'] !== 'pending';
+    q('INSERT INTO order_events (order_id, status, note, by_staff, emailed) VALUES (?, ?, ?, ?, ?)', [$id, $new, $note, $staffId, (int) $email]);
+    db()->commit();
+    if ($email) {
+        send_order_email(order_by_id($id), $new, $note);
+    }
+    return [true, 'Order ' . $order['number'] . ' is now: ' . ORDER_STATUSES[$new] . ($email ? '. The customer has been emailed.' : '.')];
 }

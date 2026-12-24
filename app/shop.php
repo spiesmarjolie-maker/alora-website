@@ -3,6 +3,7 @@ declare(strict_types=1);
 /** Orders: totals, coupons, creating orders, payment, stock. */
 
 require_once __DIR__ . '/mail.php';
+require_once __DIR__ . '/push.php';
 
 // Colours customers pick for a Teachers Box and for DIY paints (owner: "same colours as the Teachers Box").
 const BOX_COLOURS = ['blue' => 'Sky blue', 'purple' => 'Purple', 'green' => 'Green', 'pink' => 'Pink',
@@ -136,6 +137,7 @@ function create_order(array $lines, array $buyer, array $ship, ?array $coupon, i
         $pdo->rollBack();
         throw $e;
     }
+    notify_order($id, 'placed');
     return order_by_id($id);
 }
 
@@ -197,6 +199,7 @@ function mark_paid(array $order, string $payfastId): void
     $order = order_by_id((int) $order['id']);
     send_order_email($order, 'paid');
     send_shop_email($order, $short);
+    notify_order((int) $order['id'], 'paid');
 }
 
 function order_url(array $order): string

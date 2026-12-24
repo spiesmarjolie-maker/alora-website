@@ -10,3 +10,4 @@ public/_photolab.php
 node_modules/
 .env
 tools/__pycache__/
+public/media/push/

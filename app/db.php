@@ -58,6 +58,24 @@ function db(): PDO
         $pdo->exec('PRAGMA user_version = 3');
         $pdo->commit();
     }
+    // 4 = the Alora phone app: phones that stay signed in, and where their notifications go.
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 4) {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS app_devices (
+            id         INTEGER PRIMARY KEY,
+            staff_id   INTEGER NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+            token_hash TEXT NOT NULL UNIQUE,
+            label      TEXT NOT NULL DEFAULT '',
+            endpoint   TEXT,
+            p256dh     TEXT,
+            auth       TEXT,
+            n_placed   INTEGER NOT NULL DEFAULT 1,
+            n_paid     INTEGER NOT NULL DEFAULT 1,
+            n_remind   INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            seen_at    TEXT NOT NULL DEFAULT (datetime('now'))
+        )");
+        $pdo->exec('PRAGMA user_version = 4');
+    }
     return $pdo;
 }
 

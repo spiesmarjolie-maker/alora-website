@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 
+// The phone app's photo studio needs these on its script files (on the live server .htaccess adds them).
+if (PHP_SAPI === 'cli-server' && preg_match('#^/assets/app/[\w./-]+\.(mjs|js|wasm)$#', $p = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)) && !str_contains($p, '..') && is_file(__DIR__ . $p)) {
+    header('Content-Type: ' . (str_ends_with($p, '.wasm') ? 'application/wasm' : 'text/javascript'));
+    header('Cross-Origin-Embedder-Policy: require-corp');
+    readfile(__DIR__ . $p);
+    return true;
+}
 // Local dev server (php -S) serves real files itself.
 if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH))) {
     return false;
@@ -35,6 +42,9 @@ if ($method === 'GET' && !preg_match('#^/(admin|account|order|payfast|bag|checko
         }
     });
 }
+
+require_once APP . '/push.php';
+daily_reminder();                          // "still to send out", once a day, after the page has been sent
 
 $m = [];
 match (true) {
