@@ -112,9 +112,9 @@ async function findProduct(src, n) {
   }
   let lo = Infinity, hi = -Infinity;
   for (const v of raw) { if (v < lo) lo = v; if (v > hi) hi = v; }
-  const m = new Float32Array(N2);
-  for (let i = 0; i < N2; i++) m[i] = clamp(((raw[i] - lo) / (hi - lo + 1e-6) - 0.1) / 0.8, 0, 1);
-  return dropSpecks(m, n);
+  const m = new Float32Array(N2), faint = new Float32Array(N2);
+  for (let i = 0; i < N2; i++) { faint[i] = (raw[i] - lo) / (hi - lo + 1e-6); m[i] = clamp((faint[i] - 0.1) / 0.8, 0, 1); }
+  return Object.assign(dropSpecks(m, n), { faint });         // faint: also the weak traces, such as clear plastic
 }
 
 /** Remove loose specks (glitter paper, dust): small or faint islands that are not part of the product. */
@@ -237,6 +237,7 @@ async function open(id, file) {
   postMessage({ type: 'step', id, text: 'Finding the product' });
   let m = await findProduct(full, FIRST), b = boxOf(m, FIRST, FIRST);
   const notes = [];
+  let fill = null, missing = 0;
   // Cut the photo down to the product with some room around it, and look again when it was small in the frame.
   let image = full, rect = { x: 0, y: 0, w: full.width, h: full.height };
   if (b) {
@@ -253,7 +254,10 @@ async function open(id, file) {
     const n = kind.look, m2 = await findProduct(image, n), b2 = boxOf(m2, n, n);
     // It only counts when it agrees with the first one.
     const m1 = cropMask(m, rect, full);
+    const trace = cropMask(m.faint, rect, full);
     m = b2 && b2.cover > 0.5 * b.cover * (full.width * full.height) / (rect.w * rect.h) ? agree(m2, m1) : m1;
+    ({ m, fill, missing } = both(m, trace, image));
+    if (missing > 0.25) notes.push('Parts of the product may be missing. If it is see-through or pale, tick "Clear item" below.');
     if (Math.max(b.x1 - b.x0, 0) * full.width < 650 && Math.max(b.y1 - b.y0, 0) * full.height < 650) notes.push('The product is small in this photo. Move closer for a sharper picture.');
   } else notes.push('No product was found. Try a plain background, or use the photo as it is.');
   postMessage({ type: 'step', id, text: 'Setting the light' });
@@ -262,7 +266,7 @@ async function open(id, file) {
   // A smaller copy of the whole photo for "use the photo as it is".
   const wk = Math.min(1, 2000 / Math.max(full.width, full.height)), whole = canvas(full.width * wk, full.height * wk), wg = ctx2d(whole);
   wg.imageSmoothingQuality = 'high'; wg.drawImage(full, 0, 0, whole.width, whole.height);
-  photos.set(id, { image, alpha, first: alpha.slice(), whole, light: measure(image, alpha) });
+  photos.set(id, { image, alpha, first: alpha.slice(), whole, light: measure(image, alpha), soft: b && m, fill });
   return { notes, found: !!b };
 }
 
@@ -275,6 +279,106 @@ function agree(m2, m1) {
   const patches = dropSpecks(doubt, n), soft = box(patches, n, n, 3);
   for (let i = 0; i < m2.length; i++) m2[i] *= 1 - clamp(soft[i] * 2, 0, 1);
   return dropSpecks(m2, n);
+}
+
+const grow = (a, r) => box(a, FIRST, FIRST, r).map((v) => (v > 0.5 / (2 * r + 1) ** 2 ? 1 : 0));
+const shrink = (a, r) => box(a, FIRST, FIRST, r).map((v) => (v > 1 - 0.5 / (2 * r + 1) ** 2 ? 1 : 0));
+const middle = (v) => v.sort((a, b) => a - b)[v.length >> 1] ?? 0;
+
+/** Give every separate patch of `on` its own number (1, 2, ...). `from`: only the patches these points are in. */
+function patchesOf(on, n, from = null) {
+  const label = new Int32Array(n * n), stack = [], count = { n: 0 };
+  const fill = (s) => {
+    label[s] = count.n; stack.push(s);
+    while (stack.length) {
+      const p = stack.pop(), x = p % n;
+      for (const q of [x > 0 ? p - 1 : -1, x < n - 1 ? p + 1 : -1, p - n, p + n]) if (q >= 0 && q < on.length && on[q] && !label[q]) { label[q] = count.n; stack.push(q); }
+    }
+  };
+  if (from) { count.n = 1; for (const s of from) if (on[s] && !label[s]) fill(s); } else for (let s = 0; s < on.length; s++) if (on[s] && !label[s]) { count.n++; fill(s); }
+  return { label, count: count.n };
+}
+
+/** Everything the outside of the frame can reach without crossing `wall`. */
+function outside(wall, n) {
+  const rim = [];
+  for (let i = 0; i < n; i++) rim.push(i, n * n - 1 - i, i * n, i * n + n - 1);
+  return patchesOf(wall.map((v) => (v ? 0 : 1)), n, rim).label;
+}
+
+/** A square map drawn at another size. */
+function resized(a, to) {
+  const n = Math.sqrt(a.length), c = canvas(n, n), g = ctx2d(c), im = g.createImageData(n, n), d = canvas(to, to), dg = ctx2d(d);
+  for (let i = 0; i < a.length; i++) { im.data[i * 4] = a[i] * 255; im.data[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0); dg.imageSmoothingQuality = 'high'; dg.drawImage(c, 0, 0, to, to);
+  const px = dg.getImageData(0, 0, to, to).data, out = new Float32Array(to * to);
+  for (let i = 0; i < out.length; i++) out[i] = px[i * 4] / 255;
+  return out;
+}
+
+/** The careful look often loses clear plastic and pale parts that the first look did see (`trace`). Put whole patches of
+    those back. Also gives `fill`, the product with every gap closed, for "Clear item", and how much still seems missing. */
+function both(m, trace, image) {
+  const N = FIRST, NN = N * N, big = Math.sqrt(m.length), small = resized(m, N), solid = small.map((v) => (v > 0.4 ? 1 : 0));
+  const c = canvas(N, N), g = ctx2d(c);
+  g.imageSmoothingQuality = 'high'; g.drawImage(image, 0, 0, N, N);
+  const px = g.getImageData(0, 0, N, N).data;
+  const colour = (test) => { const v = [[], [], []]; for (let i = 0; i < NN; i++) if (test(i)) for (let k = 0; k < 3; k++) v[k].push(px[i * 4 + k]); return v[0].length > 60 ? v.map(middle) : null; };
+  const ground = colour((i) => small[i] < 0.05 && trace[i] < 0.03);
+  const apart = (a) => (ground && a ? Math.max(...a.map((v, k) => Math.abs(v - ground[k]))) : 99);
+  // The hard shadow of a phone's flash is dark and warm brown next to the table: never bring that back.
+  g.filter = 'blur(3px)'; g.drawImage(c, 0, 0); g.filter = 'none';
+  const calm = g.getImageData(0, 0, N, N).data;
+  const shadow = (i) => {
+    if (!ground) return false;
+    const [r, gr, b] = ground.map((v, k) => calm[i * 4 + k] / Math.max(1, v));
+    return r < 0.65 && r > gr && gr > b && r - b > 0.35 * r && r - b < 0.66 * r;
+  };
+  trace = trace.map((v, i) => (v > 0.05 && small[i] < 0.5 && shadow(i) ? 0 : v));
+  const lift = trace.map((v) => clamp((v - 0.12) / 0.3, 0, 1));
+  const core = shrink(lift.map((v, i) => (v > 0.5 && small[i] < 0.5 ? 1 : 0)), 4), wide = grow(core, 8);
+  const { label, count } = patchesOf(wide.map((v, i) => (v && lift[i] > 0.05 ? 1 : 0)), N);
+  const near = grow(solid, 6), open = outside(grow(solid, 5), N), yes = new Float32Array(NN);
+  const st = Array.from({ length: count + 1 }, () => ({ n: 0, rim: 0, near: 0, open: 0, seen: [] }));
+  for (let i = 0; i < NN; i++) if (label[i]) {
+    const s = st[label[i]], x = i % N, y = (i / N) | 0;
+    s.n++; s.near += near[i]; if (open[i]) s.open++; if (core[i]) s.seen.push(trace[i]);
+    if (x < 3 || y < 3 || x >= N - 3 || y >= N - 3) s.rim++;
+  }
+  const good = st.map((s, k) => {
+    if (!k || !s.seen.length) return false;
+    const sure = middle(s.seen), touch = s.near / s.n;
+    // Something else lying at the edge of the photo is not the product.
+    if (sure < 0.45 || touch < 0.02 || (s.rim > 3 && (touch < 0.4 || sure < 0.7))) return false;
+    // A closed-in patch with the colour of the table is the table (the middle of a ring of nails).
+    return s.open > s.n * 0.02 || apart(colour((i) => label[i] === k && core[i])) >= 14;
+  });
+  for (let i = 0; i < NN; i++) if (good[label[i]]) yes[i] = 1;
+  const add = grow(yes, 6).map((v, i) => (v ? lift[i] : 0)), now = small.map((v, i) => (Math.max(v, add[i]) > 0.4 ? 1 : 0));
+  // Close the gaps: include weak traces close by, then everything that is shut in.
+  const by = grow(now, 70), weak = grow(shrink(trace.map((v) => (v > 0.05 ? 1 : 0)), 1), 1).map((v, i) => (now[i] || (v && by[i]) ? 1 : 0));
+  const R = 26, P = N + 2 * R + 4, pad = new Float32Array(P * P), o = R + 2;
+  for (let y = 0; y < N; y++) pad.set(weak.subarray(y * N, y * N + N), (y + o) * P + o);
+  const wideP = box(pad, P, P, R).map((v) => (v > 0.5 / (2 * R + 1) ** 2 ? 1 : 0)), shut = box(wideP, P, P, R).map((v) => (v > 1 - 0.5 / (2 * R + 1) ** 2 ? 1 : 0)), out = outside(shut, P);
+  const fill = new Float32Array(NN), gap = new Float32Array(NN);
+  let area = 0, missing = 0;
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { fill[i] = weak[i] || !out[(y + o) * P + x + o] ? 1 : 0; gap[i] = fill[i] && !now[i] ? 1 : 0; area += now[i]; }
+  const deep = shrink(gap, 3);
+  for (let i = 0; i < NN; i++) {
+    if (gap[i] && trace[i] > 0.05) missing++;
+    if (deep[i] && ground && !shadow(i) && apart([px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]) > 25) missing++;
+  }
+  const up = resized(add, big);
+  return { m: m.map((v, i) => Math.max(v, up[i])), fill, missing: missing / Math.max(1, area) };
+}
+
+/** "Clear item": keep everything inside the outline of the product, or go back to the normal cut-out. */
+function clear(id, on) {
+  const p = photos.get(id);
+  if (!p.fill) return;
+  let m = p.soft;
+  if (on) { const f = resized(box(p.fill, FIRST, FIRST, 2), Math.sqrt(m.length)); m = m.map((v, i) => Math.max(v, f[i])); }
+  p.alpha = refine(m, p.image); p.first = p.alpha.slice(); p.light = measure(p.image, p.alpha);
 }
 
 function cropMask(m, r, full) {
@@ -402,6 +506,7 @@ const jobs = {
   compose: async ({ id, look }) => ({ blob: await compose(id, look) }),
   forBrush: ({ id }) => forBrush(id),
   brush: ({ id, strokes }) => brush(id, strokes),
+  clear: ({ id, on }) => clear(id, on),
   resetBrush: ({ id }) => { const p = photos.get(id); p.alpha = p.first.slice(); p.light = measure(p.image, p.alpha); },
   close: ({ id }) => { photos.delete(id); },
 };

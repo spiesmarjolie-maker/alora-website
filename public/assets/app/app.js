@@ -374,11 +374,17 @@ function studioSheet(x, set) {
   const slide = (label, key, min, max, step) => h('label', { className: 'slide' }, label, h('input', { type: 'range', min, max, step, value: key === 'tilt' ? tilt : x.look[key],
     onchange: (e) => { if (key === 'tilt') { tilt = +e.target.value; x.look.turn = quarter + tilt; } else x.look[key] = +e.target.value; render(); } }));
   let quarter = Math.round(x.look.turn / 90) * 90, tilt = x.look.turn - quarter;
-  const plain = h('input', { type: 'checkbox', checked: x.look.plain, disabled: !x.found, onchange: () => { x.look.plain = plain.checked; touch.disabled = plain.checked; render(); } });
+  const plain = h('input', { type: 'checkbox', checked: x.look.plain, disabled: !x.found, onchange: () => { x.look.plain = plain.checked; touch.disabled = clear.disabled = plain.checked; render(); } });
   const touch = h('button', { type: 'button', className: 'btn light', disabled: x.look.plain, onclick: () => brushSheet(x, render) }, 'Touch up the edges');
+  const clear = h('input', { type: 'checkbox', checked: !!x.clear, disabled: x.look.plain, onchange: async () => {
+    clear.disabled = true; img.classList.add('busy');
+    try { await studio('clear', { id: x.id, on: clear.checked }); x.clear = clear.checked; await render(); } catch (e) { clear.checked = !!x.clear; img.classList.remove('busy'); toast(e.message, true); }
+    clear.disabled = plain.checked;
+  } });
   const s = sheet('Photo studio', img, x.notes.map((n) => h('p', { className: 'note' }, n)),
     h('div', { style: 'margin-top:12px' }, slide('Light', 'bright', -1, 1, 0.1), slide('Size', 'size', 0.6, 1.25, 0.05), slide('Straighten', 'tilt', -20, 20, 1)),
     h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => { quarter = (quarter + 90) % 360; x.look.turn = quarter + tilt; render(); } }, 'Turn'), touch),
+    h('label', { className: 'tick' }, clear, 'Clear item: keep everything inside the outline'),
     h('label', { className: 'tick' }, plain, 'Keep the real background'),
     h('div', { className: 'btns' }, set.items[0] !== x ? h('button', { type: 'button', className: 'btn light', onclick: () => { set.first(x); s.close(); } }, 'Make main photo') : null,
       h('button', { type: 'button', className: 'btn red', onclick: () => { set.remove(x); s.close(); } }, 'Remove')));
