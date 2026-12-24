@@ -134,10 +134,10 @@ function push_send(array $devices, array $message): int
     return $ok;
 }
 
-/** Phones that want this kind of message: n_placed, n_paid or n_remind. */
+/** The owner's phones that want this kind of message: n_placed, n_paid or n_remind. Customer details never go to anyone else. */
 function push_devices(string $want): array
 {
-    return q("SELECT * FROM app_devices WHERE endpoint IS NOT NULL AND $want = 1")->fetchAll();
+    return q("SELECT d.* FROM app_devices d JOIN staff s ON s.id = d.staff_id AND s.role = 'owner' WHERE d.endpoint IS NOT NULL AND d.$want = 1")->fetchAll();
 }
 
 /** Run after the page has gone to the customer, so nobody waits for a notification. */

@@ -1,7 +1,7 @@
 <?php
 /**
  * /admin/app/… : the Alora phone app. The page itself, its manifest and service worker, and a small JSON API.
- * Same staff logins and rules as the admin; every change is a POST with the CSRF token in a header.
+ * Only the shop owner's login may use it (staff accounts keep the normal admin); every change is a POST with the CSRF token in a header.
  * @var array $parts @var string $method
  */
 require_once __DIR__ . '/../push.php';
@@ -40,6 +40,11 @@ if ($what !== 'api') {
         $_SESSION['admin_after_login'] = '/admin/app/';
         redirect('/admin/login/');
     }
+    if ($me['role'] !== 'owner') {
+        http_response_code(403);
+        admin_view('message', ['title' => 'Owner only', 'message' => 'Only the shop owner can use the phone app.']);
+        return;
+    }
     // These two let the photo studio use all the phone's processor cores.
     header('Cross-Origin-Opener-Policy: same-origin');
     header('Cross-Origin-Embedder-Policy: require-corp');
@@ -65,6 +70,9 @@ function api_error(string $message, int $code = 422): never
 
 if (!$me) {
     api_error('Please sign in again.', 401);
+}
+if ($me['role'] !== 'owner') {
+    api_error('Only the shop owner can use the phone app.', 403);
 }
 if ($method === 'POST' && !hash_equals(csrf_token(), (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''))) {
     api(['error' => 'Please try again.', 'csrf' => csrf_token()], 419);
