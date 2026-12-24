@@ -36,7 +36,7 @@
       <?php else: ?>
       <p class="note-delivery"><strong>Delivery is not included</strong> in the prices above. Choose your delivery option at checkout:</p>
       <ul class="muted">
-        <?php foreach ($shipping as $s): ?><li><?= e($s['name']) ?>: <?= money((int) $s['price_cents']) ?></li><?php endforeach ?>
+        <?php foreach ($shipping as $s): ?><li><?= e($s['name']) ?>: <?= $s['price_cents'] ? money((int) $s['price_cents']) : 'free, arranged on WhatsApp' ?></li><?php endforeach ?>
       </ul>
       <?php endif ?>
       <?php $waOrder = whatsapp_link("Hi Alora! I'd like to order:\n" . implode("\n", array_map(fn ($l) => "{$l['qty']} × {$l['name']}", $lines))

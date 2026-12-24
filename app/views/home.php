@@ -22,14 +22,16 @@ $piece = function (?array $p, string $cls) {
 <!-- 1. The film: one pinned stage, scrubbed by scroll. Scenes hand over to each other. -->
 <section class="film" data-film aria-label="Alora: where dreams meet light">
   <div class="film__stage">
-    <?php if (is_file(PUBLIC_DIR . '/media/film/alora-logo-film-v2-1080.mp4')): ?>
+    <?php if (is_file(PUBLIC_DIR . '/media/film/alora-logo-film-v3-1080.mp4')): ?>
     <!-- The Flow film: scrubbed by scroll in site.js (no autoplay). The poster is the still for reduced motion. -->
     <div class="film__drape">
     <video class="film__video" data-film-video muted playsinline preload="none" aria-hidden="true" tabindex="-1"
-      poster="/media/film/alora-logo-film-poster-1440.webp"
-      data-src-sharp="/media/film/alora-logo-film-v2-1440.mp4" data-src-wide="/media/film/alora-logo-film-v2-1080.mp4" data-src-narrow="/media/film/alora-logo-film-v2-phone.mp4" data-poster-narrow="/media/film/alora-logo-film-poster-phone.webp"></video>
+      poster="/media/film/alora-logo-film-poster-v3-wide.webp"
+      data-src-sharp="/media/film/alora-logo-film-v3-1440.mp4" data-src-wide="/media/film/alora-logo-film-v3-1080.mp4" data-src-tablet="/media/film/alora-logo-film-v3-tablet.mp4" data-src-narrow="/media/film/alora-logo-film-v3-phone.mp4" data-poster-narrow="/media/film/alora-logo-film-poster-v3-upright.webp"></video>
     </div>
     <?php endif ?>
+    <div class="film__warm" aria-hidden="true"></div>
+    <div class="film__veil" aria-hidden="true"><i class="film__dust"></i></div>
     <div class="film__glow" aria-hidden="true"></div>
     <img class="film__logo" src="/assets/img/alora-logo-gold.webp" alt="Alora" width="600" height="600" fetchpriority="high">
     <?= olive_branch('film__branch') ?>

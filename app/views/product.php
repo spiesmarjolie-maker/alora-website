@@ -20,11 +20,12 @@ if ($p['price_cents'] <= 0) {
   <p class="crumbs"><a href="/">Home</a> / <?php if ($cats): ?><a href="/product-category/<?= e($cats[0]['slug']) ?>/"><?= e($cats[0]['name']) ?></a> / <?php endif ?><?= e($p['name']) ?></p>
   <div class="pd__grid">
     <div class="pd__gallery" data-gallery>
-      <div class="pd__main" data-reveal><?= $images ? img($images[0]['path'], $images[0]['alt'], '(min-width: 900px) 50vw, 100vw', 'data-main fetchpriority="high"') : img(null, '') ?></div>
+      <div class="pd__main" data-reveal><?= $images ? img($images[0]['path'], $images[0]['alt'], '(min-width: 900px) 50vw, 100vw', 'data-main fetchpriority="high"') : img(null, '') ?>
+        <?php if (count($images) > 1): ?><button type="button" class="pd__step pd__step--prev" data-step="-1" aria-label="Previous photo">‹</button><button type="button" class="pd__step pd__step--next" data-step="1" aria-label="Next photo">›</button><?php endif ?></div>
       <?php if (count($images) > 1): ?>
         <div class="pd__thumbs">
           <?php foreach ($images as $i => $im): ?>
-            <button type="button" data-thumb="<?= e($im['path']) ?>" aria-label="Show photo <?= $i + 1 ?>" <?= $i ? '' : 'aria-current="true"' ?>><?= img($im['path'], '', '80px', 'loading="lazy"') ?></button>
+            <button type="button" data-thumb="<?= e($im['path']) ?>"<?php foreach (product_options($p) as $o): if ($im['alt'] === "{$p['name']} – $o"): ?> data-opt="<?= e($o) ?>"<?php endif; endforeach ?> aria-label="Show photo <?= $i + 1 ?>" <?= $i ? '' : 'aria-current="true"' ?>><?= img($im['path'], '', '80px', 'loading="lazy"') ?></button>
           <?php endforeach ?>
         </div>
       <?php endif ?>

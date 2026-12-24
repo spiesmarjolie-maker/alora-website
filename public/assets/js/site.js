@@ -84,18 +84,36 @@
 
   // ---- Product gallery ------------------------------------------------------
   const main = $('[data-main]');
-  $$('[data-thumb]').forEach((t) => t.addEventListener('click', () => {
+  const thumbs = $$('[data-thumb]');
+  thumbs.forEach((t) => t.addEventListener('click', () => {
     const p = t.dataset.thumb;
     main.src = `/media/${p}-600.webp`;
     main.srcset = [600, 1200, 1600].map((w) => `/media/${p}-${w}.webp ${w}w`).join(', ');
     $$('[data-thumb]').forEach((x) => x.removeAttribute('aria-current'));
     t.setAttribute('aria-current', 'true');
+    // Photos of one colour (Spa Set): photo and colour choice always match.
+    const o = t.dataset.opt && $$('input[name=option]', form).find((i) => i.value === t.dataset.opt);
+    if (o) o.checked = true;
   }));
+  $$('input[name=option]').forEach((i) => i.addEventListener('change', () => thumbs.find((t) => t.dataset.opt === i.value)?.click()));
+  const step = (d) => { const n = thumbs.findIndex((t) => t.getAttribute('aria-current')); thumbs[(n + d + thumbs.length) % thumbs.length].click(); };
+  $$('[data-step]').forEach((b) => b.addEventListener('click', () => step(+b.dataset.step)));
+  const frame = $('.pd__main');
+  if (frame && thumbs.length > 1) {              // swipe sideways through the photos
+    let x0 = null, y0 = 0;
+    frame.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+    frame.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (x0 !== null && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
 
   // ---- Checkout: locker vs door delivery, live total --------------------------
   const money = (c) => 'R' + (c / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   $$('[data-ship]').forEach((r) => r.addEventListener('change', () => {
+    // Pick-up (data-address="collect") swaps the details and the Payfast button for one WhatsApp button.
     $$('[data-for-address]').forEach((box) => { box.hidden = box.dataset.forAddress !== r.dataset.address; });
+    $$('[data-not-collect]').forEach((box) => { box.hidden = r.dataset.address === 'collect'; });
     const total = $('[data-total]');
     $('[data-ship-cost]').textContent = money(+r.dataset.price);
     total.textContent = money(+total.dataset.subtotal + +r.dataset.price);
@@ -142,11 +160,11 @@
       stage.classList.remove('is-filmless');
       if (hd) { const v = $('[data-film-video]', film); v.src = URL.createObjectURL(hd); hd = null; }
     };
-    const handOver = (p) => { nav.classList.toggle('is-over-dark', p < 0.85); takeOver(p); };
+    const handOver = (p) => { nav.classList.toggle('is-over-dark', p < 0.88); takeOver(p); };
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut', duration: 1 },
       scrollTrigger: {
-        trigger: film, pin: stage, start: 'top top', end: '+=560%', scrub: 1, anticipatePin: 1,
+        trigger: film, pin: stage, start: 'top top', end: '+=900%', scrub: 1, anticipatePin: 1,
         // The nav is dark glass while it sits over the black film (until the film turns ivory).
         onUpdate: (s) => handOver(s.progress),
         onRefresh: (s) => handOver(s.progress),
@@ -156,47 +174,53 @@
     // 1 → 2: the logo melts into liquid gold and becomes the olive branch. The film itself does this;
     // the still logo, drawn glow and drawn branch only show if the film could not load (.is-filmless).
     tl.fromTo('.film__glow', { autoAlpha: 0.35, scale: 0.8 }, { autoAlpha: 1, scale: 1.15, duration: 2, ease: 'none' }, 0)
-      .to(scene(1), out(), 0.6)
+      .to(scene(1), out(), 0.8)
       .to('.film__logo', { scale: 0.7, y: -70, autoAlpha: 0.35, duration: 1 }, 0.6)
       .to('.film__branch', { autoAlpha: 1, duration: 0.3 }, 0.8)
       .to(branchLines, { strokeDashoffset: 0, stagger: 0.08, duration: 1 }, 0.8)
       .to(olives, { scale: 1, stagger: 0.1, ease: 'back.out(2)', duration: 0.4 }, 1.6)
-      .to(scene(2), { autoAlpha: 1, y: 0, duration: 0.6 }, 2.4)
+      .to(scene(2), { autoAlpha: 1, y: 0, duration: 0.6 }, 3)
 
-    // 2 → 3: jewellery and nails float in.
-      .to(scene(2), out(), 3.8)
-      .to(['.film__logo', '.film__branch'], { autoAlpha: 0, duration: 0.5 }, 3.8)
+    // 2 → 3: the words go, the light dims over the branch, and only then jewellery and nails float in.
+    // Every group has left before the next one arrives, so nothing lies on top of anything else (owner 24 Dec).
+      .to(scene(2), out(), 4.8)
+      .to(['.film__logo', '.film__branch'], { autoAlpha: 0, duration: 0.5 }, 4.8)
+      .to('.film__veil', { autoAlpha: 1, duration: 1, ease: 'sine.inOut' }, 4.8)
+      .fromTo('.film__dust', { yPercent: 0 }, { yPercent: -25, duration: 10.6, ease: 'none' }, 4.8)   // the gold flakes keep drifting
       .fromTo(pieces('a', 'b', 'c'), { autoAlpha: 0, y: 120, scale: 0.85, rotate: (i) => [-6, 5, -3][i] },
-        { autoAlpha: 1, y: 0, scale: 1, rotate: (i) => [-3, 3, -1][i], stagger: 0.18, duration: 1 }, 3.9)
-      .to(scene(3), { autoAlpha: 1, y: 0, duration: 0.6 }, 4.3)
+        { autoAlpha: 1, y: 0, scale: 1, rotate: (i) => [-3, 3, -1][i], stagger: 0.18, duration: 1 }, 5.6)
+      .to(scene(3), { autoAlpha: 1, y: 0, duration: 0.6 }, 5.9)
 
     // 3 → 4: the next pieces take their place.
-      .to(scene(3), out(), 5.5)
-      .to(pieces('a', 'b', 'c'), { autoAlpha: 0, y: -120, stagger: 0.08, duration: 0.8 }, 5.5)
+      .to(scene(3), out(), 7.8)
+      .to(pieces('a', 'b', 'c'), { autoAlpha: 0, y: -90, stagger: 0.05, duration: 0.6, ease: 'power2.in' }, 7.8)
       .fromTo(pieces('d', 'e', 'f', 'g'), { autoAlpha: 0, y: 120, scale: 0.85 },
-        { autoAlpha: 1, y: 0, scale: 1, stagger: 0.18, duration: 1 }, 5.8)
-      .to(scene(4), { autoAlpha: 1, y: 0, duration: 0.6 }, 6.1)
+        { autoAlpha: 1, y: 0, scale: 1, stagger: 0.18, duration: 1 }, 8.4)
+      .to(scene(4), { autoAlpha: 1, y: 0, duration: 0.6 }, 8.6)
 
     // 4 → 5: the gift arrives in the light.
-      .to(scene(4), out(), 7.3)
-      .to(pieces('d', 'e', 'f', 'g'), { autoAlpha: 0, y: -120, stagger: 0.08, duration: 0.8 }, 7.3)
-      .fromTo(pieces('gift'), { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 1.1, ease: 'power3.out' }, 7.5)
-      .to(scene(5), { autoAlpha: 1, y: 0, duration: 0.6 }, 7.9)
+      .to(scene(4), out(), 11)
+      .to(pieces('d', 'e', 'f', 'g'), { autoAlpha: 0, y: -90, stagger: 0.05, duration: 0.6, ease: 'power2.in' }, 11)
+      .fromTo(pieces('gift'), { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 1.1, ease: 'power3.out' }, 11.65)
+      .to(scene(5), { autoAlpha: 1, y: 0, duration: 0.6 }, 11.9)
 
     // 5 → shop: black warms to ivory and the film hands over to the page.
-      .to(scene(5), { autoAlpha: 0, duration: 0.5 }, 9.1)
-      .to('.film__glow', { autoAlpha: 0, duration: 0.6 }, 9.1)
+      .to(scene(5), { autoAlpha: 0, duration: 0.5 }, 13.9)
+      .to('.film__glow', { autoAlpha: 0, duration: 0.6 }, 13.9)
       // The gift drifts away softly; no shapes or flashes on the way out.
-      .to(pieces('gift'), { autoAlpha: 0, y: -30, duration: 0.9, ease: 'sine.inOut' }, 9.2)
-      .set(stage, { '--shade': 0, backgroundColor: '#f8f4ec' }, 10.5) // ivory behind the silk: no dark line at its lower edge
-      .set($('.film__glow, .film__pieces, .film__copy, .film__logo, .film__branch', stage), { autoAlpha: 0 }, 10.5)
+      .to(pieces('gift'), { autoAlpha: 0, y: -30, duration: 0.7, ease: 'sine.inOut' }, 13.9)
+      .to('.film__warm', { autoAlpha: 0.92, duration: 1.2, ease: 'sine.inOut' }, 12.6)
+      .to('.film__warm', { autoAlpha: 0, duration: 1.1, ease: 'sine.inOut' }, 14.8)
+      .to('.film__veil', { autoAlpha: 0, duration: 1.2, ease: 'sine.inOut' }, 14.2)
+      .set(stage, { '--shade': 0, backgroundColor: '#f8f4ec' }, 15.6) // ivory behind the silk: no dark line at its lower edge
+      .set($('.film__glow, .film__pieces, .film__copy, .film__logo, .film__branch', stage), { autoAlpha: 0 }, 15.6)
       // Full-screen satin, always moving; its lower edge softly melts into ivory so that, when the pin lets
       // go, the silk lifts away with the page and "New in" follows on straight from it with no seam.
-      .to('.film__hem', { autoAlpha: 1, duration: 1.2, ease: 'sine.inOut' }, 10.7)
+      .to('.film__hem', { autoAlpha: 1, duration: 1.2, ease: 'sine.inOut' }, 15.8)
       // The satin keeps flowing while a few pieces pop up onto it, one after another (owner 2 Dec).
-      .fromTo('.film__shelf-label', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 10.2)
+      .fromTo('.film__shelf-label', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 15.5)
       .fromTo('.film__shelf .shelf__item', { autoAlpha: 0, y: 90, scale: 0.7 },
-        { autoAlpha: 1, y: 0, scale: 1, stagger: 0.22, duration: 0.7, ease: 'back.out(1.7)' }, 10.4);
+        { autoAlpha: 1, y: 0, scale: 1, stagger: 0.22, duration: 0.7, ease: 'back.out(1.7)' }, 15.7);
     // As the silk scrolls away it drifts a little slower than the page and settles, like fabric lifting off.
     const drape = $('.film__drape', stage);
     if (drape) gsap.fromTo(drape, { yPercent: 0, scale: 1 }, {
@@ -218,11 +242,12 @@
       const filmless = () => { stage.classList.add('is-filmless'); filmDone(); }; // logo and drawn branch take over
       if (innerWidth < 900) video.poster = video.dataset.posterNarrow;
       const wide = innerWidth >= 900;
-      const url = !wide ? video.dataset.srcNarrow
+      const upright = innerWidth >= 600 ? video.dataset.srcTablet : video.dataset.srcNarrow;   // iPads held upright get their own sharp cut
+      const url = !wide ? upright
         : innerWidth * devicePixelRatio > 2000 ? video.dataset.srcSharp : video.dataset.srcWide; // 1440p for sharp screens
       // Slow line (over 15 s still to go after 2.5 s): open with the light cut, then fetch the HD one quietly
       // and swap it in the next time the visitor is at the top, where both show the same still logo.
-      const light = (wide ? video.dataset.srcWide : video.dataset.srcNarrow).replace('.mp4', '-light.mp4');
+      const light = (wide ? video.dataset.srcWide : upright).replace('.mp4', '-light.mp4');
       const get = async (u, bar, maySwitch) => {
         const stop = new AbortController(), r = await fetch(u, { signal: stop.signal });
         if (!r.ok) throw r.status;
@@ -255,11 +280,11 @@
       // so the satin never freezes before the page moves on.
       const pinned = { t: 0 }, leaving = { t: 0 };
       let busy = false;
-      // Snapped to the film's own frames (24 a second): a seek that would show the same picture is skipped,
+      // Snapped to the film's own frames (48 a second): a seek that would show the same picture is skipped,
       // so the browser only decodes when the image really changes (smoother scrolling).
-      const want = () => Math.round(Math.min(pinned.t + leaving.t, (video.duration || 17) - 0.05) * 24) / 24;
+      const want = () => Math.round(Math.min(pinned.t + leaving.t, (video.duration || 17) - 0.05) * 48) / 48;
       const seek = () => {
-        if (busy || video.readyState < 1 || Math.abs(video.currentTime - want()) < 0.02) return;
+        if (busy || video.readyState < 1 || Math.abs(video.currentTime - want()) < 0.01) return;
         busy = true;
         video.currentTime = want();
       };
@@ -268,14 +293,15 @@
       video.addEventListener('loadeddata', settled);
       gsap.ticker.add(seek);   // checked every frame: the picture always catches up, even after a jump or a reload mid-page
       const to = (t, duration, at) => tl.to(pinned, { t, duration, ease: 'none' }, at);
-      to(9.2, 3.7, 0.1);       // scenes 1–2: logo → liquid gold → olive branch
-      to(11.35, 5.3, 3.8);     // scenes 3–5: the light holds, warm and dark enough for the words
-      to(15.3, 2.9, 9.1);      // hand-over: light floods the frame into ivory silk while the pieces pop up
+      to(9.2, 4.6, 0.1);       // scenes 1–2: logo → liquid gold → olive branch
+      to(10, 1.1, 4.7);        // the branch rests while the light dims over it
+      to(12.7, 8.4, 5.8);      // scenes 3–5: gold dust drifts behind the veil; the branch is gone when it lifts
+      to(15.3, 2.9, 14.2);      // hand-over: light floods the frame into ivory silk while the pieces pop up
       gsap.to(leaving, { t: 1.8, ease: 'none', scrollTrigger: { trigger: film, start: 'bottom bottom', end: 'bottom top', scrub: 1 } });
-      tl.to(stage, { '--shade': 0, duration: 0.8 }, 9.1); // lift the reading shade off the bright silk
+      tl.to(stage, { '--shade': 0, duration: 0.8 }, 14.2); // lift the reading shade off the bright silk
     }
     // No film (yet): the black stage fades evenly to ivory instead. Hidden by CSS while the film is in charge.
-    tl.fromTo('.film__ivory', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.1, ease: 'sine.inOut' }, 9.2);
+    tl.fromTo('.film__ivory', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.1, ease: 'sine.inOut' }, 14.4);
 
     nav.classList.add('is-over-dark');
   }

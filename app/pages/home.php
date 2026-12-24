@@ -36,7 +36,7 @@ foreach (categories() as $c) {
 }
 
 // Ready packed gifts: chosen sets (the first one is the big picture).
-$gifts = $curated(['orange-senorita-tumbler-scrunchie-and-bookmark-combo', 'pink-spa-set',
+$gifts = $curated(['orange-senorita-tumbler-scrunchie-and-bookmark-combo', 'spa-set',
     'coffee-with-jesus-proverbs-31-30', 'teacher-appreciation-combo'], 'ready-packed-gifts', 4, false);
 
 view('home', [

@@ -10,10 +10,10 @@ $work = [
     'pamper-box' => ['Packed pamper box', 'A gift box packed with pamper treats, pens and a diary'],
     'keychains' => ['Keychains', 'Engraved keychains with kind words and verses'],
     'godfather-mug' => ['Mugs', 'A white mug with the word Godfather'],
-    'pray-tumbler' => ['Verse tumbler', 'A glass tumbler with a message about prayer'],
+    'pray-tumbler-v2' => ['Verse tumbler', 'A glass tumbler with a message about prayer'],
     'exam-box' => ['Exam survival box', 'A yellow exam box with a tumbler, snacks and stationery'],
-    'printed-cookies' => ['Printed cookies', 'Cookies printed for Boss\'s Day next to a glitter gift box'],
-    'chocolate-bouquet' => ['Socks and chocolate bouquet', 'A black and gold bouquet of socks and chocolates'],
+    'printed-cookies-v2' => ['Printed cookies', 'Cookies printed for Boss\'s Day next to a glitter gift box'],
+    'chocolate-bouquet-v2' => ['Socks and chocolate bouquet', 'A black and gold bouquet of socks and chocolates'],
 ];
 $for = ['Birthday', 'Teacher', 'Bridesmaids', 'Wedding', 'Baby', 'Mom', 'Dad', 'Friend', 'Thank you', 'Just because'];
 $what = ['Tumbler', 'Mug', 'Gift box', 'Bookmark', 'Keychain', 'Cookies', 'Something else'];

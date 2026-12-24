@@ -76,6 +76,17 @@ function db(): PDO
         )");
         $pdo->exec('PRAGMA user_version = 4');
     }
+    // Owner's iPad review 24 Dec 2026: prices, one Spa Set, products taken out, pick-up, ivory photos. Remembered under
+    // its own settings key (not a version number), so it never gets in the way of the phone app's version 4.
+    $done = "SELECT 1 FROM settings WHERE key = 'review_24dec'";
+    if (!$pdo->query($done)->fetchColumn()) {
+        $pdo->exec('BEGIN IMMEDIATE');
+        if (!$pdo->query($done)->fetchColumn()) {
+            (require __DIR__ . '/migrations/review-24dec.php')($pdo);
+            $pdo->exec("INSERT INTO settings (key, value) VALUES ('review_24dec', '1')");
+        }
+        $pdo->exec('COMMIT');
+    }
     return $pdo;
 }
 

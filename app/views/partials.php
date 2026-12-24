@@ -44,7 +44,7 @@ SVG;
 function delivery_prices(): string
 {
     $m = q('SELECT name, price_cents FROM shipping_methods WHERE active = 1 ORDER BY sort')->fetchAll();
-    return implode(' · ', array_map(fn ($r) => e($r['name']) . ' ' . money((int) $r['price_cents']), $m));
+    return implode(' · ', array_map(fn ($r) => e($r['name']) . ' ' . ((int) $r['price_cents'] ? money((int) $r['price_cents']) : 'free'), $m));
 }
 
 /** Links to the shop's Instagram, Facebook and TikTok pages (only the ones filled in under Admin, Settings). */
