@@ -15,3 +15,7 @@ Sharp screens: `compose1440.py` (after c2out -> `c2up/` with realesr-animevideov
 Slow lines start on `*-light.mp4` (still 1080p / 720 wide; crf 30 -g 12 and crf 28 -g 8); site.js then fetches the full one quietly. Never below 1080p on computers (owner, 14 Dec).
 
 Sharp branch (14 Dec, evening; files `*-v2-*`): frame `fq/0221.png` redrawn in full focus (`storage/film/logo-morph/alora-tip.png`, `alora-low.png`, pasted into `plate.npy` at 1120,290-1870,790 and 560,300-1180,1230) -> `sharpbranch.py --track` follows the branch and puts it into frames 172-313 -> `fq2/`, `fd2/`, `fp2/` -> the same ffmpeg settings.
+
+## v3 (24 Dec 2026)
+`v3/`: the logo part upscaled x4 from take2.mp4 (Real-ESRGAN), an upright 1440x2160 cut for iPads, a 1080x2160 cut for phones, and
+in-between pictures (24 -> 48 a second). Order: `wide.py`, `comp.py`, `mid.py wide tab pho`, then the encodes (`go.sh` does all). site.js picks the cut.

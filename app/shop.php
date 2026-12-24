@@ -83,6 +83,15 @@ function site_url(string $path = '/'): string
     return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $path;
 }
 
+/** Pick up yourself: opens WhatsApp with the bag written out. It never carries an address; the owner answers personally. */
+function pickup_link(array $lines, int $subtotal): string
+{
+    $notes = preg_replace('#, picture /admin/uploads/\d{8}-[a-f0-9]{16}\.\w+#', ' (I will send my picture here)', implode("\n", bag_notes()));
+    return whatsapp_link("Hi Alora! I'd like to pick up my order myself:\n"
+        . implode("\n", array_map(fn ($l) => "{$l['qty']} × {$l['name']}", $lines))
+        . "\nTotal: " . money($subtotal) . ($notes ? "\n\n$notes" : '') . "\n\nWhen and where can I collect it?");
+}
+
 /** Returns [coupon row, discount in cents] or [null, 0, error message]. */
 function coupon_for(string $code, int $subtotal): array
 {

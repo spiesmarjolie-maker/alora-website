@@ -85,6 +85,7 @@ CREATE TABLE IF NOT EXISTS shipping_methods (
   description TEXT NOT NULL DEFAULT '',
   price_cents INTEGER NOT NULL,
   needs_address INTEGER NOT NULL DEFAULT 1,
+  collect     INTEGER NOT NULL DEFAULT 0,        -- 1 = pick up: arranged on WhatsApp, no online payment
   active      INTEGER NOT NULL DEFAULT 1,
   sort        INTEGER NOT NULL DEFAULT 0
 );

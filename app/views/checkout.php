@@ -4,6 +4,8 @@ $err = fn ($k) => isset($errors[$k]) ? '<span class="field__err" id="err-' . $k 
 $inv = fn ($k) => isset($errors[$k]) ? 'aria-invalid="true" aria-describedby="err-' . $k . '"' : '';
 $selShip = (int) ($in['ship'] ?? $methods[0]['id']);
 $selMethod = array_values(array_filter($methods, fn ($m) => (int) $m['id'] === $selShip))[0] ?? $methods[0];
+$kind = fn ($m) => !empty($m['collect']) ? 'collect' : (string) (int) $m['needs_address'];
+$pickup = !$digitalOnly && !empty($selMethod['collect']);
 ?>
 <section class="page-head"><p class="crumbs"><a href="/bag/">Bag</a> / Checkout</p><h1 class="display-sm">Almost <em>yours</em></h1></section>
 
@@ -33,16 +35,19 @@ $selMethod = array_values(array_filter($methods, fn ($m) => (int) $m['id'] === $
         <?= $err('ship') ?>
         <?php foreach ($methods as $m): ?>
           <label class="choice">
-            <input type="radio" name="ship" value="<?= (int) $m['id'] ?>" data-ship data-price="<?= (int) $m['price_cents'] ?>" data-address="<?= (int) $m['needs_address'] ?>" <?= (int) $m['id'] === $selShip ? 'checked' : '' ?>>
+            <input type="radio" name="ship" value="<?= (int) $m['id'] ?>" data-ship data-price="<?= (int) $m['price_cents'] ?>" data-address="<?= $kind($m) ?>" <?= (int) $m['id'] === $selShip ? 'checked' : '' ?>>
             <span class="choice__text"><strong><?= e($m['name']) ?></strong><small><?= e($m['description']) ?></small></span>
-            <span class="choice__price"><?= money((int) $m['price_cents']) ?></span>
+            <span class="choice__price"><?= !empty($m['collect']) ? 'Free' : money((int) $m['price_cents']) ?></span>
           </label>
         <?php endforeach ?>
 
-        <div data-for-address="0" <?= $selMethod['needs_address'] ? 'hidden' : '' ?>>
+        <div data-for-address="collect" <?= $kind($selMethod) === 'collect' ? '' : 'hidden' ?>>
+          <p class="digital-note"><strong>We arrange your pick-up on WhatsApp.</strong> Tap the WhatsApp button: your order is already written in the message. We reply personally with where and when to collect, and how to pay.</p>
+        </div>
+        <div data-for-address="0" <?= $kind($selMethod) === '0' ? '' : 'hidden' ?>>
           <label class="field"><span>Which PUDO locker suits you? (area or locker name)</span><input name="locker" value="<?= $val('locker') ?>" <?= $inv('locker') ?>><?= $err('locker') ?></label>
         </div>
-        <div data-for-address="1" <?= $selMethod['needs_address'] ? '' : 'hidden' ?>>
+        <div data-for-address="1" <?= $kind($selMethod) === '1' ? '' : 'hidden' ?>>
           <label class="field"><span>Street address</span><input name="street" autocomplete="street-address" value="<?= $val('street') ?>" <?= $inv('street') ?>><?= $err('street') ?></label>
           <label class="field"><span>Suburb</span><input name="suburb" value="<?= $val('suburb') ?>"></label>
           <div class="field-row">
@@ -58,7 +63,7 @@ $selMethod = array_values(array_filter($methods, fn ($m) => (int) $m['id'] === $
       </fieldset>
       <?php endif ?>
 
-      <fieldset class="fs">
+      <fieldset class="fs" data-not-collect <?= $pickup ? 'hidden' : '' ?>>
         <legend>Anything else?</legend>
         <label class="field"><span>Discount code (optional)</span><input name="coupon" autocapitalize="characters" value="<?= $val('coupon') ?>" <?= $inv('coupon') ?>><?= $err('coupon') ?></label>
         <label class="field"><span>Note or personalisation request (optional)</span><textarea name="note" rows="3"><?= $val('note') ?></textarea></label>
@@ -76,9 +81,10 @@ $selMethod = array_values(array_filter($methods, fn ($m) => (int) $m['id'] === $
       <?php $shipCents = $digitalOnly ? 0 : (int) $selMethod['price_cents'] ?>
       <p class="row"><span><?= $digitalOnly ? 'Instant download' : 'Delivery' ?></span><span data-ship-cost><?= money($shipCents) ?></span></p>
       <p class="row row--total"><span>Total</span><strong data-total data-subtotal="<?= $subtotal ?>"><?= money($subtotal + $shipCents) ?></strong></p>
-      <p class="muted small">A discount code is taken off the total when you continue.</p>
-      <button class="pill pill--lg pill--block">Pay securely with Payfast</button>
-      <p class="muted small">Card, Instant EFT and more. Your card details go to Payfast only; we never see them.</p>
+      <p class="muted small" data-not-collect <?= $pickup ? 'hidden' : '' ?>>A discount code is taken off the total when you continue.</p>
+      <button class="pill pill--lg pill--block" data-for-address="collect" formnovalidate <?= $pickup ? '' : 'hidden' ?>><?= wa_icon() ?>Arrange pick-up on WhatsApp</button>
+      <button class="pill pill--lg pill--block" data-not-collect <?= $pickup ? 'hidden' : '' ?>>Pay securely with Payfast</button>
+      <p class="muted small" data-not-collect <?= $pickup ? 'hidden' : '' ?>>Card, Instant EFT and more. Your card details go to Payfast only; we never see them.</p>
     </aside>
   </form>
 </section>

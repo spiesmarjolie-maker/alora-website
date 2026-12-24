@@ -43,6 +43,11 @@ if ($method === 'POST') {
         }
     }
 
+    // Pick up: straight to WhatsApp. The shop's address is never shown or sent by the site; the owner gives it personally.
+    if (!empty($ship['collect'])) {
+        redirect(pickup_link($lines, $subtotal));
+    }
+
     if (mb_strlen($buyer['name']) < 2) $errors['name'] = 'Please enter your name.';
     if (!filter_var($buyer['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Please enter a valid email address.';
     if (strlen(preg_replace('/\D/', '', $buyer['phone'])) < 9) $errors['phone'] = 'Please enter your cell number.';
