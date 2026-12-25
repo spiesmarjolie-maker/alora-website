@@ -345,11 +345,17 @@ function both(m, trace, image) {
     s.n++; s.near += near[i]; if (open[i]) s.open++; if (core[i]) s.seen.push(trace[i]);
     if (x < 3 || y < 3 || x >= N - 3 || y >= N - 3) s.rim++;
   }
+  const size = solid.reduce((a, v) => a + v, 0), shade = new Set();
   const good = st.map((s, k) => {
     if (!k || !s.seen.length) return false;
     const sure = middle(s.seen), touch = s.near / s.n;
     // Something else lying at the edge of the photo is not the product.
     if (sure < 0.45 || touch < 0.02 || (s.rim > 3 && (touch < 0.4 || sure < 0.7))) return false;
+    // A small strip along the outside that is darker than the table in every colour is a shadow, also when the product
+    // tints it (red below a red bottle). Nearly black is a real part, such as the tip of a pen.
+    const c = ground && s.open > s.n * 0.38 && s.n < size * 0.1 && colour((i) => label[i] === k && core[i]);
+    const light = c ? Math.max(...c.map((v, q) => v / Math.max(1, ground[q]))) : 1;
+    if (light > 0.22 && light < 0.97) { shade.add(k); return false; }
     // A closed-in patch with the colour of the table is the table (the middle of a ring of nails).
     return s.open > s.n * 0.02 || apart(colour((i) => label[i] === k && core[i])) >= 14;
   });
@@ -365,6 +371,7 @@ function both(m, trace, image) {
   for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { fill[i] = weak[i] || !out[(y + o) * P + x + o] ? 1 : 0; gap[i] = fill[i] && !now[i] ? 1 : 0; area += now[i]; }
   const deep = shrink(gap, 3);
   for (let i = 0; i < NN; i++) {
+    if (shade.has(label[i])) continue;
     if (gap[i] && trace[i] > 0.05) missing++;
     if (deep[i] && ground && !shadow(i) && apart([px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]) > 25) missing++;
   }
