@@ -270,6 +270,7 @@ async function editProduct(show, id, given) {
     act('Save changes', async () => {
       err.textContent = '';
       if (fresh.busy()) throw new Error('A photo is still being prepared. One moment.');
+      if (!uncutOk(fresh.items)) throw new Error(UNCUT);
       try {
         const body = fieldsOf(v);
         if (!p.digital && String(v.stock ?? '') !== String(p.stock ?? '')) body.stock = v.stock ?? '';
@@ -334,7 +335,7 @@ function photoSet() {
         stepOf.set(x.id, (t) => { x.step = t; draw(); });
         try {
           const r = await studio('open', { id: x.id, file: x.file });
-          x.notes = r.notes; x.found = r.found; x.look.plain = !r.found;
+          x.notes = r.notes; x.found = r.found; x.chip = r.chip; x.look.plain = !r.found;
           await set.render(x);
         } catch (e) { x.state = 'bad'; x.error = e.message; }
         x.file = null; stepOf.delete(x.id); draw();
@@ -350,6 +351,13 @@ function photoSet() {
   return set;
 }
 const newPhotos = photoSet(), draftPhotos = photoSet();
+
+/** A photo the studio could not cut out never goes into the shop unnoticed. */
+const UNCUT = 'Take the photo again on a plain, light surface, or remove it.';
+function uncutOk(list) {
+  const n = list.filter((x) => x.blob && !x.sent && !x.found).length;
+  return !n || confirm(`The product could not be cut out of ${n === 1 ? 'one photo' : n + ' photos'}, so the real background will show in the shop. Use it anyway?`);
+}
 
 function photoButtons(set) {
   const pickers = (camera) => h('span', { className: 'btn pick ' + (camera ? '' : 'light') }, icon(camera ? 'camera' : 'image'), camera ? 'Take photo' : 'Choose photos',
@@ -386,6 +394,7 @@ function studioSheet(x, set) {
     h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => { quarter = (quarter + 90) % 360; x.look.turn = quarter + tilt; render(); } }, 'Turn'), touch),
     h('label', { className: 'tick' }, clear, 'Clear item: keep everything inside the outline'),
     h('label', { className: 'tick' }, plain, 'Keep the real background'),
+    h('p', { className: 'soft' }, x.chip ? 'Made on the graphics chip.' : 'Made on the processor.'),
     h('div', { className: 'btns' }, set.items[0] !== x ? h('button', { type: 'button', className: 'btn light', onclick: () => { set.first(x); s.close(); } }, 'Make main photo') : null,
       h('button', { type: 'button', className: 'btn red', onclick: () => { set.remove(x); s.close(); } }, 'Remove')));
 }
@@ -460,6 +469,7 @@ async function add(show) {
     const ready = draftPhotos.items.filter((x) => x.blob);
     if (draftPhotos.busy()) return fail('A photo is still being prepared. One moment.');
     if (!ready.length) return fail('Add at least one photo.');
+    if (!uncutOk(ready)) return fail(UNCUT);
     sending.hidden = false; bar.style.transform = 'scaleX(0)';
     try {
       // The product stays hidden until all its photos are in, so shoppers never see half of it.

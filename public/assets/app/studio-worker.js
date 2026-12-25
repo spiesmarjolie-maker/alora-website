@@ -82,14 +82,36 @@ async function start(k) {
   kind = k;
 }
 
+// Some phones have a graphics chip that runs the model but gives nonsense back (25 Dec 2026: the owner's photo came out
+// uncut). Such a phone is remembered and always takes the processor version.
+const SLOW = HERE + 'use-processor';
+const studioCache = () => caches.open('alora-studio').catch(() => null);
+
 function load() {
   return loading ??= (async () => {
     const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
-    if (adapter?.features.has('shader-f16')) {
-      try { return await start(GPU); } catch (e) { console.warn('Graphics chip not usable:', e); }
+    if (adapter?.features.has('shader-f16') && !await (await studioCache())?.match(SLOW)) {
+      try { await start(GPU); if (await chipWorks()) return; } catch (e) { console.warn('Graphics chip not usable:', e); }
+      return processor();
     }
     await start(CPU);
   })().catch((e) => { loading = null; throw e; });
+}
+
+/** Leave the graphics chip for good on this phone. */
+async function processor() {
+  console.warn('Using the processor from now on.');
+  await session?.release?.().catch(() => {});
+  await start(CPU);
+  await (await studioCache())?.put(SLOW, new Response('1')).catch(() => {});
+}
+
+/** A dark box on light paper: the model must see the box and nothing else. */
+async function chipWorks() {
+  const c = canvas(FIRST, FIRST), g = ctx2d(c), at = (m, x, y) => m[y * FIRST + x];
+  g.fillStyle = '#e9e4dc'; g.fillRect(0, 0, FIRST, FIRST); g.fillStyle = '#2f6f8f'; g.fillRect(176, 96, 160, 320); g.fillStyle = '#f2c14e'; g.fillRect(200, 200, 112, 80);
+  const m = await findProduct(c, FIRST);
+  return at(m, 256, 150) > 0.7 && at(m, 256, 360) > 0.7 && at(m, 40, 40) < 0.2 && at(m, 470, 470) < 0.2;
 }
 
 /** Run the model on a canvas at n x n. Returns a Float32Array, 0 = background, 1 = product. */
@@ -107,9 +129,10 @@ async function findProduct(src, n) {
   let raw;
   try { raw = await run(); } catch (e) {
     if (kind !== GPU) throw e;
-    console.warn('Graphics chip stopped, using the processor:', e);
-    loading = start(CPU); await loading; raw = await run();
+    console.warn('Graphics chip stopped:', e);
+    loading = processor(); await loading; raw = await run();
   }
+  if (kind === GPU && raw.some((v) => !Number.isFinite(v))) { loading = processor(); await loading; raw = await run(); }
   let lo = Infinity, hi = -Infinity;
   for (const v of raw) { if (v < lo) lo = v; if (v > hi) hi = v; }
   const m = new Float32Array(N2), faint = new Float32Array(N2);
@@ -236,6 +259,10 @@ async function open(id, file) {
   await load();
   postMessage({ type: 'step', id, text: 'Finding the product' });
   let m = await findProduct(full, FIRST), b = boxOf(m, FIRST, FIRST);
+  if (!b && kind === GPU) {                                 // nothing found: let the processor look before giving up
+    loading = processor(); await loading;
+    m = await findProduct(full, FIRST); b = boxOf(m, FIRST, FIRST);
+  }
   const notes = [];
   let fill = null, missing = 0;
   // Cut the photo down to the product with some room around it, and look again when it was small in the frame.
@@ -267,7 +294,7 @@ async function open(id, file) {
   const wk = Math.min(1, 2000 / Math.max(full.width, full.height)), whole = canvas(full.width * wk, full.height * wk), wg = ctx2d(whole);
   wg.imageSmoothingQuality = 'high'; wg.drawImage(full, 0, 0, whole.width, whole.height);
   photos.set(id, { image, alpha, first: alpha.slice(), whole, light: measure(image, alpha), soft: b && m, fill });
-  return { notes, found: !!b };
+  return { notes, found: !!b, chip: kind === GPU };
 }
 
 /** Drop parts that only the second look kept and the first saw as plain background (like the middle of a ring of nails).
