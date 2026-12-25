@@ -71,6 +71,7 @@ function save_upload(array $file, string $pathBase): array|string
     }
     $original = 'up-' . bin2hex(random_bytes(8)) . '.' . $ext;
     // The app sends photos in small pieces (the server refuses big requests), so its file is joined up here already.
+    is_dir(STORAGE . '/originals') || mkdir(STORAGE . '/originals', 0750, true);   // a new server does not have it yet
     $save = !empty($file['joined']) ? rename(...) : move_uploaded_file(...);
     if (!$save($file['tmp_name'], STORAGE . '/originals/' . $original)) {
         return 'Could not save the photo.';
