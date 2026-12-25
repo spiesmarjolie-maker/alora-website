@@ -21,11 +21,14 @@ $sorts = [
     'high' => 'p.price_cents DESC, p.id DESC',
     'az' => 'p.name COLLATE NOCASE ASC',
 ];
-$sort = array_key_exists($_GET['sort'] ?? '', $sorts) ? $_GET['sort'] : 'new';
+// A category shows the same type of product together (app/shelf.php), unless the shopper picks another order.
+require_once APP . '/shelf.php';
+$byType = $cat && $search === '' && isset(SHELF[$cat['slug']]);
+$sort = array_key_exists($_GET['sort'] ?? '', $sorts) ? $_GET['sort'] : ($byType ? 'type' : 'new');
 
 // The Unsorted category holds new pieces that are not priced yet ("Price coming soon"), listed 001, 002, … in order.
 $unsorted = $cat && $cat['slug'] === 'unsorted';
-$order = $unsorted && $sort === 'new' ? 'p.id ASC' : $sorts[$sort];
+$order = $unsorted && $sort === 'new' ? 'p.id ASC' : ($sorts[$sort] ?? $sorts['new']);
 if ($search !== '') {
     // Best matches first; another sort (price, A-Z) re-orders the matches, in-stock pieces still first.
     require_once APP . '/search.php';
@@ -34,6 +37,7 @@ if ($search !== '') {
     if ($key) usort($all, fn ($a, $b) => [in_stock($b), $key($a)] <=> [in_stock($a), $key($b)]);
 } else {
     $all = products(implode(' AND ', $where), $args, '(p.stock_qty IS NULL OR p.stock_qty > 0) DESC, ' . $order, 1000, false, $unsorted);
+    if ($sort === 'type') $all = shelf_sort($cat['slug'], $all);
 }
 $per = 24;
 $pages = max(1, (int) ceil(count($all) / $per));
@@ -50,4 +54,5 @@ view('shop', [
     'pages' => $pages,
     'search' => $search,
     'sort' => $sort,
+    'byType' => $byType,
 ]);

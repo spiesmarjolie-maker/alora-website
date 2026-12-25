@@ -2,7 +2,7 @@
 require_once __DIR__ . '/partials.php';
 $base = $cat ? '/product-category/' . $cat['slug'] . '/' : '/shop/';
 $qs = fn (array $over) => $base . '?' . http_build_query(array_filter(array_merge(
-    ['q' => $search, 'sort' => $sort === 'new' ? '' : $sort, 'instock' => $_GET['instock'] ?? ''], $over)));
+    ['q' => $search, 'sort' => $sort === ($byType ? 'type' : 'new') ? '' : $sort, 'instock' => $_GET['instock'] ?? ''], $over)));
 ?>
 <section class="page-head">
   <p class="crumbs"><a href="/">Home</a> / <a href="/shop/">Shop</a><?= $cat ? ' / ' . e($cat['name']) : '' ?></p>
@@ -26,7 +26,7 @@ $qs = fn (array $over) => $base . '?' . http_build_query(array_filter(array_merg
     <label class="tools__check"><input type="checkbox" name="instock" value="1" <?= !empty($_GET['instock']) ? 'checked' : '' ?> onchange="this.form.submit()"> In stock only</label>
     <label class="tools__sort"><span class="sr">Sort</span>
       <select name="sort" onchange="this.form.submit()">
-        <?php foreach (['new' => 'Newest first', 'low' => 'Price: low to high', 'high' => 'Price: high to low', 'az' => 'Name A–Z'] as $k => $v): ?>
+        <?php foreach (($byType ? ['type' => 'Grouped by type'] : []) + ['new' => 'Newest first', 'low' => 'Price: low to high', 'high' => 'Price: high to low', 'az' => 'Name A–Z'] as $k => $v): ?>
           <option value="<?= $k ?>" <?= $sort === $k ? 'selected' : '' ?>><?= $v ?></option>
         <?php endforeach ?>
       </select>
