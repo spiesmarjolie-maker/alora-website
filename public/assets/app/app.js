@@ -370,7 +370,7 @@ function invoiceRow(e) {
 
 /** Make, change and send an event's invoice. The deposit follows the total at 25% until she types her own. */
 function invoiceSheet(e) {
-  const i = e.invoice, plain = (c) => (c / 100).toFixed(2).replace(/\.00$/, ''), cents = (t) => Math.round(parseFloat(String(t).replace(/[R\s]/gi, '').replace(',', '.')) * 100) || 0;
+  const i = e.invoice, plain = (c) => (c / 100).toFixed(2).replace(/\.00$/, '').replace('.', ','), cents = (t) => Math.round(parseFloat(String(t).replace(/[R\s]/gi, '').replace(',', '.')) * 100) || 0;
   const lines = i ? i.items.map((l) => ({ name: l.name, qty: String(l.qty), price: plain(l.unit) })) : [{ name: `${e.type}, per person`, qty: String(e.people || 1), price: '' }];
   const total = () => lines.reduce((t, l) => t + (parseInt(l.qty, 10) || 0) * cents(l.price), 0), quarter = () => Math.ceil(total() / 400) * 100;
   const box = h('div', {}), sum = h('p', { className: 'fact num' }), err = h('p', { className: 'err', role: 'alert' });
@@ -403,6 +403,7 @@ function invoiceSheet(e) {
     i ? h('div', { className: 'btns' }, e.wa ? h('a', { className: 'btn', target: '_blank', href: `https://wa.me/${e.wa}?text=${encodeURIComponent(text)}`, onclick: ready }, 'Send on WhatsApp') : null,
       e.email ? h('a', { className: 'btn light', href: `mailto:${e.email}?subject=${encodeURIComponent(`Alora invoice ${i.number}`)}&body=${encodeURIComponent(text)}`, onclick: ready }, 'Email') : null,
       h('a', { className: 'btn light', target: '_blank', href: i.link, onclick: ready }, 'See it or save as PDF')) : null,
+    i && !e.wa && !e.email ? h('p', { className: 'soft' }, 'To send it from here, add their phone number: open the event and tap Change.') : null,
     h('h2', {}, 'What you are charging for'), box, h('datalist', { id: 'inv-things' }, ['Canvas painting, per person', 'Glass painting, per person', 'Paint and brushes', 'Decorations', 'Snacks and drinks', 'Set-up and packing up', 'Travel'].map((t) => h('option', { value: t }))),
     h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => { lines.push({ name: '', qty: '1', price: '' }); changed = true; draw(); box.lastElementChild.querySelector('input').focus(); } }, 'Add another line')), sum,
     h('div', { className: 'two' }, h('label', { className: 'f' }, 'Deposit ', h('small', {}, 'at least 25%'), deposit), h('label', { className: 'f' }, 'Received ', h('small', {}, 'so far'), paid)),

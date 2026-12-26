@@ -8,7 +8,7 @@
   main { max-width: 780px; margin: 0 auto; background: #fff; padding: clamp(20px, 5vw, 48px); border-radius: 14px; }
   .top { display: flex; flex-wrap: wrap; gap: 16px 30px; justify-content: space-between; border-bottom: 2px solid #c6a15b; padding-bottom: 20px; }
   .top img { width: 150px; height: auto; display: block; margin-bottom: 8px; } h1 { font: 500 2.2rem/1.1 Cormorant, Georgia, serif; margin: 0 0 4px; } h2 { font: 500 1.35rem/1.2 Cormorant, Georgia, serif; margin: 0 0 4px; }
-  .cols { display: flex; flex-wrap: wrap; gap: 20px 40px; margin: 24px 0 8px; } .cols div { flex: 1 1 220px; overflow-wrap: anywhere; } .muted { color: #6b604f; }
+  .cols { display: flex; flex-wrap: wrap; gap: 20px 40px; margin: 24px 0 8px; } .cols div { flex: 1 1 220px; overflow-wrap: anywhere; } .muted { color: #6b604f; } a { color: #7a5c2c; }
   table { width: 100%; border-collapse: collapse; margin: 18px 0; } th, td { text-align: left; vertical-align: top; padding: 10px 6px; border-bottom: 1px solid #e6dcc8; overflow-wrap: anywhere; } .r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .sum { width: min(100%, 360px); margin-left: auto; } .big td { font-weight: 600; font-size: 1.12rem; border-top: 2px solid #1a1612; border-bottom: 0; }
   .tag { display: inline-block; padding: 2px 12px; border-radius: 6px; background: #f3e2bd; color: #5e4310; } .tag.ok { background: #dcead9; color: #2c5434; } .box { background: #f8f4ec; border-radius: 10px; padding: 16px 18px; margin: 18px 0; white-space: pre-line; } .box h2 { white-space: normal; }
@@ -40,6 +40,7 @@
   </table>
   <?php if ($inv['note'] !== ''): ?><div class="box"><h2>Good to know</h2><?= e($inv['note']) ?></div><?php endif ?>
   <?php if ($left > 0 && $inv['status'] !== 'cancelled'): ?><div class="box"><h2>How to pay</h2><?= e(setting('invoice_pay') ?: 'We will send you the payment details on WhatsApp.') ?>
+
 
 Please use <?= e($inv['number']) ?> as your payment reference.</div><?php endif ?>
   <p class="muted">The deposit is non-refundable if you cancel. You can move to another date that is open on our calendar. The venue is not part of this price. Our full <a href="/terms/">terms &amp; conditions</a> apply.</p>
