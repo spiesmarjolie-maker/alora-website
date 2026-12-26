@@ -16,7 +16,7 @@ if ($method === 'POST') {
     elseif ($v['day'] > date('Y-m-d', strtotime('+2 years'))) $errors['day'] = 'That is too far ahead. Please choose a date within two years.';
     if ($v['time'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v['time'])) $errors['time'] = 'Please choose a time, or leave it empty.';
     if ($v['people'] !== '' && (!ctype_digit($v['people']) || (int) $v['people'] < 1)) $errors['people'] = 'Please enter a number, for example 12.';
-    if (mb_strlen($v['place']) < 2) $errors['place'] = 'Please tell us the town or suburb.';
+    if (mb_strlen($v['place']) < 2) $errors['place'] = 'Please tell us your venue, or the town or suburb.';
     if (mb_strlen($v['name']) < 2) $errors['name'] = 'Please enter your name.';
     if (!preg_match('/^(\+?27|0)\d{9}$/', preg_replace('/[\s()-]/', '', $v['phone']))) $errors['phone'] = 'Please enter a South African phone number, for example 082 123 4567.';
     if ($v['email'] !== '' && !filter_var($v['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = 'That email address looks wrong.';

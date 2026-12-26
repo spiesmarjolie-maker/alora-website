@@ -6,7 +6,7 @@ $wa = whatsapp_link('Hi Alora! I would like to book you for an event.');
 <section class="page-head page-head--center">
   <p class="eyebrow">Events</p>
   <h1 class="display-sm">We bring the paint, <em>you bring the people</em></h1>
-  <p class="lead">Book us for a Sip and Paint, a party or a creative evening. Tell us about your day and we will send you a price.</p>
+  <p class="lead">Book us for a Sip and Paint, a party or a creative evening. Tell us about your day and we will send you a price. <strong>Please book your own venue, and we will come to you there.</strong></p>
 </section>
 
 <section class="sec ev">
@@ -14,7 +14,7 @@ $wa = whatsapp_link('Hi Alora! I would like to book you for an event.');
   <div class="ev__done" role="status">
     <?= olive_sprig('ev__sprig') ?>
     <h2 class="display-sm">Thank you, <em><?= e(explode(' ', $done['name'])[0]) ?></em></h2>
-    <p class="lead">We have your request for a <?= e($done['type'] === 'Something else' ? 'special event' : $done['type']) ?> on <?= e(date('l j F Y', strtotime($done['day']))) ?>. We will contact you with a price and to confirm the date. The date is only booked once we have confirmed it.</p>
+    <p class="lead">We have your request for a <?= e($done['type'] === 'Something else' ? 'special event' : $done['type']) ?> on <?= e(date('l j F Y', strtotime($done['day']))) ?>. We will contact you with a price and to confirm the date. The date is only booked once we have confirmed it. Please remember to book your own venue.</p>
     <p class="ev__btns"><a class="pill pill--lg" href="/shop/">Back to the shop</a> <a class="link" href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Ask us something on WhatsApp</a></p>
   </div>
 <?php else: ?>
@@ -33,10 +33,11 @@ $wa = whatsapp_link('Hi Alora! I would like to book you for an event.');
     </fieldset>
     <fieldset class="ev__set">
       <legend>When and where?</legend>
+      <p class="ev__venue"><strong>You book the venue yourself.</strong> It can be a hall, a restaurant, a garden or your own home. The venue is not part of our price.</p>
       <div class="ev__grid">
         <label class="field">Date<input type="date" name="day" min="<?= e($first) ?>" value="<?= e($v['day']) ?>" required<?= $aria('day') ?>><?= $err('day') ?></label>
         <label class="field">Starting time (optional)<input type="time" name="time" value="<?= e($v['time']) ?>"<?= $aria('time') ?>><?= $err('time') ?></label>
-        <label class="field">Town or suburb<input name="place" value="<?= e($v['place']) ?>" maxlength="200" autocomplete="address-level2" required<?= $aria('place') ?>><?= $err('place') ?></label>
+        <label class="field">Your venue, or the town or suburb<input name="place" value="<?= e($v['place']) ?>" maxlength="200" autocomplete="address-level2" required<?= $aria('place') ?>><?= $err('place') ?></label>
         <label class="field">How many people, more or less?<input name="people" inputmode="numeric" maxlength="4" value="<?= e($v['people']) ?>"<?= $aria('people') ?>><?= $err('people') ?></label>
       </div>
     </fieldset>
@@ -58,8 +59,9 @@ $wa = whatsapp_link('Hi Alora! I would like to book you for an event.');
     <h2>How it works</h2>
     <ol class="ev__steps">
       <li><strong>You send your request</strong> with the date, the place and what you have in mind.</li>
+      <li><strong>You book your own venue</strong>, like a hall, a restaurant or your home. It is not part of our price.</li>
       <li><strong>We send you a price</strong> on WhatsApp, by phone or by email, and answer your questions.</li>
-      <li><strong>We come to you</strong> on the day, and you enjoy it with your guests.</li>
+      <li><strong>We come to your venue</strong> on the day, and you enjoy it with your guests.</li>
     </ol>
     <a class="link" href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Rather chat on WhatsApp?</a>
   </aside>

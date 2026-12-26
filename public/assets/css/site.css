@@ -1025,6 +1025,7 @@ body.find-open::before { content: ""; position: fixed; inset: 0; z-index: 48; ba
 .ev__type:hover { border-color: var(--gold-line); }
 .ev__type:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; background: #fbf3e2; }
 .ev__type:has(input:focus-visible) { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
+.ev__venue { margin: 0 0 1.1rem; padding: 12px 16px; border-left: 3px solid var(--gold); border-radius: 0 12px 12px 0; background: #fbf3e2; color: var(--ink-2); line-height: 1.5; } .ev__venue strong { color: var(--ink); font-weight: 500; }
 .ev__grid { display: grid; gap: 16px; align-items: start; }
 .ev__form [aria-invalid] { border-color: #a23a3a; }
 .ev__trap { position: absolute; left: -9999px; }
