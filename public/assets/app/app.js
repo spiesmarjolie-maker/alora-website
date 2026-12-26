@@ -305,7 +305,7 @@ function promoForm(p) {
 // ---- Events calendar --------------------------------------------------------
 
 const EV = { new: 'New request', confirmed: 'Confirmed', done: 'Done', cancelled: 'Cancelled' }, evOpen = (e) => e.status === 'new' || e.status === 'confirmed';
-let eventCount = 0, evMonth = iso(new Date()).slice(0, 7), evDay = null, evTypes = [];
+let eventCount = 0, evMonth = iso(new Date()).slice(0, 7), evDay = null, evTypes = [], evPay = '';
 
 function eventRow(e) {
   return h('li', { className: evOpen(e) ? '' : 'off' }, h('button', { type: 'button', className: 'row evrow' + (e.own ? ' own' : ''), onclick: () => eventSheet(e) },
@@ -316,10 +316,11 @@ function eventRow(e) {
 
 async function events(show) {
   const d = await api('events'), all = d.events, today = iso(new Date()), body = h('div', {});
-  evTypes = d.types; eventCount = all.filter((e) => e.status === 'new').length; drawTabs('events');
+  evTypes = d.types; evPay = d.pay || ''; eventCount = all.filter((e) => e.status === 'new').length; drawTabs('events');
   const list = (es, none) => (es.length ? h('ul', { className: 'list' }, es.map(eventRow)) : h('p', { className: 'soft' }, none));
   const draw = () => {
     const fresh = all.filter((e) => e.status === 'new'), coming = all.filter((e) => evOpen(e) && e.day >= today), rest = all.filter((e) => !coming.includes(e) && e.status !== 'new').reverse();
+    const billed = all.filter((e) => e.invoice).sort((a, b) => (a.invoice.paid >= a.invoice.total) - (b.invoice.paid >= b.invoice.total));
     body.replaceChildren(...[
       monthGrid(evMonth, evDay, (t) => {
         const on = all.filter((e) => e.day === t && e.status !== 'cancelled');
@@ -328,6 +329,7 @@ async function events(show) {
       h('p', { className: 'key soft' }, h('b', { className: 'own' }), ' my own event', h('b', {}, '1'), ' customer', h('i'), ' new request'),
       evDay ? [h('h2', {}, nice(evDay)), list(all.filter((e) => e.day === evDay), 'Nothing on this day.')]
         : [fresh.length ? [h('h2', {}, 'New requests'), list(fresh)] : null, h('h2', {}, 'Coming up'), list(coming.filter((e) => e.status !== 'new'), 'No events booked yet.'),
+          h('h2', {}, 'Invoices'), billed.length ? h('ul', { className: 'list' }, billed.map(invoiceRow)) : h('p', { className: 'soft' }, 'No invoices yet. Tap a customer\'s event, then Make an invoice.'),
           rest.length ? [h('h2', {}, 'Past and cancelled'), list(rest)] : null],
     ].flat(9).filter(Boolean));
   };
@@ -345,10 +347,70 @@ function eventSheet(e) {
       e.wa ? h('a', { className: 'btn light', href: `tel:+${e.wa}` }, 'Call') : null, e.email ? h('a', { className: 'btn light', href: `mailto:${e.email}` }, 'Email') : null) : null,
     h('div', { className: 'btns' }, e.status !== 'confirmed' ? act('Confirm this event', step('confirmed', 'Confirmed.'), e.status === 'new' ? '' : 'light') : act('Mark as done', step('done', 'Done.'), 'light'),
       evOpen(e) ? act('Cancel this event', async () => { if (confirm(e.own ? 'Cancel this event?' : 'Cancel this event? The customer is not told automatically.')) await step('cancelled', 'Cancelled.')(); }, 'light') : null),
+    e.own ? null : h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn' + (e.invoice ? '' : ' light'), onclick: () => { s.close(); invoiceSheet(e); } }, e.invoice ? `Invoice ${e.invoice.number}: ${invState(e)[0]}` : 'Make an invoice')),
     h('label', { className: 'f' }, 'My notes ', h('small', {}, 'price, deposit, what to bring'), note),
     act('Save my notes', async () => { await api(`events/${e.id}`, { mine: note.value }); e.mine = note.value.trim(); toast('Saved.'); s.close(); }, 'wide'),
     h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => { s.close(); eventForm(e); } }, 'Change'),
       act('Delete', async () => { if (!confirm('Delete this event for good?')) return; await api(`events/${e.id}/delete`, {}); s.close(); toast('Deleted.'); go(); }, 'red')));
+}
+
+// ---- Event invoices ---------------------------------------------------------
+
+function invState(e) {
+  const i = e.invoice;
+  return e.status === 'cancelled' ? ['Cancelled', 'cancelled'] : i.paid >= i.total ? ['Paid in full', 'shipped'] : i.paid >= i.deposit ? ['Deposit paid', 'packed'] : ['Not paid', 'paid'];
+}
+
+function invoiceRow(e) {
+  const [label, cls] = invState(e), i = e.invoice;
+  return h('li', {}, h('button', { type: 'button', className: 'row evrow', onclick: () => invoiceSheet(e) },
+    h('span', { className: 'grow' }, h('strong', { className: 't' }, `${i.number}, ${e.name}`), h('span', { className: 'num' }, rand(i.total)), h('br'), h('small', {}, `${e.type}, ${nice(e.day)}` + (i.paid && i.paid < i.total ? `, ${rand(i.total - i.paid)} to pay` : ''))),
+    h('span', { className: 'tag ' + cls }, label)));
+}
+
+/** Make, change and send an event's invoice. The deposit follows the total at 25% until she types her own. */
+function invoiceSheet(e) {
+  const i = e.invoice, plain = (c) => (c / 100).toFixed(2).replace(/\.00$/, ''), cents = (t) => Math.round(parseFloat(String(t).replace(/[R\s]/gi, '').replace(',', '.')) * 100) || 0;
+  const lines = i ? i.items.map((l) => ({ name: l.name, qty: String(l.qty), price: plain(l.unit) })) : [{ name: `${e.type}, per person`, qty: String(e.people || 1), price: '' }];
+  const total = () => lines.reduce((t, l) => t + (parseInt(l.qty, 10) || 0) * cents(l.price), 0), quarter = () => Math.ceil(total() / 400) * 100;
+  const box = h('div', {}), sum = h('p', { className: 'fact num' }), err = h('p', { className: 'err', role: 'alert' });
+  let own = i && i.deposit !== quarter(), changed = !i;
+  const deposit = h('input', { inputMode: 'decimal', value: i ? plain(i.deposit) : '', oninput: () => { own = true; changed = true; } });
+  const paid = h('input', { inputMode: 'decimal', value: i?.paid ? plain(i.paid) : '', placeholder: '0', oninput: () => { changed = true; } });
+  const note = h('textarea', { value: i?.note || '', maxLength: 1000, oninput: () => { changed = true; } }), pay = h('textarea', { value: evPay, maxLength: 600, oninput: () => { changed = true; } });
+  const count = () => { sum.replaceChildren(h('small', {}, 'Total'), h('strong', {}, rand(total()))); if (!own) deposit.value = total() ? plain(quarter()) : ''; };
+  const draw = () => {
+    box.replaceChildren(...lines.map((l, n) => {
+      const input = (k, label, props) => h('label', { className: 'f' }, label, h('input', { value: l[k], ...props, oninput: (x) => { l[k] = x.target.value; changed = true; count(); } }));
+      return h('div', { className: 'invline' }, input('name', 'What it is for', { list: 'inv-things', maxLength: 160, autocapitalize: 'sentences' }),
+        h('div', { className: 'two' }, input('qty', 'How many', { inputMode: 'numeric' }), input('price', 'Price each', { inputMode: 'decimal', placeholder: 'R' })),
+        lines.length > 1 ? h('button', { type: 'button', className: 'btn light', 'aria-label': `Take out ${l.name || 'this line'}`, onclick: () => { lines.splice(n, 1); changed = true; draw(); } }, 'Take out') : null);
+    }));
+    count();
+  };
+  const save = async () => {
+    err.textContent = '';
+    try {
+      const d = await api(`events/${e.id}/invoice`, { items: JSON.stringify(lines), deposit: deposit.value, paid: paid.value, note: note.value, pay: pay.value });
+      evPay = pay.value.trim(); return d.event;
+    } catch (x) { err.textContent = x.message; err.scrollIntoView({ block: 'center' }); return null; }
+  };
+  const text = i && `Hi ${e.name.split(' ')[0]}! Here is your Alora invoice ${i.number} for your ${e.type} on ${nice(e.day, true)}.\n\nTotal: ${rand(i.total)}\n${i.paid >= i.total ? 'Paid in full, thank you!' : i.paid >= i.deposit ? `Received: ${rand(i.paid)}\nStill to pay: ${rand(i.total - i.paid)}` : `Deposit to book your date: ${rand(i.deposit)}`}\n\n${i.link}`;
+  // What is sent is what was saved, so changes must be saved first.
+  const ready = (x) => { if (changed) { x.preventDefault(); toast('Save your changes first, then send it.', true); } };
+  const s = sheet(i ? `Invoice ${i.number}` : 'Make an invoice',
+    h('p', {}, i ? h('span', { className: 'tag ' + invState(e)[1] }, invState(e)[0]) : null, i ? ' ' : null, `${e.name}, ${e.type}, ${nice(e.day, true)}`),
+    i ? h('div', { className: 'btns' }, e.wa ? h('a', { className: 'btn', target: '_blank', href: `https://wa.me/${e.wa}?text=${encodeURIComponent(text)}`, onclick: ready }, 'Send on WhatsApp') : null,
+      e.email ? h('a', { className: 'btn light', href: `mailto:${e.email}?subject=${encodeURIComponent(`Alora invoice ${i.number}`)}&body=${encodeURIComponent(text)}`, onclick: ready }, 'Email') : null,
+      h('a', { className: 'btn light', target: '_blank', href: i.link, onclick: ready }, 'See it or save as PDF')) : null,
+    h('h2', {}, 'What you are charging for'), box, h('datalist', { id: 'inv-things' }, ['Canvas painting, per person', 'Glass painting, per person', 'Paint and brushes', 'Decorations', 'Snacks and drinks', 'Set-up and packing up', 'Travel'].map((t) => h('option', { value: t }))),
+    h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => { lines.push({ name: '', qty: '1', price: '' }); changed = true; draw(); box.lastElementChild.querySelector('input').focus(); } }, 'Add another line')), sum,
+    h('div', { className: 'two' }, h('label', { className: 'f' }, 'Deposit ', h('small', {}, 'at least 25%'), deposit), h('label', { className: 'f' }, 'Received ', h('small', {}, 'so far'), paid)),
+    h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => { paid.value = deposit.value; changed = true; } }, 'Deposit was paid'), h('button', { type: 'button', className: 'btn light', onclick: () => { paid.value = plain(total()); changed = true; } }, 'All of it was paid')),
+    h('label', { className: 'f' }, 'Note for the customer ', h('small', {}, 'only if you want one'), note),
+    h('label', { className: 'f' }, 'How they pay you ', h('small', {}, 'your bank details; used on every invoice'), pay), err,
+    act(i ? 'Save changes' : 'Save invoice', async () => { const d = await save(); if (!d) return; s.close(); toast('Saved.'); await go(); invoiceSheet(d); }, 'wide'));
+  draw();
 }
 
 function eventForm(e) {

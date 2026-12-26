@@ -35,7 +35,7 @@ if ($path !== '/' && !str_ends_with($path, '/') && !str_contains(basename($path)
 }
 
 // Privacy-friendly stats: one counter per page per day, nothing about the visitor.
-if ($method === 'GET' && !preg_match('#^/(admin|account|order|payfast|bag|checkout|download)/#', $path)) {
+if ($method === 'GET' && !preg_match('#^/(admin|account|order|payfast|bag|checkout|download|invoice)/#', $path)) {
     register_shutdown_function(function () use ($path) {
         if (http_response_code() === 200) {
             q('INSERT INTO page_views (day, path, views) VALUES (?, ?, 1) ON CONFLICT(day, path) DO UPDATE SET views = views + 1', [date('Y-m-d'), $path]);
@@ -65,6 +65,7 @@ match (true) {
     $path === '/payfast/notify/' => require APP . '/pages/payfast-notify.php',
     (bool) preg_match('#^/download/([a-f0-9]{48})/$#', $path, $m) => require APP . '/pages/download.php',
     (bool) preg_match('#^/order/([A-Z]{1,4}-\d+)/$#', $path, $m) => require APP . '/pages/order.php',
+    (bool) preg_match('#^/invoice/(EV-\d+)/$#', $path, $m) => require APP . '/pages/event-invoice.php',
     in_array($path, ['/about/', '/personalised/', '/contact/', '/terms/', '/privacy/'], true)
         => view(trim($path, '/'), ['title' => ucfirst(trim($path, '/'))]),
     default => not_found(),

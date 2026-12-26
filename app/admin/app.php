@@ -146,9 +146,21 @@ function app_promos(string $where = '1', array $args = []): array
 
 const EVENT_STATUSES = ['new', 'confirmed', 'done', 'cancelled'];
 
+/** An event's invoice for the app, with the private link the customer gets. */
+function app_invoice(array $i): array
+{
+    require_once __DIR__ . '/../shop.php';
+    return ['number' => $i['number'], 'items' => json_decode($i['items'], true), 'total' => (int) $i['total_cents'], 'deposit' => (int) $i['deposit_cents'],
+        'paid' => (int) $i['paid_cents'], 'note' => $i['note'], 'link' => site_url('/invoice/' . $i['number'] . '/?t=' . $i['token'])];
+}
+
 function app_events(string $where = '1', array $args = []): array
 {
-    return array_map(fn ($e) => ['id' => (int) $e['id'], 'day' => $e['day'], 'time' => $e['time'], 'type' => $e['type'], 'name' => $e['name'], 'phone' => $e['phone'],
+    $inv = [];
+    foreach (q('SELECT * FROM event_invoices') as $i) {
+        $inv[$i['event_id']] = app_invoice($i);
+    }
+    return array_map(fn ($e) => ['invoice' => $inv[$e['id']] ?? null, 'id' => (int) $e['id'], 'day' => $e['day'], 'time' => $e['time'], 'type' => $e['type'], 'name' => $e['name'], 'phone' => $e['phone'],
         'wa' => $e['phone'] !== '' ? wa_number($e['phone']) : '', 'email' => $e['email'], 'place' => $e['place'], 'people' => $e['people'] === null ? null : (int) $e['people'],
         'message' => $e['message'], 'status' => $e['status'], 'mine' => $e['mine'], 'own' => (bool) $e['own']],
         q("SELECT * FROM events WHERE $where ORDER BY day, time, id", $args)->fetchAll());
@@ -259,12 +271,47 @@ case 'calendar':                                           // the selling calend
 
 case 'events':                                             // events people booked us for: list, confirm, add, change, delete
     if (!$post) {
-        api(['events' => app_events(), 'types' => array_keys(EVENT_TYPES)]);
+        api(['events' => app_events(), 'types' => array_keys(EVENT_TYPES), 'pay' => setting('invoice_pay')]);
     }
     if ($id && !app_events('id = ?', [$id])) {
         api_error('That event is no longer in the calendar.', 404);
     }
+    if ($id && $do === 'invoice') {                        // make or change this event's invoice
+        $items = [];
+        foreach (array_slice((array) json_decode((string) ($_POST['items'] ?? ''), true), 0, 40) as $l) {
+            $name = mb_substr(trim((string) ($l['name'] ?? '')), 0, 160);
+            $typed = trim((string) ($l['price'] ?? ''));
+            if ($name === '' && $typed === '') continue;   // a line she left open
+            $qty = (string) ($l['qty'] ?? '');
+            $unit = parse_rand($typed);
+            if ($name === '') api_error('Say what each line is for.');
+            if (!preg_match('/^[1-9]\d{0,3}$/', $qty)) api_error("How many of \"$name\"? Use a whole number.");
+            if ($unit === null || $unit > 100000000) api_error("Enter the price of \"$name\", for example 180.");
+            $items[] = ['name' => $name, 'qty' => (int) $qty, 'unit' => $unit];
+        }
+        $total = array_sum(array_map(fn ($l) => $l['qty'] * $l['unit'], $items));
+        if (!$total) api_error('Add at least one line with a price.');
+        $deposit = parse_rand($_POST['deposit'] ?? '');
+        $paid = trim((string) ($_POST['paid'] ?? '')) === '' ? 0 : parse_rand($_POST['paid']);
+        if ($deposit === null || $deposit * 4 < $total) api_error('The deposit must be at least 25% of the total: ' . money((int) ceil($total / 4)) . '.');
+        if ($deposit > $total) api_error('The deposit is more than the total.');
+        if ($paid === null) api_error('The amount received looks wrong.');
+        if ($paid > $total) api_error('The amount received is more than the total.');
+        set_setting('invoice_pay', mb_substr(trim((string) ($_POST['pay'] ?? '')), 0, 600));
+        $row = [json_encode($items, JSON_UNESCAPED_UNICODE), $total, $deposit, $paid, mb_substr(trim((string) ($_POST['note'] ?? '')), 0, 1000), $id];
+        db()->exec('BEGIN IMMEDIATE');
+        if (!q("UPDATE event_invoices SET items = ?, total_cents = ?, deposit_cents = ?, paid_cents = ?, note = ?, updated_at = datetime('now') WHERE event_id = ?", $row)->rowCount()) {
+            $no = (int) setting('next_event_invoice', '1001');
+            set_setting('next_event_invoice', (string) ($no + 1));
+            q('INSERT INTO event_invoices (items, total_cents, deposit_cents, paid_cents, note, event_id, number, token) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [...$row, "EV-$no", bin2hex(random_bytes(16))]);
+        }
+        db()->exec('COMMIT');
+        api(['event' => app_events('id = ?', [$id])[0]]);
+    }
     if ($id && $do === 'delete') {
+        if (q('SELECT 1 FROM event_invoices WHERE event_id = ?', [$id])->fetchColumn()) {
+            api_error('This event has an invoice, so it is kept for your records. Choose Cancel this event instead.');
+        }
         q('DELETE FROM events WHERE id = ?', [$id]);
         api(['deleted' => true]);
     }

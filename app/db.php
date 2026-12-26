@@ -156,6 +156,27 @@ function db(): PDO
         }
         $pdo->exec('COMMIT');
     }
+    // 9 = invoices for events: one per event, made in the phone app, opened by the customer with a private link.
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 9) {
+        $pdo->exec('BEGIN IMMEDIATE');
+        if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 9) {
+            $pdo->exec("CREATE TABLE IF NOT EXISTS event_invoices (
+                id            INTEGER PRIMARY KEY,
+                event_id      INTEGER NOT NULL UNIQUE REFERENCES events(id),
+                number        TEXT NOT NULL UNIQUE,
+                items         TEXT NOT NULL,
+                total_cents   INTEGER NOT NULL,
+                deposit_cents INTEGER NOT NULL,
+                paid_cents    INTEGER NOT NULL DEFAULT 0,
+                note          TEXT NOT NULL DEFAULT '',
+                token         TEXT NOT NULL,
+                created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+                updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+            )");
+            $pdo->exec('PRAGMA user_version = 9');
+        }
+        $pdo->exec('COMMIT');
+    }
     // Owner's iPad review 24 Dec 2026: prices, one Spa Set, products taken out, pick-up, ivory photos. Remembered under
     // its own settings key (not a version number), so it never gets in the way of the phone app's version 4.
     $done = "SELECT 1 FROM settings WHERE key = 'review_24dec'";
