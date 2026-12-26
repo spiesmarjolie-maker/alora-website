@@ -225,7 +225,7 @@ function monthGrid(month, picked, mark, toMonth, pick) {
   const move = (n) => toMonth(iso(new Date(first.getFullYear(), first.getMonth() + n, 1)).slice(0, 7));
   const cells = Array.from({ length: days }, (_, i) => {
     const t = `${month}-${String(i + 1).padStart(2, '0')}`, m = mark(t);
-    return h('button', { type: 'button', className: (t === today ? 'today ' : '') + (m.event ? 'event ' : '') + (m.own ? 'own ' : '') + (m.event && m.gone ? 'gone' : ''), 'aria-pressed': String(picked === t),
+    return h('button', { type: 'button', className: (t === today ? 'today ' : '') + (m.event ? 'event ' : '') + (m.own ? 'own ' : '') + (m.both ? 'both ' : '') + (m.event && m.gone ? 'gone' : ''), 'aria-pressed': String(picked === t),
       'aria-label': [nice(t), ...m.label].filter(Boolean).join(': '), onclick: () => pick(t) }, h('span', {}, i + 1), m.dot ? h('i') : null);
   });
   return [h('div', { className: 'month' }, h('button', { type: 'button', 'aria-label': 'Previous month', onclick: () => move(-1) }, icon('back')), h('h2', {}, monthName(month)), h('button', { type: 'button', 'aria-label': 'Next month', onclick: () => move(1) }, icon('next'))),
@@ -323,9 +323,9 @@ async function events(show) {
     body.replaceChildren(...[
       monthGrid(evMonth, evDay, (t) => {
         const on = all.filter((e) => e.day === t && e.status !== 'cancelled');
-        return { event: on.some((e) => e.status !== 'new'), own: on.some((e) => e.own), gone: on.every((e) => e.status === 'done'), dot: on.some((e) => e.status === 'new'), label: on.map((e) => `${e.own ? 'my own event, ' : ''}${e.type}, ${EV[e.status]}`) };
+        return { event: on.some((e) => e.status !== 'new'), own: on.some((e) => e.own), both: on.some((e) => e.own) && on.some((e) => !e.own && e.status !== 'new'), gone: on.every((e) => e.status === 'done'), dot: on.some((e) => e.status === 'new'), label: on.map((e) => `${e.own ? 'my own event, ' : ''}${e.type}, ${EV[e.status]}`) };
       }, (m) => { evMonth = m; evDay = null; draw(); }, (t) => { evDay = evDay === t ? null : t; draw(); }),
-      h('p', { className: 'key soft' }, h('b', { className: 'own' }, '1'), ' my own event', h('b', {}, '1'), ' customer', h('i'), ' new request'),
+      h('p', { className: 'key soft' }, h('b', { className: 'own' }), ' my own event', h('b', {}, '1'), ' customer', h('i'), ' new request'),
       evDay ? [h('h2', {}, nice(evDay)), list(all.filter((e) => e.day === evDay), 'Nothing on this day.')]
         : [fresh.length ? [h('h2', {}, 'New requests'), list(fresh)] : null, h('h2', {}, 'Coming up'), list(coming.filter((e) => e.status !== 'new'), 'No events booked yet.'),
           rest.length ? [h('h2', {}, 'Past and cancelled'), list(rest)] : null],

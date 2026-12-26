@@ -92,7 +92,10 @@ input[type=search] { margin: 0; }
 .grid button { position: relative; display: grid; place-content: center; width: 44px; height: 46px; padding: 0 0 6px; border: 1px solid transparent; border-radius: 10px; background: none; font-variant-numeric: tabular-nums; }
 .grid button span, .key b { display: grid; place-content: center; min-width: 30px; height: 30px; border-radius: 15px; font-weight: 400; }
 .grid .event span, .key b { background: var(--gold); color: var(--ink); font-weight: 500; } .grid .gone span { background: var(--sand); }
-.grid .own span, .key .own { background: #b7d68f; } .grid .own.gone span { background: #dbe6cb; } .evrow.own { border-left: 5px solid #b7d68f; padding-left: 12px; }
+/* her own events: the Alora A in a circle, with the day in light green on its edge */
+.grid .own::before, .key .own { content: ''; width: 34px; height: 34px; min-width: 34px; border-radius: 50%; background: #1a1612 url(own-day.webp) center / cover; box-shadow: 0 0 0 2px #b7d68f; } .grid .own.gone::before { opacity: .55; }
+.grid button.own { padding: 0; } .grid .own::before { grid-area: 1 / 1; margin: 0 4px 6px 0; } .grid .own span { grid-area: 1 / 1; place-self: end; min-width: 21px; height: 19px; padding: 0 3px; border-radius: 10px; background: #b7d68f; font-size: .82rem; line-height: 1; } .grid .own.both span { background: var(--gold); } .grid .own i { left: 2px; bottom: 4px; }
+.key .own { margin: 2px 2px 2px 2px; } .evrow.own { border-left: 5px solid #b7d68f; padding-left: 12px; }
 .grid .today span { box-shadow: 0 0 0 2px var(--ink); } .grid button[aria-pressed=true] { border-color: var(--ink); background: #fffdf8; }
 .grid i, .key i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); } .grid i { position: absolute; bottom: 3px; left: calc(50% - 3.5px); }
 .key { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; } .key i, .key b + b { margin-left: 14px; } .key { flex-wrap: wrap; }
