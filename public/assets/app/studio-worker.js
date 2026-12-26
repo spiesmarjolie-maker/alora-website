@@ -232,7 +232,12 @@ function measure(image, alpha) {
   const at = (part) => { let s = 0; for (let v = 0; v < 256; v++) { s += hist[v]; if (s >= count * part) return v; } return 255; };
   const lo = count ? Math.min(20, at(0.005)) : 0, hi = count ? at(0.99) : 255, mid = count ? at(0.5) : 128;
   const scale = clamp(248 / Math.max(1, hi - lo), 1, 1.55);
-  return { gain, lo, scale, gamma: clamp(1 - (105 - mid * scale) / 520, 0.84, 1) };
+  const gamma = clamp(1 - (105 - mid * scale) / 520, 0.84, 1);
+  // The glare of a lamp is a few very bright spots in a photo that is dull everywhere else. Lift the rest without
+  // washing out those spots; a product that is dark by itself is left dark.
+  const light = count ? clamp((at(0.9) - lo) * scale / 255, 0, 0.99) ** gamma : 1;
+  const lift = clamp(Math.log(0.2) / Math.log(1 - light), 1, 1 + 0.5 * clamp((light - 0.3) / 0.22, 0, 1));
+  return { gain, lo, scale, gamma, lift };
 }
 
 /** How sharp the product is: average edge strength at a fixed size. */
@@ -459,15 +464,20 @@ function cutout(p, bright) {
   const spread = canvas(w, h), sg = ctx2d(spread);
   sg.filter = `blur(${Math.max(2, Math.round(Math.max(w, h) / 420))}px)`; sg.drawImage(inner, 0, 0);
   const s = sg.getImageData(0, 0, w, h).data;
+  // Depth: print and shapes stand out more against what is around them (not at the edges, so no bright rim).
+  const wide = canvas(w, h), wg = ctx2d(wide);
+  wg.filter = `blur(${Math.max(6, Math.round(Math.max(w, h) / 90))}px)`; wg.drawImage(inner, 0, 0);
+  const far = wg.getImageData(0, 0, w, h).data;
   const table = [0, 1, 2].map((k) => Uint8ClampedArray.from({ length: 256 }, (_, v) => {
-    const t = clamp((v * light.gain[k] - light.lo) * light.scale / 255, 0, 1) ** (light.gamma * 2 ** (-bright * 0.9));
+    const t = 1 - (1 - clamp((v * light.gain[k] - light.lo) * light.scale / 255, 0, 1) ** (light.gamma * 2 ** (-bright * 0.9))) ** light.lift;
     return (t + (t - 0.5) * 0.04 * 4 * t * (1 - t)) * 255;   // a touch of contrast in the mid-tones
   }));
   for (let i = 0, j = 0; i < alpha.length; i++, j += 4) {
     const a = alpha[i];
     if (!a) { d[j + 3] = 0; continue; }
     const mix = a < 250 && s[j + 3] > 12 ? 1 - a / 255 : 0;
-    for (let k = 0; k < 3; k++) d[j + k] = table[k][mix ? Math.round(d[j + k] + (s[j + k] - d[j + k]) * mix) : d[j + k]];
+    const deep = a > 245 && far[j + 3] > 40 ? clamp(((d[j] - far[j]) * 0.299 + (d[j + 1] - far[j + 1]) * 0.587 + (d[j + 2] - far[j + 2]) * 0.114) * 0.2, -16, 16) : 0;
+    for (let k = 0; k < 3; k++) d[j + k] = table[k][clamp(Math.round((mix ? d[j + k] + (s[j + k] - d[j + k]) * mix : d[j + k]) + deep), 0, 255)];
     d[j + 3] = a;
   }
   const out = canvas(w, h); ctx2d(out).putImageData(src, 0, 0);
@@ -488,12 +498,12 @@ function backdrop(g) {
   g.fillStyle = f; g.fillRect(0, 0, W, H);
 }
 
-/** Same strength as tools/photos.py: radius 1.6, 60%, only where there is real detail. */
+/** Radius 1.6, only where there is real detail (not the grain of a phone photo), and never so much that edges glow. */
 function sharpen(c) {
   const g = ctx2d(c), im = g.getImageData(0, 0, W, H), soft = canvas(W, H), sg = ctx2d(soft);
   sg.filter = 'blur(1.6px)'; sg.drawImage(c, 0, 0);
   const d = im.data, s = sg.getImageData(0, 0, W, H).data;
-  for (let i = 0; i < d.length; i++) if ((i & 3) !== 3) { const v = d[i] - s[i]; if (v > 3 || v < -3) d[i] += v * 0.6; }
+  for (let i = 0; i < d.length; i++) if ((i & 3) !== 3) { const v = d[i] - s[i]; if (v > 3 || v < -3) d[i] += clamp(v * 0.95, -34, 34); }
   g.putImageData(im, 0, 0);
 }
 
