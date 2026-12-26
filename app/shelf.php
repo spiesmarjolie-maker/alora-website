@@ -7,12 +7,13 @@ declare(strict_types=1);
  * 'rest' is the place of everything that no word matches.
  */
 const SHELF = [
-    'bath-body' => [['sets', 'masks', 'lips', 'makeup', 'lashes', 'rest', 'perfume', 'soap', 'salts', 'bombs'], [
+    'bath-body' => [['sets', 'masks', 'lips', 'makeup', 'lashes', 'hair', 'rest', 'perfume', 'soap', 'salts', 'bombs'], [
         'perfume' => 'perfume|fragrance|body mist',
         'sets' => '\bspa\b|combo|\bkits?\b|hamper',
         'masks' => '\bmasks?\b|patch',
         'lips' => '\blips?\b|lipstick|gloss',
         'lashes' => 'lash',
+        'hair' => '\bhair|\bbows?\b|scrunchie|headband',
         'makeup' => 'mascara|brush|blender|mirror|wipes|make-?up|powder|foundation|concealer|blush|eyeliner|eyeshadow|palette',
         'soap' => 'soap',
         'salts' => 'bath salt',

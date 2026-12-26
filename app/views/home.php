@@ -64,7 +64,7 @@ $piece = function (?array $p, string $cls) {
       <div class="scene-text" data-scene="3">
         <p class="eyebrow">Jewellery &amp; nails</p>
         <h2 class="display">Pretty pieces, <em>finished in gold.</em></h2>
-        <p class="chips"><a href="/product-category/accessories/">Accessories &amp; Adornments</a><a href="/product-category/nails/">Press-Ons &amp; Nails</a></p>
+        <p class="chips"><a href="/product-category/accessories/">Jewellery &amp; Keychains</a><a href="/product-category/nails/">Press-Ons &amp; Nails</a></p>
       </div>
       <div class="scene-text" data-scene="4">
         <p class="eyebrow">Home, bath &amp; stationery</p>

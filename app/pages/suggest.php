@@ -27,10 +27,10 @@ if (mb_strlen($q) >= 2) {
         ['Personalised gifts', '/personalised/', 'personalised personalized custom name own design tumbler mug cookie keychain'],
         ['Digital downloads (PDF)', '/product-category/digital-downloads/', 'pdf printable download digital worksheet workbook colouring'],
     ];
-    // Everyday words for each category, so "earrings" also offers Accessories & Adornments.
+    // Everyday words for each category, so "earrings" also offers Jewellery & Keychains.
     $catWords = [
-        'accessories' => 'jewellery jewelry earring hoop stud bracelet hair clip scrunchie bow keychain mirror accessory',
-        'bath-body' => 'beauty pamper spa bath soap salt bomb lip gloss oil perfume scent mask eyelash lash makeup brush cream',
+        'accessories' => 'jewellery jewelry earring hoop stud bracelet necklace keychain accessory accessories adornments',
+        'bath-body' => 'beauty pamper spa bath soap salt bomb lip gloss oil perfume scent mask eyelash lash makeup brush cream mirror hair clip claw scrunchie bow',
         'christian-girlies' => 'christian faith bible scripture verse jesus god journaling',
         'creative-corner' => 'creative craft kit paint painting diy art cookie decorating',
         'home-glow' => 'home tumbler cup glass mug candle decor',
