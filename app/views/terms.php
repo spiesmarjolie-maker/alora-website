@@ -41,7 +41,9 @@
   <p>You get your download link once your payment has come through. The link works once and stays open for <?= DOWNLOAD_DAYS ?> days, so please save the file somewhere safe. If it does not download or open, contact us and we will fix it or send you a new link. A PDF is for your own use only. Please do not share, copy or resell it.</p>
 
   <h3>10. Events and parties</h3>
-  <p>Sending a request on our <a href="/events/">Events page</a> is free and does not book the date. <strong>You pay a deposit to book your date.</strong> We tell you the price and the deposit in writing first, and your date is booked once we have received the deposit. We will also tell you what happens if you need to cancel or move the date before you pay.</p>
+  <p>Sending a request on our <a href="/events/">Events page</a> is free and does not book the date. <strong>You pay a deposit of at least 25% of the price to book your date.</strong> We tell you the price and the exact deposit in writing first, and your date is booked once we have received the deposit.</p>
+  <p><strong>The deposit is non-refundable if you cancel.</strong> The only exceptions are where the law says you must get it back, for example if the person the booking is for passes away or is in hospital. If we have to cancel, you get your full deposit back.</p>
+  <p><strong>Need to move the date?</strong> Tell us as early as you can. If the new date is open on our calendar, we will move your booking and your deposit moves with it.</p>
   <p>You arrange the venue, or you have the event at your home. The venue is not part of our price. Please give us the right address, time and number of guests, and let us know early if something changes. We only take or share photos of your guests if they are happy with it. Children stay in the care of their parents or the host.</p>
 
   <h3>11. Using our products safely</h3>
