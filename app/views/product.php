@@ -47,7 +47,8 @@ if ($p['price_cents'] <= 0) {
           <?php if ($opts = product_options($p)): ?>
             <fieldset class="pd__opts"><legend>Choose your colour</legend>
               <?php foreach ($opts as $o): ?>
-                <label class="opt"><input type="radio" name="option" value="<?= e($o) ?>" required><span class="opt__dot" style="--c: <?= e(colour_hex($o)) ?>"></span><?= e($o) ?></label>
+                <?php $n = option_left($p, $o) ?>
+                <label class="opt<?= $n === 0 ? ' is-out' : '' ?>"><input type="radio" name="option" value="<?= e($o) ?>" required<?= $n === 0 ? ' disabled' : '' ?>><span class="opt__dot" style="--c: <?= e(colour_hex($o)) ?>"></span><?= e($o) ?><?php if ($n !== null): ?> <small><?= $n ? "$n left" : 'sold out' ?></small><?php endif ?></label>
               <?php endforeach ?>
             </fieldset>
           <?php endif ?>

@@ -103,6 +103,35 @@ function db(): PDO
         }
         $pdo->exec('COMMIT');
     }
+    // 6 = Blind Date with a Book: made without a price, it goes on sale when the owner fills in the price.
+    //     And events: requests from /events/ and her own bookings, for the Events calendar in the phone app.
+    //     And stock per colour.
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 6) {
+        $pdo->exec('BEGIN IMMEDIATE');
+        if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 6) {
+            $pdo->exec("INSERT OR IGNORE INTO products (slug, name, short_desc, description, price_cents, regular_cents, stock_qty, active)
+                VALUES ('blind-date-book', 'Blind Date with a Book', '', '<p>A surprise book in the genre you love, wrapped by hand in your favourite colour, with a few little treats chosen by us.</p>', 0, 0, NULL, 1)");
+            $pdo->exec("CREATE TABLE IF NOT EXISTS events (
+                id         INTEGER PRIMARY KEY,
+                day        TEXT NOT NULL,
+                time       TEXT NOT NULL DEFAULT '',
+                type       TEXT NOT NULL,
+                name       TEXT NOT NULL,
+                phone      TEXT NOT NULL DEFAULT '',
+                email      TEXT NOT NULL DEFAULT '',
+                place      TEXT NOT NULL DEFAULT '',
+                people     INTEGER,
+                message    TEXT NOT NULL DEFAULT '',
+                status     TEXT NOT NULL DEFAULT 'new',
+                mine       TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )");
+            $pdo->exec('ALTER TABLE products ADD COLUMN option_stock TEXT');   // how many of each colour: {"Pink": 2}
+            $pdo->exec('ALTER TABLE app_devices ADD COLUMN n_event INTEGER NOT NULL DEFAULT 1');
+            $pdo->exec('PRAGMA user_version = 6');
+        }
+        $pdo->exec('COMMIT');
+    }
     // Owner's iPad review 24 Dec 2026: prices, one Spa Set, products taken out, pick-up, ivory photos. Remembered under
     // its own settings key (not a version number), so it never gets in the way of the phone app's version 4.
     $done = "SELECT 1 FROM settings WHERE key = 'review_24dec'";

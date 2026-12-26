@@ -54,6 +54,8 @@ match (true) {
     (bool) preg_match('#^/product-category/([a-z0-9-]+)/$#', $path, $m) => require APP . '/pages/shop.php',
     (bool) preg_match('#^/product/([a-z0-9-]+)/$#', $path, $m) => require APP . '/pages/product.php',
     in_array($path, ['/mystery-scoop/', '/build-a-box/'], true) => require APP . '/pages/specials.php',
+    $path === '/blind-date-with-a-book/' => require APP . '/pages/blind-date.php',
+    $path === '/events/' => require APP . '/pages/events.php',
     $path === '/teachers-box/' => require APP . '/pages/teachers-box.php',
     $path === '/diy/' => require APP . '/pages/diy.php',
     $path === '/bag/' => require APP . '/pages/bag.php',

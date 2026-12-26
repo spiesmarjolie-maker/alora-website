@@ -21,8 +21,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 
 /* Tabs */
-#tabs { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(6, 1fr); height: var(--tabs); padding: 0 4px env(safe-area-inset-bottom); background: #fffdf8; border-top: 1px solid var(--sand); }
-#tabs a { display: grid; place-content: center; justify-items: center; gap: 2px; font-size: .78rem; color: var(--ink-2); text-decoration: none; position: relative; }
+#tabs { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(7, 1fr); height: var(--tabs); padding: 0 4px env(safe-area-inset-bottom); background: #fffdf8; border-top: 1px solid var(--sand); }
+#tabs a { display: grid; place-content: center; justify-items: center; gap: 2px; font-size: .74rem; line-height: 1.05; text-align: center; color: var(--ink-2); text-decoration: none; position: relative; }
 #tabs svg { width: 24px; height: 24px; }
 #tabs a[aria-current] { color: var(--ink); font-weight: 500; }
 #tabs a[aria-current]::before { content: ""; position: absolute; top: -1px; left: 26%; right: 26%; height: 2px; background: var(--gold-ink); }
@@ -78,6 +78,8 @@ input[type=search] { margin: 0; }
 .tag { display: inline-block; padding: 1px 9px; border-radius: 6px; font-size: .84rem; font-weight: 500; background: var(--ivory-2); color: var(--ink-2); }
 .tag.paid { background: #f3e2bd; color: #5e4310; } .tag.packed { background: #dfe6ee; color: #2f4a66; } .tag.shipped, .tag.completed { background: #dcead9; color: #2c5434; } .tag.cancelled, .tag.none { background: #f4dcda; color: #842b2b; }
 .off { opacity: .6; }
+
+.evrow { width: 100%; border: 0; background: none; text-align: left; }
 
 /* Selling calendar */
 .promo { align-items: flex-start; gap: 4px; padding: 0; }

@@ -178,6 +178,7 @@ function deduct_stock(int $orderId): array
                 $short[] = $it['name'];
             }
             q('UPDATE products SET stock_qty = MAX(0, stock_qty - ?), updated_at = datetime(\'now\') WHERE id = ?', [$need, $part['product_id']]);
+            move_option_stock((int) $part['product_id'], $it['name'], -$need);
         }
     }
     return $short;

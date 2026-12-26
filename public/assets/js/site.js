@@ -336,6 +336,17 @@
     });
   }
 
+  // ---- Blind Date with a Book: the drawing follows the genre and colour ------
+  const blind = $('[data-blind]');
+  if (blind) {
+    const show = () => {
+      const g = $('input[name=genre]:checked', blind).value, tag = $('[data-blind-tag]', blind);
+      tag.textContent = g; tag.style.fontSize = g.length > 12 ? '13px' : '';
+      blind.style.setProperty('--bd', $('input[name=colour]:checked', blind).dataset.hex);
+    };
+    blind.addEventListener('change', show); show();
+  }
+
   // ---- Mystery Scoop: the total follows the number of scoops ----------------
   const rand = (c) => 'R' + (c / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const scoop = $('[data-scoop]');

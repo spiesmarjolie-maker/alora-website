@@ -18,6 +18,7 @@ function h(tag, props = {}, ...kids) {
 const ICONS = {
   today: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', orders: 'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9', add: 'M12 4v16M4 12h16',
   products: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', more: 'M4 7h16M4 12h16M4 17h16', back: 'M15 5l-7 7 7 7',
+  events: 'M12 4a8 8 0 1 0 0 16c1.5 0 2-1 1.5-2-.6-1.4.1-2.5 1.5-2.5h2c2 0 3-1.3 3-3C20 7.5 16.5 4 12 4zM7.8 11.5h.01M10.5 7.8h.01M15 8.5h.01',
   calendar: 'M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8', next: 'M9 5l7 7-7 7',
   camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4',
 };
@@ -66,10 +67,10 @@ function act(label, fn, cls = '') {
 
 // ---- Screens ----------------------------------------------------------------
 
-const TABS = [['', 'Today', 'today'], ['orders', 'Orders', 'orders'], ['add', 'Add product', 'add'], ['products', 'Products', 'products'], ['calendar', 'Calendar', 'calendar'], ['more', 'More', 'more']];
+const TABS = [['', 'Today', 'today'], ['orders', 'Orders', 'orders'], ['events', 'Events calendar', 'events'], ['add', 'Add product', 'add'], ['products', 'Products', 'products'], ['calendar', 'Selling calendar', 'calendar'], ['more', 'More', 'more']];
 function drawTabs(cur) {
   tabs.replaceChildren(...TABS.map(([k, label, ic]) => h('a', { href: '#/' + k, className: k === 'add' ? 'add' : '', 'aria-current': cur === k ? 'page' : null },
-    icon(ic), h('span', {}, label), k === 'orders' && sendCount ? h('b', { 'aria-label': `${sendCount} to send out` }, sendCount) : null)));
+    icon(ic), h('span', {}, label), k === 'orders' && sendCount ? h('b', { 'aria-label': `${sendCount} to send out` }, sendCount) : k === 'events' && eventCount ? h('b', { 'aria-label': `${eventCount} new requests` }, eventCount) : null)));
 }
 
 async function go() {
@@ -79,7 +80,7 @@ async function go() {
   const show = (...nodes) => { if (mine === screen) { view.replaceChildren(...nodes.flat().filter(Boolean)); } };
   show(h('p', { className: 'wait' }, 'Loading…'));
   try {
-    await ({ '': today, orders: id ? order : orders, add, products: id ? editProduct : products, calendar, more }[tab] || today)(show, +id);
+    await ({ '': today, orders: id ? order : orders, add, products: id ? editProduct : products, calendar, events, more }[tab] || today)(show, +id);
   } catch (e) {
     show(h('p', { className: 'wait' }, e.message), h('p', { style: 'text-align:center' }, h('button', { className: 'btn light', onclick: go }, 'Try again')));
   }
@@ -92,7 +93,7 @@ const orderRow = (o) => h('li', {}, h('a', { className: 'row', href: `#/orders/$
 
 async function today(show) {
   const d = await api('home');
-  sendCount = d.send_count; drawTabs('');
+  sendCount = d.send_count; eventCount = d.event_new; drawTabs('');
   const hour = new Date().getHours();
   show(
     h('h1', {}, `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}${me.name ? ', ' + me.name.split(' ')[0] : ''}`),
@@ -102,6 +103,8 @@ async function today(show) {
       h('div', {}, h('small', {}, 'This month'), h('strong', {}, d.month), d.unpaid ? h('small', {}, `${d.unpaid} not paid yet`) : null)),
     h('h2', {}, 'To send out'),
     d.send.length ? h('ul', { className: 'list' }, d.send.map(orderRow)) : h('p', { className: 'soft' }, 'Nothing is waiting. New paid orders show up here.'),
+    d.event_new || d.events.length ? [h('h2', {}, 'Events'), d.event_new ? h('p', {}, h('a', { href: '#/events', className: 'link' }, d.event_new === 1 ? '1 new request to answer' : `${d.event_new} new requests to answer`)) : null,
+      d.events.length ? h('ul', { className: 'list' }, d.events.map((e) => eventRow(e))) : null] : null,
     d.promos.length ? [h('h2', {}, 'Promote now'), h('ul', { className: 'list' }, d.promos.slice(0, 4).map((p) => promoRow(p))),
       h('a', { href: '#/calendar', className: 'link', onclick: () => { calShow = 'now'; } }, d.promos.length > 4 ? `See all ${d.promos.length} in the calendar` : 'Open the calendar')] : null,
     d.low.length ? [h('h2', {}, 'Running low'), h('ul', { className: 'list' }, d.low.map(productRow)), h('a', { href: '#/products', className: 'link', onclick: () => { filter = { show: 'low', q: '', cat: 0 }; } }, 'See all low stock')] : null,
@@ -216,6 +219,19 @@ function promoRow(p, changed = () => {}) {
   return li;
 }
 
+/** One month as a grid. mark(day) says what is on it: { event, gone, dot, label }. */
+function monthGrid(month, picked, mark, toMonth, pick) {
+  const first = dayOf(month + '-01'), lead = (first.getDay() + 6) % 7, days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), today = iso(new Date());
+  const move = (n) => toMonth(iso(new Date(first.getFullYear(), first.getMonth() + n, 1)).slice(0, 7));
+  const cells = Array.from({ length: days }, (_, i) => {
+    const t = `${month}-${String(i + 1).padStart(2, '0')}`, m = mark(t);
+    return h('button', { type: 'button', className: (t === today ? 'today ' : '') + (m.event ? 'event ' : '') + (m.event && m.gone ? 'gone' : ''), 'aria-pressed': String(picked === t),
+      'aria-label': [nice(t), ...m.label].filter(Boolean).join(': '), onclick: () => pick(t) }, h('span', {}, i + 1), m.dot ? h('i') : null);
+  });
+  return [h('div', { className: 'month' }, h('button', { type: 'button', 'aria-label': 'Previous month', onclick: () => move(-1) }, icon('back')), h('h2', {}, monthName(month)), h('button', { type: 'button', 'aria-label': 'Next month', onclick: () => move(1) }, icon('next'))),
+    h('div', { className: 'grid' }, ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => h('small', {}, d)), Array.from({ length: lead }, () => h('span')), cells)];
+}
+
 async function calendar(show) {
   const all = (await api('calendar')).promos, today = iso(new Date()), body = h('div', {}), chips = h('div', { className: 'chips scroll' });
   promoTypes = [...new Set(all.map((p) => p.type).filter(Boolean))].sort();
@@ -229,18 +245,13 @@ async function calendar(show) {
         h('h2', {}, 'Starting in the next 3 weeks'), list(open.filter((p) => p.start > today && p.start <= soon).sort(byStart), 'Nothing starts in the next 3 weeks.')];
     },
     month() {
-      const first = dayOf(calMonth + '-01'), lead = (first.getDay() + 6) % 7, days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-      const move = (n) => { calMonth = iso(new Date(first.getFullYear(), first.getMonth() + n, 1)).slice(0, 7); calDay = null; draw(); };
-      const cells = Array.from({ length: days }, (_, i) => {
-        const t = `${calMonth}-${String(i + 1).padStart(2, '0')}`, on = all.filter((p) => p.day === t), from = all.filter((p) => p.start === t && !closed(p));
-        return h('button', { type: 'button', className: (t === today ? 'today ' : '') + (on.length ? 'event ' : '') + (on.length && on.every(closed) ? 'gone' : ''), 'aria-pressed': String(calDay === t),
-          'aria-label': [nice(t), on.length && on.map((p) => p.event).join(', '), from.length && 'start promoting ' + from.map((p) => p.event).join(', ')].filter(Boolean).join(': '),
-          onclick: () => { calDay = calDay === t ? null : t; draw(); } }, h('span', {}, i + 1), from.length ? h('i') : null);
-      });
+      const grid = monthGrid(calMonth, calDay, (t) => {
+        const on = all.filter((p) => p.day === t), from = all.filter((p) => p.start === t && !closed(p));
+        return { event: on.length, gone: on.every(closed), dot: from.length, label: [on.length && on.map((p) => p.event).join(', '), from.length && 'start promoting ' + from.map((p) => p.event).join(', ')] };
+      }, (m) => { calMonth = m; calDay = null; draw(); }, (t) => { calDay = calDay === t ? null : t; draw(); });
       const hits = all.filter((p) => (calDay ? p.day === calDay || p.start === calDay || (p.end && p.day <= calDay && p.end >= calDay) : p.day.startsWith(calMonth) || p.start.startsWith(calMonth)));
       const dates = hits.filter((p) => (calDay ? p.start !== calDay || p.day === calDay : p.day.startsWith(calMonth))), starts = hits.filter((p) => !dates.includes(p)).sort(byStart);
-      return [h('div', { className: 'month' }, h('button', { type: 'button', 'aria-label': 'Previous month', onclick: () => move(-1) }, icon('back')), h('h2', {}, monthName(calMonth)), h('button', { type: 'button', 'aria-label': 'Next month', onclick: () => move(1) }, icon('next'))),
-        h('div', { className: 'grid' }, ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => h('small', {}, d)), Array.from({ length: lead }, () => h('span')), cells),
+      return [grid,
         h('p', { className: 'key soft' }, h('b', {}, '1'), ' special date', h('i'), ' start promoting'),
         h('h2', {}, calDay ? nice(calDay) : 'Dates this month'), list(dates, calDay ? 'No special date on this day.' : 'No special dates this month.'),
         starts.length ? [h('h2', {}, calDay ? 'Start promoting on this day' : 'Start promoting this month, for later'), list(starts)] : null];
@@ -289,6 +300,64 @@ function promoForm(p) {
       err.textContent = '';
       try { await api(p ? `calendar/${p.id}` : 'calendar', v); s.close(); toast('Saved.'); go(); } catch (e) { err.textContent = e.message; }
     }, 'wide'));
+}
+
+// ---- Events calendar --------------------------------------------------------
+
+const EV = { new: 'New request', confirmed: 'Confirmed', done: 'Done', cancelled: 'Cancelled' }, evOpen = (e) => e.status === 'new' || e.status === 'confirmed';
+let eventCount = 0, evMonth = iso(new Date()).slice(0, 7), evDay = null, evTypes = [];
+
+function eventRow(e) {
+  return h('li', { className: evOpen(e) ? '' : 'off' }, h('button', { type: 'button', className: 'row evrow', onclick: () => eventSheet(e) },
+    h('span', { className: 'grow' }, h('strong', { className: 't' }, e.type), h('span', { className: 'num' }, nice(e.day) + (e.time ? ` at ${e.time}` : '')), h('br'),
+      h('small', {}, [e.name, e.place, e.people && `${e.people} people`].filter(Boolean).join(', '))),
+    h('span', { className: 'tag ' + ({ new: 'paid', confirmed: 'shipped', cancelled: 'cancelled' }[e.status] || '') }, EV[e.status])));
+}
+
+async function events(show) {
+  const d = await api('events'), all = d.events, today = iso(new Date()), body = h('div', {});
+  evTypes = d.types; eventCount = all.filter((e) => e.status === 'new').length; drawTabs('events');
+  const list = (es, none) => (es.length ? h('ul', { className: 'list' }, es.map(eventRow)) : h('p', { className: 'soft' }, none));
+  const draw = () => {
+    const fresh = all.filter((e) => e.status === 'new'), coming = all.filter((e) => evOpen(e) && e.day >= today), rest = all.filter((e) => !coming.includes(e) && e.status !== 'new').reverse();
+    body.replaceChildren(...[
+      monthGrid(evMonth, evDay, (t) => {
+        const on = all.filter((e) => e.day === t && e.status !== 'cancelled');
+        return { event: on.some((e) => e.status !== 'new'), gone: on.every((e) => e.status === 'done'), dot: on.some((e) => e.status === 'new'), label: on.map((e) => `${e.type}, ${EV[e.status]}`) };
+      }, (m) => { evMonth = m; evDay = null; draw(); }, (t) => { evDay = evDay === t ? null : t; draw(); }),
+      h('p', { className: 'key soft' }, h('b', {}, '1'), ' booked', h('i'), ' new request'),
+      evDay ? [h('h2', {}, nice(evDay)), list(all.filter((e) => e.day === evDay), 'Nothing on this day.')]
+        : [fresh.length ? [h('h2', {}, 'New requests'), list(fresh)] : null, h('h2', {}, 'Coming up'), list(coming.filter((e) => e.status !== 'new'), 'No events booked yet.'),
+          rest.length ? [h('h2', {}, 'Past and cancelled'), list(rest)] : null],
+    ].flat(9).filter(Boolean));
+  };
+  draw();
+  show(h('h1', {}, 'Events calendar'), body, h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => eventForm(null) }, 'Add an event')));
+}
+
+function eventSheet(e) {
+  const row = (label, text) => (text ? h('p', { className: 'fact' }, h('small', {}, label), text) : null), note = h('textarea', { value: e.mine });
+  const step = (status, text) => async () => { await api(`events/${e.id}`, { status }); s.close(); toast(text); go(); };
+  const s = sheet(e.type,
+    h('p', {}, h('span', { className: 'tag ' + ({ new: 'paid', confirmed: 'shipped', cancelled: 'cancelled' }[e.status] || '') }, EV[e.status])),
+    row('Date', nice(e.day, true) + (e.time ? ` at ${e.time}` : '')), row('Name', e.name), row('Phone', e.phone), row('Email', e.email), row('Place', e.place), row('How many people', e.people), row('Message', e.message),
+    e.wa || e.email ? h('div', { className: 'btns' }, e.wa ? h('a', { className: 'btn', target: '_blank', href: `https://wa.me/${e.wa}?text=${encodeURIComponent(`Hi ${e.name.split(' ')[0]}! This is Alora, about your ${e.type} on ${nice(e.day)}.`)}` }, 'WhatsApp') : null,
+      e.wa ? h('a', { className: 'btn light', href: `tel:+${e.wa}` }, 'Call') : null, e.email ? h('a', { className: 'btn light', href: `mailto:${e.email}` }, 'Email') : null) : null,
+    h('div', { className: 'btns' }, e.status !== 'confirmed' ? act('Confirm this event', step('confirmed', 'Confirmed.'), e.status === 'new' ? '' : 'light') : act('Mark as done', step('done', 'Done.'), 'light'),
+      evOpen(e) ? act('Cancel this event', async () => { if (confirm('Cancel this event? The customer is not told automatically.')) await step('cancelled', 'Cancelled.')(); }, 'light') : null),
+    h('label', { className: 'f' }, 'My notes ', h('small', {}, 'price, deposit, what to bring'), note),
+    act('Save my notes', async () => { await api(`events/${e.id}`, { mine: note.value }); e.mine = note.value.trim(); toast('Saved.'); s.close(); }, 'wide'),
+    h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => { s.close(); eventForm(e); } }, 'Change'),
+      act('Delete', async () => { if (!confirm('Delete this event for good?')) return; await api(`events/${e.id}/delete`, {}); s.close(); toast('Deleted.'); go(); }, 'red')));
+}
+
+function eventForm(e) {
+  const v = { type: e?.type || '', day: e?.day || evDay || '', time: e?.time || '', name: e?.name || '', phone: e?.phone || '', email: e?.email || '', place: e?.place || '', people: e?.people || '' }, err = h('p', { className: 'err', role: 'alert' });
+  const field = (k, label, props = {}) => h('label', { className: 'f' }, label, h('input', { value: v[k], ...props, oninput: (x) => { v[k] = x.target.value; } }));
+  const s = sheet(e ? 'Change this event' : 'Add an event', field('type', 'What kind of event', { list: 'event-types', maxLength: 80 }), h('datalist', { id: 'event-types' }, evTypes.map((t) => h('option', { value: t }))),
+    h('div', { className: 'two' }, field('day', 'Date', { type: 'date' }), field('time', 'Time', { type: 'time' })), field('name', 'Who is it for', { maxLength: 120, autocapitalize: 'words' }),
+    field('phone', 'Phone', { type: 'tel' }), field('email', 'Email', { type: 'email' }), field('place', 'Place', { maxLength: 200 }), field('people', 'How many people', { inputMode: 'numeric' }), err,
+    act('Save', async () => { err.textContent = ''; try { await api(e ? `events/${e.id}` : 'events', v); s.close(); toast('Saved.'); go(); } catch (x) { err.textContent = x.message; } }, 'wide'));
 }
 
 // ---- Products ---------------------------------------------------------------
@@ -351,6 +420,7 @@ function productFields(v, changed = () => {}) {
       h('label', { className: 'f' }, 'Old price ', h('small', {}, 'only for a sale'), h('input', { value: v.was, inputMode: 'decimal', oninput: set('was') }))),
     h('div', { className: 'f' }, 'Category', chips),
     v.digital ? null : h('div', { className: 'f' }, h('div', { style: 'margin-bottom:8px' }, 'How many in stock'), stepper, h('label', { className: 'tick', style: 'font-weight:400' }, always, 'Always available, do not count')),
+    v.digital || v.special ? null : h('label', { className: 'f' }, 'Colours to choose from ', h('small', {}, 'optional. Add a number to count each colour'), h('input', { value: v.colours || '', placeholder: 'Pink 2, Green 4, Orange 2', maxLength: 600, oninput: set('colours') })),
     h('label', { className: 'f' }, 'Description ', h('small', {}, 'optional'), h('textarea', { value: v.desc, oninput: set('desc') })),
   ];
 }
@@ -360,7 +430,7 @@ const fieldsOf = (v) => ({ name: v.name, price: v.price, was: v.was, cats: v.cat
 async function editProduct(show, id, given) {
   const p = given || (await api(`products/${id}`)).product, redraw = (x) => editProduct(show, id, x);
   const money = (c) => (c / 100).toFixed(2).replace(/\.00$/, '');
-  const v = { name: p.name, price: money(p.price), was: p.was > p.price ? money(p.was) : '', cats: [...p.cats], stock: p.stock, desc: p.desc, digital: p.digital };
+  const v = { name: p.name, price: money(p.price), was: p.was > p.price ? money(p.was) : '', cats: [...p.cats], stock: p.stock, desc: p.desc, colours: p.colours, digital: p.digital, special: p.special };
   const did = (path, body, text) => async () => { const r = await api(`products/${id}/${path}`, body); toast(text); redraw(r.product); };
   const fresh = newPhotos, shots = h('div', {});
   fresh.watch(shots);
@@ -383,6 +453,7 @@ async function editProduct(show, id, given) {
       try {
         const body = fieldsOf(v);
         if (!p.digital && String(v.stock ?? '') !== String(p.stock ?? '')) body.stock = v.stock ?? '';
+        if ((v.colours || '') !== (p.colours || '')) body.colours = v.colours;
         let r = await api(`products/${id}`, body);
         for (const x of [...fresh.items]) if (x.blob) { toast('Sending photo…'); r = { product: await sendPhoto(id, x) }; fresh.remove(x); }
         toast('Saved.'); scrollTo(0, 0); redraw(r.product);
@@ -570,7 +641,7 @@ async function sendPhoto(productId, x, progress = () => {}) {
 
 // ---- Add a product ----------------------------------------------------------
 
-const EMPTY = { name: '', price: '', was: '', cats: [], stock: 1, desc: '', id: null };
+const EMPTY = { name: '', price: '', was: '', cats: [], stock: 1, desc: '', colours: '', id: null };
 let draft = { ...EMPTY };
 try { draft = { ...EMPTY, ...JSON.parse(localStorage.getItem('alora-draft') || '{}') }; } catch { /* start empty */ }
 const keepDraft = () => localStorage.setItem('alora-draft', JSON.stringify(draft));
@@ -588,7 +659,7 @@ async function add(show) {
     sending.hidden = false; bar.style.transform = 'scaleX(0)';
     try {
       // The product stays hidden until all its photos are in, so shoppers never see half of it.
-      const made = await api(draft.id ? `products/${draft.id}` : 'products', { ...fieldsOf(draft), stock: draft.stock ?? '' });
+      const made = await api(draft.id ? `products/${draft.id}` : 'products', { ...fieldsOf(draft), stock: draft.stock ?? '', colours: draft.colours || '' });
       draft.id = made.product.id; keepDraft();
       let n = 0;
       for (const x of ready) { if (!x.sent) { await sendPhoto(draft.id, x, (p) => { bar.style.transform = `scaleX(${(n + p) / ready.length})`; }); x.sent = true; } n++; }
@@ -637,7 +708,7 @@ async function more(show) {
     ...(me.owner ? [['about/', 'About page'], ['settings/', 'Shop settings and Payfast'], ['staff/', 'Staff']] : [])];
   show(h('h1', {}, 'More'), installCard(),
     h('h2', {}, 'Notifications'),
-    me.push_on ? [pref('placed', 'A new order is placed, before it is paid'), pref('paid', 'An order is paid and must be packed'), pref('remind', 'Every morning: orders still to send out'), pref('promo', 'When it is time to start a promotion'),
+    me.push_on ? [pref('placed', 'A new order is placed, before it is paid'), pref('paid', 'An order is paid and must be packed'), pref('remind', 'Every morning: orders still to send out'), pref('promo', 'When it is time to start a promotion'), pref('event', 'Somebody asks to book an event'),
       h('div', { className: 'btns' }, act('Send me a test', async () => { await api('push/test', {}); toast('Sent. It should show in a few seconds.'); }, 'light'),
         act('Switch off', async () => { await api('push/off', {}); me.push_on = false; go(); }, 'light'))]
       : [h('p', { className: 'soft' }, 'Notifications are off on this phone.'), act('Switch on', async () => { await pushOn(); toast('Notifications are on.'); go(); })],

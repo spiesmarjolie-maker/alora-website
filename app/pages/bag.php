@@ -10,12 +10,13 @@ if ($method === 'POST') {
     } else {
         $id = (int) ($_POST['id'] ?? 0);
         $opt = trim((string) ($_POST['option'] ?? '')) ?: null;
+        if (is_string($_POST['genre'] ?? null) && is_string($_POST['colour'] ?? null)) $opt = $_POST['genre'] . ', ' . $_POST['colour'];   // Blind Date with a Book
     }
-    $p = q('SELECT id, slug, name, stock_qty, options, digital_file FROM products WHERE id = ? AND active = 1 AND price_cents > 0', [$id])->fetch();
+    $p = q('SELECT id, slug, name, stock_qty, options, option_stock, digital_file FROM products WHERE id = ? AND active = 1 AND price_cents > 0', [$id])->fetch();
     $bag = bag();
     $msg = null;
     if ($p && ($opts = product_options($p)) && !in_array($opt, $opts, true)) {
-        $msg = "Please choose a colour for {$p['name']} first.";
+        $msg = "Please choose an option for {$p['name']} first.";
         $p = null;
     } elseif ($p && !$opts) {
         $opt = null;
@@ -29,6 +30,9 @@ if ($method === 'POST') {
             }
         }
         $max = $p['digital_file'] ? 1 : ($p['stock_qty'] === null ? 99 : max(0, (int) $p['stock_qty'] - $other));
+        if (($left = option_left($p, $opt)) !== null) {
+            $max = min($max, $left);
+        }
         if ($opt !== null) {
             $p['name'] .= ' – ' . $opt;
         }
@@ -53,8 +57,9 @@ if ($method === 'POST') {
                 redirect('/bag/');
             }
         }
-        $msg = $want > $max && $p['digital_file'] ? "{$p['name']} is a download: one copy is all you need."
-            : ($want > $max ? "Only $max of {$p['name']} available." : ($qty ? "{$p['name']} is in your bag." : "{$p['name']} removed."));
+        $msg = $want > $max && !$max ? "{$p['name']} is sold out."
+            : ($want > $max && $p['digital_file'] ? "{$p['name']} is a download: one copy is all you need."
+            : ($want > $max ? "Only $max of {$p['name']} available." : ($qty ? "{$p['name']} is in your bag." : "{$p['name']} removed.")));
     }
     if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
         header('Content-Type: application/json');

@@ -1,7 +1,7 @@
 <section class="page-head"><h1 class="display-sm">Privacy <em>notice</em></h1><p class="lead">How Alora handles your personal information, in line with the Protection of Personal Information Act (POPIA).</p></section>
 <section class="sec sec--text"><div class="prose">
   <h3>What we collect</h3>
-  <p>When you order or create an account we collect your name, email address, phone number and delivery address, and what you ordered. If you join our mailing list we keep your email address.</p>
+  <p>When you order or create an account we collect your name, email address, phone number and delivery address, and what you ordered. If you ask us to host an event we collect your name, phone number, email address, the place and your message. If you join our mailing list we keep your email address.</p>
   <h3>Why we collect it</h3>
   <p>Only to process and deliver your order, send you order updates, help you with questions, and (if you asked) send our news. We never sell or rent your details.</p>
   <h3>Who we share it with</h3>

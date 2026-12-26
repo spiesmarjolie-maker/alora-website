@@ -107,11 +107,12 @@ function uploaded_list(string $field): array
 /** Put stock back for a cancelled paid order (the reverse of deduct_stock). */
 function restock(int $orderId): void
 {
-    foreach (q('SELECT product_id, qty FROM order_items WHERE order_id = ? AND product_id IS NOT NULL', [$orderId]) as $it) {
+    foreach (q('SELECT product_id, qty, name FROM order_items WHERE order_id = ? AND product_id IS NOT NULL', [$orderId]) as $it) {
         $parts = q('SELECT product_id, qty FROM bundle_items WHERE bundle_id = ?', [$it['product_id']])->fetchAll()
             ?: [['product_id' => $it['product_id'], 'qty' => 1]];
         foreach ($parts as $part) {
             q('UPDATE products SET stock_qty = stock_qty + ? WHERE id = ? AND stock_qty IS NOT NULL', [$it['qty'] * $part['qty'], $part['product_id']]);
+            move_option_stock((int) $part['product_id'], $it['name'], $it['qty'] * $part['qty']);
         }
     }
 }

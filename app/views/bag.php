@@ -19,7 +19,7 @@
           <form method="post" action="/bag/" class="line__qty">
             <?= csrf_field() ?><input type="hidden" name="key" value="<?= e($l['key']) ?>"><input type="hidden" name="action" value="set">
             <label><span class="sr">Quantity for <?= e($l['name']) ?></span>
-              <input type="number" name="qty" value="<?= (int) $l['qty'] ?>" min="0" max="<?= $l['digital_file'] ? 1 : ($l['stock_qty'] ?? 99) ?>" onchange="this.form.submit()"></label>
+              <input type="number" name="qty" value="<?= (int) $l['qty'] ?>" min="0" max="<?= $l['digital_file'] ? 1 : min($l['stock_qty'] ?? 99, option_left($l, $l['option']) ?? 99) ?>" onchange="this.form.submit()"></label>
             <noscript><button>Update</button></noscript>
           </form>
           <span class="line__total"><?= money($l['line_cents']) ?></span>

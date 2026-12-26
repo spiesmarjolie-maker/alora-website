@@ -27,6 +27,8 @@ if (mb_strlen($q) >= 2) {
         ['Personalised gifts', '/personalised/', 'personalised personalized custom name own design tumbler mug cookie keychain'],
         ['Digital downloads (PDF)', '/product-category/digital-downloads/', 'pdf printable download digital worksheet workbook colouring'],
     ];
+    $pages[] = ['Book an event', '/events/', 'event events sip and paint party parties workshop baby shower bridal shower kitchen tea birthday team building'];
+    if (book_on_sale()) $pages[] = ['Blind Date with a Book', '/blind-date-with-a-book/', 'blind date book books mystery reading read novel genre romance thriller fantasy'];
     // Everyday words for each category, so "earrings" also offers Jewellery & Keychains.
     $catWords = [
         'accessories' => 'jewellery jewelry earring hoop stud bracelet necklace keychain accessory accessories adornments',

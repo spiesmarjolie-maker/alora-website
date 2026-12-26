@@ -32,8 +32,11 @@ $msg = flash();
     <a href="/product-category/ready-packed-gifts/">Gifts</a>
     <a href="/build-a-box/">Build a Box</a>
     <a href="/mystery-scoop/">Mystery Scoop</a>
+    <?= book_on_sale() ? '<a href="/blind-date-with-a-book/">Mystery Books</a>' : '' ?>
+
     <a href="/teachers-box/">Teachers Box</a>
     <a href="/diy/">DIY</a>
+    <a href="/events/">Events</a>
     <a class="nav__wide" href="/personalised/">Personalised</a>
     <a class="nav__wide" href="/about/">About</a>
     <a class="nav__wide" href="/contact/">Contact</a>
@@ -68,7 +71,7 @@ $msg = flash();
     </p>
     <p class="find__h">Gifts made for you</p>
     <p class="find__chips">
-      <a href="/teachers-box/">Teachers Box</a><a href="/build-a-box/">Build a Box</a><a href="/mystery-scoop/">Mystery Scoop</a><a href="/diy/">DIY paint your own</a><a href="/personalised/">Personalised</a>
+      <a href="/teachers-box/">Teachers Box</a><a href="/build-a-box/">Build a Box</a><a href="/mystery-scoop/">Mystery Scoop</a><?= book_on_sale() ? '<a href="/blind-date-with-a-book/">Mystery Books</a>' : '' ?><a href="/diy/">DIY paint your own</a><a href="/personalised/">Personalised</a><a href="/events/">Book an event</a>
     </p>
   </div>
   <div class="find__results" data-find-results aria-live="polite"></div>
@@ -79,8 +82,11 @@ $msg = flash();
     <a href="/product-category/ready-packed-gifts/">Gifts</a>
     <a href="/build-a-box/">Build a Box</a>
     <a href="/mystery-scoop/">Mystery Scoop</a>
+    <?= book_on_sale() ? '<a href="/blind-date-with-a-book/">Mystery Books</a>' : '' ?>
+
     <a href="/teachers-box/">Teachers Box</a>
     <a href="/diy/">DIY</a>
+    <a href="/events/">Events</a>
     <a href="/personalised/">Personalised</a>
     <a href="/about/">About</a>
     <a href="/contact/">Contact</a>
@@ -117,6 +123,8 @@ $msg = flash();
           <?php if ($c['slug'] === 'stationary-lovers'): ?>
             <li class="foot__sub"><a href="/build-a-box/">Build a Box</a></li>
             <li class="foot__sub"><a href="/mystery-scoop/">Mystery Scoop</a></li>
+            <?= book_on_sale() ? '<li class="foot__sub"><a href="/blind-date-with-a-book/">Mystery Books</a></li>' : '' ?>
+
             <li class="foot__sub"><a href="/teachers-box/">Teachers Box</a></li>
           <?php endif ?>
         <?php endforeach ?>
@@ -125,6 +133,7 @@ $msg = flash();
     <div>
       <p class="eyebrow">Help</p>
       <ul>
+        <li><a href="/events/">Book an event</a></li>
         <li><a href="/contact/">Contact</a></li>
         <?php if (setting('email')): ?><li><a href="mailto:<?= e(setting('email')) ?>">Email us</a></li><?php endif ?>
         <li><a href="/account/">My account</a></li>

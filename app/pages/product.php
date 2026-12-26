@@ -1,5 +1,6 @@
 <?php
 $p = q('SELECT * FROM products WHERE slug = ? AND active = 1', [$m[1]])->fetch() ?: not_found();
+if ($p['slug'] === 'blind-date-book') redirect('/blind-date-with-a-book/');
 $images = q('SELECT path, alt FROM product_images WHERE product_id = ? ORDER BY sort', [$p['id']])->fetchAll();
 $cats = q('SELECT c.slug, c.name FROM categories c JOIN product_categories pc ON pc.category_id = c.id
            WHERE pc.product_id = ? ORDER BY c.sort', [$p['id']])->fetchAll();

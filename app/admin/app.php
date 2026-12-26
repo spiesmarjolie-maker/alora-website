@@ -121,7 +121,7 @@ function app_product(int $id): array
     $p = q('SELECT p.*, (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1) AS image FROM products p WHERE id = ?', [$id])->fetch()
         ?: api_error('That product no longer exists.', 404);
     return app_product_row($p) + [
-        'slug' => $p['slug'], 'desc' => html_to_text($p['short_desc']),
+        'slug' => $p['slug'], 'desc' => html_to_text($p['short_desc']), 'colours' => implode(', ', array_map(fn ($o) => $o . (option_left($p, $o) === null ? '' : ' ' . option_left($p, $o)), product_options($p))),
         'cats' => array_map('intval', q('SELECT category_id FROM product_categories WHERE product_id = ?', [$id])->fetchAll(PDO::FETCH_COLUMN)),
         'images' => q('SELECT id, path FROM product_images WHERE product_id = ? ORDER BY sort, id', [$id])->fetchAll(),
         'sold' => (int) q("SELECT COALESCE(SUM(oi.qty), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.product_id = ? AND o.status NOT IN ('pending','cancelled')", [$id])->fetchColumn(),
@@ -144,6 +144,16 @@ function app_promos(string $where = '1', array $args = []): array
         q("SELECT * FROM promos WHERE $where ORDER BY day, id", $args)->fetchAll());
 }
 
+const EVENT_STATUSES = ['new', 'confirmed', 'done', 'cancelled'];
+
+function app_events(string $where = '1', array $args = []): array
+{
+    return array_map(fn ($e) => ['id' => (int) $e['id'], 'day' => $e['day'], 'time' => $e['time'], 'type' => $e['type'], 'name' => $e['name'], 'phone' => $e['phone'],
+        'wa' => $e['phone'] !== '' ? wa_number($e['phone']) : '', 'email' => $e['email'], 'place' => $e['place'], 'people' => $e['people'] === null ? null : (int) $e['people'],
+        'message' => $e['message'], 'status' => $e['status'], 'mine' => $e['mine']],
+        q("SELECT * FROM events WHERE $where ORDER BY day, time, id", $args)->fetchAll());
+}
+
 $id = (int) ($a[2] ?? 0);
 $do = $a[3] ?? '';
 
@@ -151,7 +161,7 @@ switch ($a[1] ?? '') {
 
 case 'me':
     $device = app_remember($me);
-    $prefs = ['placed' => (bool) $device['n_placed'], 'paid' => (bool) $device['n_paid'], 'remind' => (bool) $device['n_remind'], 'promo' => (bool) $device['n_promo']];
+    $prefs = ['placed' => (bool) $device['n_placed'], 'paid' => (bool) $device['n_paid'], 'remind' => (bool) $device['n_remind'], 'promo' => (bool) $device['n_promo'], 'event' => (bool) $device['n_event']];
     api(['csrf' => $csrf, 'name' => $me['name'], 'owner' => $me['role'] === 'owner', 'push_key' => push_public_key(),
         'push_on' => $device['endpoint'] !== null, 'prefs' => $prefs,
         'cats' => array_map(fn ($c) => ['id' => (int) $c['id'], 'name' => $c['name']], q('SELECT id, name FROM categories WHERE active = 1 ORDER BY sort')->fetchAll())]);
@@ -170,6 +180,8 @@ case 'home':
         'out' => $one('SELECT COUNT(*) FROM products WHERE active = 1 AND stock_qty = 0'),
         'low' => array_map('app_product_row', q('SELECT p.*, (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1) AS image
             FROM products p WHERE active = 1 AND stock_qty BETWEEN 0 AND 1 ORDER BY stock_qty, updated_at DESC LIMIT 6')->fetchAll()),
+        'event_new' => $one("SELECT COUNT(*) FROM events WHERE status = 'new'"),
+        'events' => app_events("status IN ('new', 'confirmed') AND day BETWEEN ? AND ?", [date('Y-m-d'), date('Y-m-d', strtotime('+14 days'))]),
         'sandbox' => setting('payfast_mode', 'sandbox') !== 'live',
         'promos' => app_promos("start_day <= ? AND COALESCE(end_day, day) >= ? AND status NOT IN ('done', 'skipped')", [date('Y-m-d'), date('Y-m-d')]),
     ]);
@@ -245,6 +257,43 @@ case 'calendar':                                           // the selling calend
     $id || api_error('Give it a name.');
     api(['promo' => app_promos('id = ?', [$id])[0]]);
 
+case 'events':                                             // events people booked us for: list, confirm, add, change, delete
+    if (!$post) {
+        api(['events' => app_events(), 'types' => array_keys(EVENT_TYPES)]);
+    }
+    if ($id && !app_events('id = ?', [$id])) {
+        api_error('That event is no longer in the calendar.', 404);
+    }
+    if ($id && $do === 'delete') {
+        q('DELETE FROM events WHERE id = ?', [$id]);
+        api(['deleted' => true]);
+    }
+    if ($id && isset($_POST['status'])) {
+        in_array($_POST['status'], EVENT_STATUSES, true) || api_error('Unknown status.');
+        q('UPDATE events SET status = ? WHERE id = ?', [$_POST['status'], $id]);
+    }
+    if ($id && isset($_POST['mine'])) {
+        q('UPDATE events SET mine = ? WHERE id = ?', [mb_substr(trim((string) $_POST['mine']), 0, 2000), $id]);
+    }
+    if (isset($_POST['type'])) {
+        $text = fn (string $k, int $max) => mb_substr(trim((string) ($_POST[$k] ?? '')), 0, $max);
+        $day = $text('day', 10);
+        $d = DateTime::createFromFormat('!Y-m-d', $day);
+        if ($text('type', 80) === '') api_error('What kind of event is it?');
+        if (!$d || $d->format('Y-m-d') !== $day) api_error('Choose the date.');
+        if (mb_strlen($text('name', 120)) < 2) api_error('Who is it for?');
+        if ($text('time', 5) !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $text('time', 5))) api_error('The time looks wrong.');
+        $row = [$day, $text('time', 5), $text('type', 80), $text('name', 120), $text('phone', 30), $text('email', 160), $text('place', 200), ((int) $text('people', 5)) ?: null];
+        if ($id) {
+            q('UPDATE events SET day = ?, time = ?, type = ?, name = ?, phone = ?, email = ?, place = ?, people = ? WHERE id = ?', [...$row, $id]);
+        } else {                                           // she put it in herself, so it is a real booking
+            q("INSERT INTO events (day, time, type, name, phone, email, place, people, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'confirmed')", $row);
+            $id = (int) db()->lastInsertId();
+        }
+    }
+    $id || api_error('Choose the date.');
+    api(['event' => app_events('id = ?', [$id])[0]]);
+
 case 'products':
     if (!$id && !$post) {
         $where = [match ($_GET['show'] ?? 'active') {
@@ -294,6 +343,20 @@ case 'products':
         if (isset($_POST['desc']) && (!$old || trim(str_replace("\r", '', $_POST['desc'])) !== $old['desc'])) {
             q('UPDATE products SET short_desc = ? WHERE id = ?', [text_to_html((string) $_POST['desc']), $id]);
         }
+        if (isset($_POST['colours']) && $id && !app_is_special((string) q('SELECT slug FROM products WHERE id = ?', [$id])->fetchColumn())) {
+            $counts = [];                                  // "Pink 2, Pink & blue 4" or just "Pink, Blue"
+            foreach (array_slice(preg_split('/[,\n]/', (string) $_POST['colours']), 0, 30) as $c) {
+                preg_match('/^(.*?)[\s:=x-]*(?:(?<=[\s:=x-])(\d{1,5}))?$/u', trim(str_replace('|', ' ', $c)), $m);
+                $c = trim($m[1] ?? '');
+                if ($c !== '') $counts[mb_strtoupper(mb_substr($c, 0, 1)) . mb_substr($c, 1, 39)] = isset($m[2]) && $m[2] !== '' ? (int) $m[2] : null;
+            }
+            $counted = array_filter($counts, 'is_int');
+            q('UPDATE products SET options = ?, option_stock = ? WHERE id = ?', [$counts ? json_encode(array_map('strval', array_keys($counts)), JSON_UNESCAPED_UNICODE) : null,
+                $counted ? json_encode($counts, JSON_UNESCAPED_UNICODE) : null, $id]);
+            if ($counts && count($counted) === count($counts)) {
+                q('UPDATE products SET stock_qty = ? WHERE id = ?', [array_sum($counted), $id]);   // the total follows the colours
+            }
+        }
         // Categories the app does not show (switched off in the admin) stay as they are.
         q('DELETE FROM product_categories WHERE product_id = ? AND category_id IN (SELECT id FROM categories WHERE active = 1)', [$id]);
         foreach ($cats as $c) {
@@ -305,6 +368,7 @@ case 'products':
 
     $p = app_product($id);
     if ($do === 'stock') {
+        q('SELECT option_stock FROM products WHERE id = ?', [$id])->fetchColumn() && api_error('This product is counted per colour. Open it and change the numbers next to the colours.');
         if (isset($_POST['add'])) {
             q("UPDATE products SET stock_qty = MIN(999999, MAX(0, stock_qty + ?)), updated_at = datetime('now') WHERE id = ? AND stock_qty IS NOT NULL", [(int) $_POST['add'], $id]);
         } else {
@@ -392,8 +456,8 @@ case 'push':
     } elseif (($a[2] ?? '') === 'off') {
         q('UPDATE app_devices SET endpoint = NULL WHERE id = ?', [$device['id']]);
     } elseif (($a[2] ?? '') === 'prefs') {
-        q('UPDATE app_devices SET n_placed = ?, n_paid = ?, n_remind = ?, n_promo = ? WHERE id = ?',
-            [...array_map(fn ($k) => (int) !empty($_POST[$k]), ['placed', 'paid', 'remind', 'promo']), $device['id']]);
+        q('UPDATE app_devices SET n_placed = ?, n_paid = ?, n_remind = ?, n_promo = ?, n_event = ? WHERE id = ?',
+            [...array_map(fn ($k) => (int) !empty($_POST[$k]), ['placed', 'paid', 'remind', 'promo', 'event']), $device['id']]);
     } elseif (($a[2] ?? '') === 'test') {
         $device['endpoint'] || api_error('Switch notifications on first.');
         require_once __DIR__ . '/../payfast.php';

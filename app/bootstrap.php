@@ -52,11 +52,15 @@ function img(?string $path, string $alt, string $sizes = '(min-width: 900px) 25v
 /** A swatch colour for an option name like "Dusty pink" (unknown names get the shop's sand). */
 function colour_hex(string $name): string
 {
+    if (preg_match('/^(.+?) (?:&|and) (.+)$/i', $name, $m)) {      // "Pink & blue": one flows into the other
+        return 'linear-gradient(to top, ' . colour_hex($m[1]) . ' 30%, ' . colour_hex($m[2]) . ' 70%)';
+    }
     return [
         'navy' => '#1f2f6b', 'sky blue' => '#4fb3e8', 'raspberry' => '#d8315b', 'pink' => '#f39ac0', 'orange' => '#f28c28',
         'yellow' => '#f6d23a', 'green' => '#3bb54a', 'dark green' => '#1d6b3a', 'purple' => '#8a5cc7', 'blue' => '#3f7fd8',
         'dusty pink' => '#d9a3a8', 'turquoise' => '#43c1c0', 'dark blue' => '#2a3f7a', 'silver' => '#c8c8cc', 'gold' => '#c9a46a',
         'cream' => '#f1e6cc', 'red' => '#d23b3b', 'black' => '#222222', 'white' => '#ffffff',
+        'lilac' => '#c3a9dc', 'peach' => '#f7b99a', 'brown' => '#7a5236', 'grey' => '#9a9a9a', 'light blue' => '#a9d2ee', 'light pink' => '#f7c6d6', 'lime' => '#b5d33d', 'maroon' => '#7b2233', 'beige' => '#e0cfae', 'mint' => '#a9dcc3', 'rose gold' => '#d9a08f',
     ][strtolower($name)] ?? '#e8dcc5';
 }
 
@@ -132,7 +136,7 @@ function flash(?string $msg = null): ?string
 
 // ---- Catalogue --------------------------------------------------------------
 
-const PRODUCT_COLS = 'p.id, p.slug, p.name, p.price_cents, p.regular_cents, p.stock_qty, p.options, p.digital_file,
+const PRODUCT_COLS = 'p.id, p.slug, p.name, p.price_cents, p.regular_cents, p.stock_qty, p.options, p.option_stock, p.digital_file,
     (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1) AS image';
 
 function categories(): array
@@ -147,10 +151,59 @@ function in_stock(array $p): bool
     return $p['stock_qty'] === null || (int) $p['stock_qty'] > 0;
 }
 
+/** How many of this colour are left; null when colours are not counted for this product. */
+function option_left(array $p, ?string $opt): ?int
+{
+    $n = $opt === null || empty($p['option_stock']) ? null : (json_decode($p['option_stock'], true)[$opt] ?? null);
+    return $n === null ? null : max(0, (int) $n);
+}
+
+/** A colour was sold (or came back): order lines are named "Pencil – Pink". */
+function move_option_stock(int $productId, string $line, int $by): void
+{
+    $counts = json_decode((string) q('SELECT option_stock FROM products WHERE id = ?', [$productId])->fetchColumn(), true) ?: [];
+    foreach ($counts as $opt => $n) {
+        if ($n !== null && str_ends_with($line, " – $opt")) {
+            $counts[$opt] = max(0, $n + $by);
+            q('UPDATE products SET option_stock = ? WHERE id = ?', [json_encode($counts, JSON_UNESCAPED_UNICODE), $productId]);
+            return;
+        }
+    }
+}
+
 /** Products a customer can actually buy (active and priced). */
 /** Bought from their own pages (/mystery-scoop/, /build-a-box/, /teachers-box/), so they stay out of the shop grids. */
 const SPECIAL_SLUGS = "'mystery-scoop', 'build-a-box-gift-box', 'teachers-box', 'teachers-box-combo-1', 'teachers-box-combo-2','teachers-box-sticker-pack', 'teachers-box-sticky-notes', 'teachers-box-eraser', 'teachers-box-stapler', "
-    . "'diy-flower-kit', 'diy-succulent-kit', 'diy-teddy-kit', 'diy-letter', 'diy-tall-house', 'diy-little-house', 'diy-paint-colour'";
+    . "'diy-flower-kit', 'diy-succulent-kit', 'diy-teddy-kit', 'diy-letter', 'diy-tall-house', 'diy-little-house', 'diy-paint-colour', 'blind-date-book'";
+
+/** DIY pieces are chosen on /diy/ (which flower, letters, colours): their cards in Creative Corner go to the right part of that page. */
+const DIY_PLACES = ['diy-flower-kit' => 'flower', 'diy-succulent-kit' => 'succulent', 'diy-teddy-kit' => 'teddy',
+    'diy-letter' => 'letters', 'diy-tall-house' => 'tall', 'diy-little-house' => 'little'];
+
+/** Blind Date with a Book: the shopper picks a genre and a favourite colour, we pick the rest. */
+const BOOK_GENRES = ['Romance', 'Thriller', 'Crime & detective', 'Fantasy', 'Historical fiction', 'Contemporary fiction', 'Christian',
+    'Young adult', "Children's", 'Horror', 'Science fiction', 'True stories', 'Self-help', 'Afrikaans', 'Surprise me'];
+const BOOK_COLOURS = ['Green' => '#6d7a45', 'Pink' => '#d99aa5', 'Red' => '#a63a3a', 'Yellow' => '#d9b04c', 'Blue' => '#5f82a6',
+    'Purple' => '#8a6fa8', 'Cream' => '#d8c6a4', 'Black' => '#2b2723'];
+
+/** Events people can book us for: name => one line about it. No prices yet: every request gets its own quote. */
+const EVENT_TYPES = [
+    'Sip and Paint' => 'A relaxed painting evening or afternoon with something nice to drink. No experience needed.',
+    "Kids' paint party" => 'Little ones paint their own plaster figures or picture and take it home.',
+    'Bridal shower' => 'Something creative to make together before the big day.',
+    'Baby shower' => 'A calm, pretty activity for the mom-to-be and her guests.',
+    'Birthday party' => 'Painting or crafting as the heart of the party, for any age.',
+    'Ladies evening or church group' => 'An evening of making something beautiful together.',
+    'Team or school event' => 'A creative break for your team, staff or class.',
+    'Something else' => 'Have your own idea? Tell us about it.',
+];
+
+/** The book is on sale as soon as it has a price (phone app or admin); until then no link shows. */
+function book_on_sale(): bool
+{
+    static $on;
+    return $on ??= (bool) q("SELECT 1 FROM products WHERE slug = 'blind-date-book' AND active = 1 AND price_cents > 0")->fetchColumn();
+}
 
 function products(string $where = '1', array $args = [], string $order = 'p.id DESC', int $limit = 500, bool $withSpecials = false, bool $withUnpriced = false): array
 {
@@ -181,6 +234,11 @@ function bag_key_parts(int|string $key): array
 /** The colour choices of a product (empty when it has none). */
 function product_options(array $p): array
 {
+    if (($p['slug'] ?? '') === 'blind-date-book') {
+        $all = [];
+        foreach (BOOK_GENRES as $g) foreach (BOOK_COLOURS as $c => $_) $all[] = "$g, $c";
+        return $all;
+    }
     return !empty($p['options']) ? (json_decode($p['options'], true) ?: []) : [];
 }
 
@@ -212,6 +270,9 @@ function bag_lines(): array
         }
         if ($p['stock_qty'] !== null) {
             $qty = min($qty, (int) $p['stock_qty'] - ($used[$id] ?? 0));
+        }
+        if (($left = option_left($p, $opt)) !== null) {
+            $qty = min($qty, $left);
         }
         if (!empty($p['digital_file'])) {
             $qty = min($qty, 1);                           // a download: one copy is all anyone needs

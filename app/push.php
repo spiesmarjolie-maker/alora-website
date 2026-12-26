@@ -134,7 +134,7 @@ function push_send(array $devices, array $message): int
     return $ok;
 }
 
-/** The owner's phones that want this kind of message: n_placed, n_paid, n_remind or n_promo. Customer details never go to anyone else. */
+/** The owner's phones that want this kind of message: n_placed, n_paid, n_remind, n_promo or n_event. Customer details never go to anyone else. */
 function push_devices(string $want): array
 {
     return q("SELECT d.* FROM app_devices d JOIN staff s ON s.id = d.staff_id AND s.role = 'owner' WHERE d.endpoint IS NOT NULL AND d.$want = 1")->fetchAll();
@@ -288,6 +288,19 @@ function promo_message(array $promos): array
         array_slice($promos, 0, 6));
     return ['title' => $n === 1 ? 'Start promoting: ' . $promos[0]['event'] : "$n promotions to start", 'body' => implode("\n", $lines) . ($n > 6 ? "\nand " . ($n - 6) . ' more' : ''),
         'image' => null, 'tag' => 'promo', 'url' => '/admin/app/#/calendar', 'wa' => null];
+}
+
+/** Somebody asks us to host an event. */
+function notify_event(array $ev): void
+{
+    after_response(function () use ($ev) {
+        if ($devices = push_devices('n_event')) {
+            $lines = [date('D j M Y', strtotime($ev['day'])) . ($ev['time'] !== '' ? ' at ' . $ev['time'] : ''), $ev['name'] . ', ' . $ev['phone'],
+                $ev['place'] . ($ev['people'] ? ', about ' . $ev['people'] . ' people' : ''), mb_strimwidth(preg_replace('/\s+/', ' ', $ev['message']), 0, 300, '…')];
+            push_send($devices, ['title' => 'Event request: ' . $ev['type'], 'body' => implode("\n", array_filter($lines)), 'image' => null,
+                'tag' => 'event-' . $ev['id'], 'url' => '/admin/app/#/events', 'wa' => wa_number($ev['phone'])]);
+        }
+    });
 }
 
 function reminder_message(array $orders): array

@@ -37,6 +37,12 @@ if ($search !== '') {
     if ($key) usort($all, fn ($a, $b) => [in_stock($b), $key($a)] <=> [in_stock($a), $key($b)]);
 } else {
     $all = products(implode(' AND ', $where), $args, '(p.stock_qty IS NULL OR p.stock_qty > 0) DESC, ' . $order, 1000, false, $unsorted);
+    if ($cat && $cat['slug'] === 'creative-corner') {       // the DIY pieces belong here too (owner, 26 Dec 2026)
+        $diy = products(implode(' AND ', $where) . " AND p.slug IN ('" . implode("','", array_keys(DIY_PLACES)) . "')", $args, 'p.id', 20, true);
+        $all = array_merge($all, $diy);
+        $by = ['new' => fn ($p) => -$p['id'], 'low' => fn ($p) => $p['price_cents'], 'high' => fn ($p) => -$p['price_cents'], 'az' => fn ($p) => mb_strtolower($p['name'])][$sort] ?? null;
+        if ($by) usort($all, fn ($a, $b) => [in_stock($b), $by($a)] <=> [in_stock($a), $by($b)]);
+    }
     if ($sort === 'type') $all = shelf_sort($cat['slug'], $all);
 }
 $per = 24;

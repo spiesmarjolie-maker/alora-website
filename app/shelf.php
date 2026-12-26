@@ -72,7 +72,7 @@ const SHELF = [
         'wooden' => 'wooden',
         'roses' => '\broses\b',
     ]],
-    'creative-corner' => [['glass', 'rest', 'cookies'], ['cookies' => 'cookie', 'glass' => 'glass']],
+    'creative-corner' => [['glass', 'rest', 'diy', 'cookies'], ['diy' => '^DIY\b', 'cookies' => 'cookie', 'glass' => 'glass']],
 ];
 
 /** Where a product stands on the page of a category (a smaller number is higher up). */
