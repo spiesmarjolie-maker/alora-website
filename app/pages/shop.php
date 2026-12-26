@@ -5,6 +5,13 @@ if (!empty($m[1])) {
     $cat = q('SELECT * FROM categories WHERE slug = ? AND active = 1', [$m[1]])->fetch() ?: not_found();
 }
 
+// Mystery Books: the book has its own page, where the shopper picks language, genre and colour. When other pieces
+// are put in this category too, they show as a normal shelf with the book in front.
+$books = $cat && $cat['slug'] === 'mystery-books';
+if ($books && !products('p.id IN (SELECT product_id FROM product_categories WHERE category_id = ?)', [$cat['id']], 'p.id', 1)) {
+    redirect('/blind-date-with-a-book/');
+}
+
 $where = ['1'];
 $args = [];
 if ($cat) {
@@ -43,6 +50,7 @@ if ($search !== '') {
         $by = ['new' => fn ($p) => -$p['id'], 'low' => fn ($p) => $p['price_cents'], 'high' => fn ($p) => -$p['price_cents'], 'az' => fn ($p) => mb_strtolower($p['name'])][$sort] ?? null;
         if ($by) usort($all, fn ($a, $b) => [in_stock($b), $by($a)] <=> [in_stock($a), $by($b)]);
     }
+    if ($books) $all = array_merge(products("p.slug = 'blind-date-book'", [], 'p.id', 1, true, true), $all);
     if ($sort === 'type') $all = shelf_sort($cat['slug'], $all);
 }
 $per = 24;

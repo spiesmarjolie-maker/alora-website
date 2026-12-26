@@ -180,9 +180,10 @@ const SPECIAL_SLUGS = "'mystery-scoop', 'build-a-box-gift-box', 'teachers-box', 
 const DIY_PLACES = ['diy-flower-kit' => 'flower', 'diy-succulent-kit' => 'succulent', 'diy-teddy-kit' => 'teddy',
     'diy-letter' => 'letters', 'diy-tall-house' => 'tall', 'diy-little-house' => 'little'];
 
-/** Blind Date with a Book: the shopper picks a genre and a favourite colour, we pick the rest. */
+/** Blind Date with a Book: the shopper picks a genre, a language and a favourite colour, we pick the rest. */
+const BOOK_LANGUAGES = ['English', 'Afrikaans'];
 const BOOK_GENRES = ['Romance', 'Thriller', 'Crime & detective', 'Fantasy', 'Historical fiction', 'Contemporary fiction', 'Christian',
-    'Young adult', "Children's", 'Horror', 'Science fiction', 'True stories', 'Self-help', 'Afrikaans', 'Surprise me'];
+    'Young adult', "Children's", 'Horror', 'Science fiction', 'True stories', 'Self-help', 'Motivational', 'Surprise me'];
 const BOOK_COLOURS = ['Green' => '#6d7a45', 'Pink' => '#d99aa5', 'Red' => '#a63a3a', 'Yellow' => '#d9b04c', 'Blue' => '#5f82a6',
     'Purple' => '#8a6fa8', 'Cream' => '#d8c6a4', 'Black' => '#2b2723'];
 
@@ -236,7 +237,7 @@ function product_options(array $p): array
 {
     if (($p['slug'] ?? '') === 'blind-date-book') {
         $all = [];
-        foreach (BOOK_GENRES as $g) foreach (BOOK_COLOURS as $c => $_) $all[] = "$g, $c";
+        foreach (BOOK_GENRES as $g) foreach (BOOK_LANGUAGES as $l) foreach (BOOK_COLOURS as $c => $_) $all[] = "$g, $l, $c";
         return $all;
     }
     return !empty($p['options']) ? (json_decode($p['options'], true) ?: []) : [];

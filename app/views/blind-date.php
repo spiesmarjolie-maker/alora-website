@@ -5,11 +5,11 @@ $out = !in_stock($book);
 <section class="page-head page-head--center">
   <p class="eyebrow">Mystery books</p>
   <h1 class="display-sm">Blind Date <em>with a book</em></h1>
-  <p class="lead">Choose the kind of story you love and your favourite colour. We pick the book, wrap it by hand and tuck in a few little treats. You only find out which book it is when you open it.</p>
+  <p class="lead">Choose the kind of story you love, English or Afrikaans, and your favourite colour. We pick the book, wrap it by hand and tuck in a few little treats. You only find out which book it is when you open it.</p>
 </section>
 
 <section class="sec sec--scoop">
-  <form class="scoop bd" method="post" action="/bag/" data-blind style="--bd: <?= BOOK_COLOURS['Green'] ?>">
+  <form class="scoop bd" method="post" action="/bag/" data-blind>
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int) $book['id'] ?>">
     <input type="hidden" name="action" value="add">
@@ -26,10 +26,18 @@ $out = !in_stock($book);
         </div>
       </fieldset>
       <fieldset class="bd__set">
-        <legend class="eyebrow">2. Your favourite colour</legend>
+        <legend class="eyebrow">2. Your language</legend>
+        <div class="bd__genres">
+          <?php foreach (BOOK_LANGUAGES as $i => $l): ?>
+            <label class="bd__genre"><input type="radio" name="language" value="<?= e($l) ?>" <?= $i ? '' : 'checked' ?>><span><?= e($l) ?></span></label>
+          <?php endforeach ?>
+        </div>
+      </fieldset>
+      <fieldset class="bd__set">
+        <legend class="eyebrow">3. Your favourite colour</legend>
         <div class="bd__colours">
           <?php foreach (BOOK_COLOURS as $c => $hex): ?>
-            <label class="bd__colour"><input type="radio" name="colour" value="<?= e($c) ?>" data-hex="<?= $hex ?>" <?= $c === 'Green' ? 'checked' : '' ?>><i style="background: <?= $hex ?>"></i><span><?= e($c) ?></span></label>
+            <label class="bd__colour"><input type="radio" name="colour" value="<?= e($c) ?>" <?= $c === 'Green' ? 'checked' : '' ?>><i style="background: <?= $hex ?>"></i><span><?= e($c) ?></span></label>
           <?php endforeach ?>
         </div>
       </fieldset>

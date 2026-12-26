@@ -123,8 +123,6 @@ $msg = flash();
           <?php if ($c['slug'] === 'stationary-lovers'): ?>
             <li class="foot__sub"><a href="/build-a-box/">Build a Box</a></li>
             <li class="foot__sub"><a href="/mystery-scoop/">Mystery Scoop</a></li>
-            <?= book_on_sale() ? '<li class="foot__sub"><a href="/blind-date-with-a-book/">Mystery Books</a></li>' : '' ?>
-
             <li class="foot__sub"><a href="/teachers-box/">Teachers Box</a></li>
           <?php endif ?>
         <?php endforeach ?>

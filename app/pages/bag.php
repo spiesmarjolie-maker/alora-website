@@ -10,7 +10,7 @@ if ($method === 'POST') {
     } else {
         $id = (int) ($_POST['id'] ?? 0);
         $opt = trim((string) ($_POST['option'] ?? '')) ?: null;
-        if (is_string($_POST['genre'] ?? null) && is_string($_POST['colour'] ?? null)) $opt = $_POST['genre'] . ', ' . $_POST['colour'];   // Blind Date with a Book
+        if (is_string($_POST['language'] ?? null) && is_string($_POST['genre'] ?? null) && is_string($_POST['colour'] ?? null)) $opt = "{$_POST['genre']}, {$_POST['language']}, {$_POST['colour']}";   // Blind Date with a Book
     }
     $p = q('SELECT id, slug, name, stock_qty, options, option_stock, digital_file FROM products WHERE id = ? AND active = 1 AND price_cents > 0', [$id])->fetch();
     $bag = bag();

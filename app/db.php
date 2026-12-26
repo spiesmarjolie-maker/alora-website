@@ -132,6 +132,21 @@ function db(): PDO
         }
         $pdo->exec('COMMIT');
     }
+    // 7 = Mystery Books is a category of its own (owner, 26 Dec 2026), with the book in it.
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 7) {
+        $pdo->exec('BEGIN IMMEDIATE');
+        if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 7) {
+            $pdo->exec("INSERT OR IGNORE INTO categories (slug, name, description, image, sort, active)
+                VALUES ('mystery-books', 'Mystery Books', 'A blind date with a book, in English or Afrikaans.', 'c/mystery-books-still', 8, 1)");
+            $pdo->exec("INSERT OR IGNORE INTO product_categories (product_id, category_id)
+                SELECT p.id, c.id FROM products p, categories c WHERE p.slug = 'blind-date-book' AND c.slug = 'mystery-books'");
+            $pdo->exec("INSERT INTO product_images (product_id, original, path, alt, width, height)
+                SELECT id, 'mystery-books.png', 'c/mystery-books-still', 'Blind Date with a Book', 1344, 1800 FROM products
+                WHERE slug = 'blind-date-book' AND id NOT IN (SELECT product_id FROM product_images)");
+            $pdo->exec('PRAGMA user_version = 7');
+        }
+        $pdo->exec('COMMIT');
+    }
     // Owner's iPad review 24 Dec 2026: prices, one Spa Set, products taken out, pick-up, ivory photos. Remembered under
     // its own settings key (not a version number), so it never gets in the way of the phone app's version 4.
     $done = "SELECT 1 FROM settings WHERE key = 'review_24dec'";

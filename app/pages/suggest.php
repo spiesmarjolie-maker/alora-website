@@ -28,7 +28,6 @@ if (mb_strlen($q) >= 2) {
         ['Digital downloads (PDF)', '/product-category/digital-downloads/', 'pdf printable download digital worksheet workbook colouring'],
     ];
     $pages[] = ['Book an event', '/events/', 'event events sip and paint party parties workshop baby shower bridal shower kitchen tea birthday team building'];
-    if (book_on_sale()) $pages[] = ['Blind Date with a Book', '/blind-date-with-a-book/', 'blind date book books mystery reading read novel genre romance thriller fantasy'];
     // Everyday words for each category, so "earrings" also offers Jewellery & Keychains.
     $catWords = [
         'accessories' => 'jewellery jewelry earring hoop stud bracelet necklace keychain accessory accessories adornments',
@@ -36,6 +35,7 @@ if (mb_strlen($q) >= 2) {
         'christian-girlies' => 'christian faith bible scripture verse jesus god journaling',
         'creative-corner' => 'creative craft kit paint painting diy art cookie decorating',
         'home-glow' => 'home tumbler cup glass mug candle decor',
+        'mystery-books' => 'blind date book books mystery reading read novel genre romance thriller fantasy afrikaans boek boeke',
         'nails' => 'nail press-on presson manicure cuticle',
         'ready-packed-gifts' => 'gift gifts hamper set combo box present ready',
         'stationary-lovers' => 'stationery stationary pen pencil bookmark notebook journal highlighter sticky note washi school',

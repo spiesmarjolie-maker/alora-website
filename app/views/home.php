@@ -118,7 +118,7 @@ $piece = function (?array $p, string $cls) {
         <a class="cat" href="/product-category/<?= e($c['slug']) ?>/">
           <?= img($c['image'], '', '(min-width: 900px) 28vw, 70vw', 'loading="lazy"') ?>
           <span class="cat__name"><?= e($c['name']) ?></span>
-          <span class="cat__n"><?= (int) $c['n'] ?> pieces</span>
+          <span class="cat__n"><?= $c['slug'] === 'mystery-books' && (int) $c['n'] === 1 ? 'Blind Date with a Book' : (int) $c['n'] . ' pieces' ?></span>
         </a>
       <?php endforeach ?>
     </div>

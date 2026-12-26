@@ -340,9 +340,13 @@
   const blind = $('[data-blind]');
   if (blind) {
     const show = () => {
-      const g = $('input[name=genre]:checked', blind).value, tag = $('[data-blind-tag]', blind);
-      tag.textContent = g; tag.style.fontSize = g.length > 12 ? '13px' : '';
-      blind.style.setProperty('--bd', $('input[name=colour]:checked', blind).dataset.hex);
+      const of = (n) => $(`input[name=${n}]:checked`, blind).value, g = of('genre'), tag = $('[data-blind-tag]', blind), pic = $('[data-blind-photo]', blind);
+      tag.textContent = g; tag.style.fontSize = g.length > 18 ? '35px' : g.length > 12 ? '41px' : '';
+      $('[data-blind-lang]', blind).textContent = 'IN ' + of('language').toUpperCase();
+      const file = '/media/c/book-' + of('colour').toLowerCase(), set = `${file}-600.webp 600w, ${file}-1200.webp 1200w, ${file}-1600.webp 1344w`;
+      if (pic.srcset.includes(file)) return;
+      const next = new Image(); next.sizes = pic.sizes; next.srcset = set;   // swap only once the new photo is here, so nothing flashes
+      next.decode().catch(() => {}).then(() => { if ('/media/c/book-' + of('colour').toLowerCase() === file) { pic.srcset = set; pic.src = file + '-1200.webp'; } });
     };
     blind.addEventListener('change', show); show();
   }
