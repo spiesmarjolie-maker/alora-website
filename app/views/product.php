@@ -19,13 +19,13 @@ if ($p['price_cents'] <= 0) {
 <section class="pd">
   <p class="crumbs"><a href="/">Home</a> / <?php if ($cats): ?><a href="/product-category/<?= e($cats[0]['slug']) ?>/"><?= e($cats[0]['name']) ?></a> / <?php endif ?><?= e($p['name']) ?></p>
   <div class="pd__grid">
-    <?php // Which photo shows which choice: by its text, or for designs (lids, patterns) one photo each in the same order.
+    <?php // Which photo shows which choice: by its text, or one photo for each choice, in the same order.
       $opts = product_options($p);
       $colours = !array_filter($opts, fn ($o) => colour_hex($o) === '#e8dcc5');
       $optPhoto = [];
       foreach ($opts as $i => $o) {
           foreach ($images as $im) if ($im['alt'] === "{$p['name']} – $o") $optPhoto[$o] = $im['path'];
-          if (!$colours && count($opts) === count($images)) $optPhoto[$o] ??= $images[$i]['path'];
+          if (count($opts) > 1 && count($opts) === count($images)) $optPhoto[$o] ??= $images[$i]['path'];
       } ?>
     <div class="pd__gallery" data-gallery>
       <div class="pd__main" data-reveal><?= $images ? img($images[0]['path'], $images[0]['alt'], '(min-width: 900px) 50vw, 100vw', 'data-main fetchpriority="high"') : img(null, '') ?>
