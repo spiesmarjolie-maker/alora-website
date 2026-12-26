@@ -402,8 +402,29 @@ function both(m, trace, image) {
     if (gap[i] && trace[i] > 0.05) missing++;
     if (deep[i] && ground && !shadow(i) && apart([px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]) > 25) missing++;
   }
-  const up = resized(add, big);
-  return { m: m.map((v, i) => Math.max(v, up[i])), fill, missing: missing / Math.max(1, area) };
+  const up = resized(add, big), whole = boxed(now, N), all = whole && resized(whole, big);
+  if (whole) missing = 0;
+  return { m: m.map((v, i) => Math.max(v, up[i], all ? all[i] : 0)), fill, missing: missing / Math.max(1, area) };
+}
+
+/** A box has no holes: white print the colour of the table was cut out of it (26 Dec 2026, a striped perfume box).
+    When the outline is a rectangle, seen a little from the side or not, gives everything just inside it. A ring or a
+    pair of hoops fills far less of its rectangle (a circle 79%), so their open middles stay open. */
+function boxed(now, n) {
+  const out = outside(now, n), full = now.map((_, i) => (out[i] ? 0 : 1)), ends = [];
+  let area = 0;
+  for (let y = 0; y < n; y++) {
+    let a = -1, b = -1;
+    for (let x = 0; x < n; x++) if (full[y * n + x]) { area++; b = x; if (a < 0) a = x; }
+    if (a >= 0) ends.push([a, y], [b + 1, y], [a, y + 1], [b + 1, y + 1]);
+  }
+  if (area < n * n * 0.02) return null;
+  let least = Infinity;
+  for (let t = 0; t < 90; t++) {
+    const c = Math.cos(t * Math.PI / 180), s = Math.sin(t * Math.PI / 180), u = ends.map(([x, y]) => x * c + y * s), v = ends.map(([x, y]) => y * c - x * s);
+    least = Math.min(least, (Math.max(...u) - Math.min(...u)) * (Math.max(...v) - Math.min(...v)));
+  }
+  return area > least * 0.85 ? box(shrink(full, 4), n, n, 1) : null;
 }
 
 /** "Clear item": keep everything inside the outline of the product, or go back to the normal cut-out. */
