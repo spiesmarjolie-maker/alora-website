@@ -68,7 +68,7 @@ $pickup = !$digitalOnly && !empty($selMethod['collect']);
         <label class="field"><span>Discount code (optional)</span><input name="coupon" autocapitalize="characters" value="<?= $val('coupon') ?>" <?= $inv('coupon') ?>><?= $err('coupon') ?></label>
         <label class="field"><span>Note or personalisation request (optional)</span><textarea name="note" rows="3"><?= $val('note') ?></textarea></label>
         <label class="check"><input type="checkbox" name="agree" value="1" <?= $inv('agree') ?>>
-          <span>I accept the <a href="/terms/" target="_blank">terms &amp; conditions</a> and the <a href="/privacy/" target="_blank">privacy notice</a>.</span></label>
+          <span>I accept the <a href="/terms/" target="_blank">terms &amp; conditions</a> and the <a href="/privacy/" target="_blank">privacy notice</a>. I understand that Alora is <a href="/terms/#shipping-damage" target="_blank">not responsible for damage during shipping</a>.</span></label>
         <?= $err('agree') ?>
       </fieldset>
     </div>

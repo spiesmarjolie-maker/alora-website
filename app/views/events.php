@@ -61,6 +61,7 @@ $wa = whatsapp_link('Hi Alora! I would like to book you for an event.');
       <li><strong>You send your request</strong> with the date, the place and what you have in mind.</li>
       <li><strong>You book your own venue</strong>, like a hall, a restaurant or your home. It is not part of our price.</li>
       <li><strong>We send you a price</strong> on WhatsApp, by phone or by email, and answer your questions.</li>
+      <li><strong>You pay a deposit</strong> to book your date. We tell you the amount with your price.</li>
       <li><strong>We come to your venue</strong> on the day, and you enjoy it with your guests.</li>
     </ol>
     <a class="link" href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Rather chat on WhatsApp?</a>
