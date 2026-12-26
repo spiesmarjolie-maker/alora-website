@@ -136,7 +136,7 @@ $msg = flash();
         <?php if (setting('email')): ?><li><a href="mailto:<?= e(setting('email')) ?>">Email us</a></li><?php endif ?>
         <li><a href="/account/">My account</a></li>
         <li><a href="/about/">Our story</a></li>
-        <li><a href="/terms/">Terms &amp; returns</a></li>
+        <li><a href="/terms/">Terms &amp; conditions</a></li>
         <li><a href="/privacy/">Privacy (POPIA)</a></li>
       </ul>
     </div>
