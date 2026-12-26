@@ -60,7 +60,7 @@ function colour_hex(string $name): string
         'yellow' => '#f6d23a', 'green' => '#3bb54a', 'dark green' => '#1d6b3a', 'purple' => '#8a5cc7', 'blue' => '#3f7fd8',
         'dusty pink' => '#d9a3a8', 'turquoise' => '#43c1c0', 'dark blue' => '#2a3f7a', 'silver' => '#c8c8cc', 'gold' => '#c9a46a',
         'cream' => '#f1e6cc', 'red' => '#d23b3b', 'black' => '#222222', 'white' => '#ffffff',
-        'lilac' => '#c3a9dc', 'peach' => '#f7b99a', 'brown' => '#7a5236', 'grey' => '#9a9a9a', 'light blue' => '#a9d2ee', 'light pink' => '#f7c6d6', 'lime' => '#b5d33d', 'maroon' => '#7b2233', 'beige' => '#e0cfae', 'mint' => '#a9dcc3', 'rose gold' => '#d9a08f',
+        'lilac' => '#c3a9dc', 'peach' => '#f7b99a', 'brown' => '#7a5236', 'grey' => '#9a9a9a', 'light blue' => '#a9d2ee', 'light pink' => '#f7c6d6', 'lime' => '#b5d33d', 'maroon' => '#7b2233', 'beige' => '#e0cfae', 'mint' => '#a9dcc3', 'rose gold' => '#d9a08f', 'brick' => '#b5532f', 'cream white' => '#f1e6cc', 'tan' => '#b98a5e', 'mint green' => '#a9dcc3',
     ][strtolower($name)] ?? '#e8dcc5';
 }
 

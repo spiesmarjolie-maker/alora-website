@@ -349,6 +349,7 @@ case 'products':
             $counts = [];                                  // "Pink 2, Pink & blue 4" or just "Pink, Blue"
             foreach (array_slice(preg_split('/[,\n]/', (string) $_POST['colours']), 0, 30) as $c) {
                 preg_match('/^(.*?)[\s:=x-]*(?:(?<=[\s:=x-])(\d{1,5}))?$/u', trim(str_replace('|', ' ', $c)), $m);
+                if (!isset($m[2]) && preg_match('/^(\d{1,5})\s*x?\s*(?=\p{L}{3})(.+)$/iu', trim($c), $n)) $m = [$c, $n[2], $n[1]];   // "2Green", "2 x Green"
                 $c = trim($m[1] ?? '');
                 if ($c !== '') $counts[mb_strtoupper(mb_substr($c, 0, 1)) . mb_substr($c, 1, 39)] = isset($m[2]) && $m[2] !== '' ? (int) $m[2] : null;
             }

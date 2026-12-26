@@ -51,7 +51,7 @@ $out = !in_stock($book);
       <?php endif ?>
       <ul class="pd__notes">
         <li>The title stays a secret until you unwrap it</li>
-        <li>The paper and treats may look different from the picture</li>
+        <li>The paper, ribbon and treats may look a little different from the picture</li>
         <li>Already read something you loved? <a href="<?= e(whatsapp_link('Hi Alora! I am ordering a Blind Date with a Book. Books I have already read: ')) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Tell us on WhatsApp</a></li>
       </ul>
     </div>
