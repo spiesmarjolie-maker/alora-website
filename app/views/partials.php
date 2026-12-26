@@ -13,7 +13,7 @@ function card(array $p, string $sizes = '(min-width: 1100px) 22vw, (min-width: 7
     $btn = $left === 0 || $unpriced
         ? '<a class="card__btn card__btn--ghost" href="' . $url . '">View</a>'
         : ($diy ? '<a class="card__btn" href="' . $url . '">Choose yours</a>'
-        : (!empty($p['options']) ? '<a class="card__btn" href="' . $url . '">Choose colour</a>'
+        : (!empty($p['options']) ? '<a class="card__btn" href="' . $url . '">Choose yours</a>'
         : '<button class="card__btn" data-add="' . (int) $p['id'] . '" data-name="' . e($p['name']) . '">Add to bag</button>'));
     return '<article class="card" data-reveal>'
         . '<a class="card__img" href="' . $url . '">' . img($p['image'], $p['name'], $sizes, 'loading="lazy"') . $badge . '</a>'

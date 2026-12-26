@@ -19,13 +19,21 @@ if ($p['price_cents'] <= 0) {
 <section class="pd">
   <p class="crumbs"><a href="/">Home</a> / <?php if ($cats): ?><a href="/product-category/<?= e($cats[0]['slug']) ?>/"><?= e($cats[0]['name']) ?></a> / <?php endif ?><?= e($p['name']) ?></p>
   <div class="pd__grid">
+    <?php // Which photo shows which choice: by its text, or for designs (lids, patterns) one photo each in the same order.
+      $opts = product_options($p);
+      $colours = !array_filter($opts, fn ($o) => colour_hex($o) === '#e8dcc5');
+      $optPhoto = [];
+      foreach ($opts as $i => $o) {
+          foreach ($images as $im) if ($im['alt'] === "{$p['name']} – $o") $optPhoto[$o] = $im['path'];
+          if (!$colours && count($opts) === count($images)) $optPhoto[$o] ??= $images[$i]['path'];
+      } ?>
     <div class="pd__gallery" data-gallery>
       <div class="pd__main" data-reveal><?= $images ? img($images[0]['path'], $images[0]['alt'], '(min-width: 900px) 50vw, 100vw', 'data-main fetchpriority="high"') : img(null, '') ?>
         <?php if (count($images) > 1): ?><button type="button" class="pd__step pd__step--prev" data-step="-1" aria-label="Previous photo">‹</button><button type="button" class="pd__step pd__step--next" data-step="1" aria-label="Next photo">›</button><?php endif ?></div>
       <?php if (count($images) > 1): ?>
         <div class="pd__thumbs">
           <?php foreach ($images as $i => $im): ?>
-            <button type="button" data-thumb="<?= e($im['path']) ?>"<?php foreach (product_options($p) as $o): if ($im['alt'] === "{$p['name']} – $o"): ?> data-opt="<?= e($o) ?>"<?php endif; endforeach ?> aria-label="Show photo <?= $i + 1 ?>" <?= $i ? '' : 'aria-current="true"' ?>><?= img($im['path'], '', '80px', 'loading="lazy"') ?></button>
+            <button type="button" data-thumb="<?= e($im['path']) ?>"<?php if (($o = array_search($im['path'], $optPhoto, true)) !== false): ?> data-opt="<?= e((string) $o) ?>"<?php endif ?> aria-label="Show photo <?= $i + 1 ?>" <?= $i ? '' : 'aria-current="true"' ?>><?= img($im['path'], '', '80px', 'loading="lazy"') ?></button>
           <?php endforeach ?>
         </div>
       <?php endif ?>
@@ -44,11 +52,11 @@ if ($p['price_cents'] <= 0) {
         <form class="pd__buy" method="post" action="/bag/" data-add-form<?= $ownPic ? ' enctype="multipart/form-data"' : '' ?>>
           <?= csrf_field() ?>
           <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
-          <?php if ($opts = product_options($p)): ?>
-            <fieldset class="pd__opts"><legend>Choose your colour</legend>
+          <?php if ($opts): ?>
+            <fieldset class="pd__opts"><legend>Choose your <?= $colours ? 'colour' : 'design' ?></legend>
               <?php foreach ($opts as $o): ?>
                 <?php $n = option_left($p, $o) ?>
-                <label class="opt<?= $n === 0 ? ' is-out' : '' ?>"><input type="radio" name="option" value="<?= e($o) ?>" required<?= $n === 0 ? ' disabled' : '' ?>><span class="opt__dot" style="--c: <?= e(colour_hex($o)) ?>"></span><?= e($o) ?><?php if ($n !== null): ?> <small><?= $n ? "$n left" : 'sold out' ?></small><?php endif ?></label>
+                <label class="opt<?= ($n === 0 ? ' is-out' : '') . ($colours ? '' : (isset($optPhoto[$o]) ? ' opt--photo' : ' opt--text')) ?>"><input type="radio" name="option" value="<?= e($o) ?>" required<?= $n === 0 ? ' disabled' : '' ?>><?php if ($colours): ?><span class="opt__dot" style="--c: <?= e(colour_hex($o)) ?>"></span><?php elseif (isset($optPhoto[$o])): ?><?= img($optPhoto[$o], '', '90px') ?><?php endif ?><?= e($o) ?><?php if ($n !== null): ?> <small><?= $n ? "$n left" : 'sold out' ?></small><?php endif ?></label>
               <?php endforeach ?>
             </fieldset>
           <?php endif ?>

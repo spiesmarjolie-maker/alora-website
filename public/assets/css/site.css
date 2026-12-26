@@ -1046,3 +1046,6 @@ body.find-open::before { content: ""; position: fixed; inset: 0; z-index: 48; ba
 .sec.ev { padding-top: clamp(1rem, 3vw, 2rem); }
 .sec--scoop:has(.bd) { padding-top: clamp(1rem, 3vw, 2rem); }
 .field textarea { font-family: inherit; }
+.opt--text { padding-left: 14px; }
+.opt--photo { flex-direction: column; justify-content: flex-start; gap: 4px; width: 104px; padding: 6px 6px 10px; border-radius: 16px; text-align: center; line-height: 1.2; }
+.opt--photo img { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; object-position: 50% 58%; }

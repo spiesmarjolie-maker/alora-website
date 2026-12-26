@@ -420,7 +420,7 @@ function productFields(v, changed = () => {}) {
       h('label', { className: 'f' }, 'Old price ', h('small', {}, 'only for a sale'), h('input', { value: v.was, inputMode: 'decimal', oninput: set('was') }))),
     h('div', { className: 'f' }, 'Category', chips),
     v.digital ? null : h('div', { className: 'f' }, h('div', { style: 'margin-bottom:8px' }, 'How many in stock'), stepper, h('label', { className: 'tick', style: 'font-weight:400' }, always, 'Always available, do not count')),
-    v.digital || v.special ? null : h('label', { className: 'f' }, 'Colours to choose from ', h('small', {}, 'optional. Add a number to count each colour'), h('input', { value: v.colours || '', placeholder: 'Pink 2, Green 4, Orange 2', maxLength: 600, oninput: set('colours') })),
+    v.digital || v.special ? null : h('label', { className: 'f' }, 'Colours or designs to choose from ', h('small', {}, 'optional. Add a number to count each one'), h('input', { value: v.colours || '', placeholder: 'Pink 2, Green 4, Orange 2', maxLength: 600, oninput: set('colours') })),
     h('label', { className: 'f' }, 'Description ', h('small', {}, 'optional'), h('textarea', { value: v.desc, oninput: set('desc') })),
   ];
 }
