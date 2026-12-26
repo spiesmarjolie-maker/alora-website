@@ -92,9 +92,10 @@ input[type=search] { margin: 0; }
 .grid button { position: relative; display: grid; place-content: center; width: 44px; height: 46px; padding: 0 0 6px; border: 1px solid transparent; border-radius: 10px; background: none; font-variant-numeric: tabular-nums; }
 .grid button span, .key b { display: grid; place-content: center; min-width: 30px; height: 30px; border-radius: 15px; font-weight: 400; }
 .grid .event span, .key b { background: var(--gold); color: var(--ink); font-weight: 500; } .grid .gone span { background: var(--sand); }
+.grid .own span, .key .own { background: #b7d68f; } .grid .own.gone span { background: #dbe6cb; } .evrow.own { border-left: 5px solid #b7d68f; padding-left: 12px; }
 .grid .today span { box-shadow: 0 0 0 2px var(--ink); } .grid button[aria-pressed=true] { border-color: var(--ink); background: #fffdf8; }
 .grid i, .key i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); } .grid i { position: absolute; bottom: 3px; left: calc(50% - 3.5px); }
-.key { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; } .key i { margin-left: 14px; }
+.key { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; } .key i, .key b + b { margin-left: 14px; } .key { flex-wrap: wrap; }
 .fact { margin-bottom: 12px; } .fact small { display: block; }
 
 /* Order */

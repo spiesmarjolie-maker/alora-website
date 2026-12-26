@@ -150,7 +150,7 @@ function app_events(string $where = '1', array $args = []): array
 {
     return array_map(fn ($e) => ['id' => (int) $e['id'], 'day' => $e['day'], 'time' => $e['time'], 'type' => $e['type'], 'name' => $e['name'], 'phone' => $e['phone'],
         'wa' => $e['phone'] !== '' ? wa_number($e['phone']) : '', 'email' => $e['email'], 'place' => $e['place'], 'people' => $e['people'] === null ? null : (int) $e['people'],
-        'message' => $e['message'], 'status' => $e['status'], 'mine' => $e['mine']],
+        'message' => $e['message'], 'status' => $e['status'], 'mine' => $e['mine'], 'own' => (bool) $e['own']],
         q("SELECT * FROM events WHERE $where ORDER BY day, time, id", $args)->fetchAll());
 }
 
@@ -281,13 +281,15 @@ case 'events':                                             // events people book
         $d = DateTime::createFromFormat('!Y-m-d', $day);
         if ($text('type', 80) === '') api_error('What kind of event is it?');
         if (!$d || $d->format('Y-m-d') !== $day) api_error('Choose the date.');
-        if (mb_strlen($text('name', 120)) < 2) api_error('Who is it for?');
+        $own = (int) !empty($_POST['own']);                // her own Alora event, not one for a customer
+        $name = $text('name', 120) === '' && $own ? 'Alora' : $text('name', 120);
+        if (mb_strlen($name) < 2) api_error('Who is it for?');
         if ($text('time', 5) !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $text('time', 5))) api_error('The time looks wrong.');
-        $row = [$day, $text('time', 5), $text('type', 80), $text('name', 120), $text('phone', 30), $text('email', 160), $text('place', 200), ((int) $text('people', 5)) ?: null];
+        $row = [$day, $text('time', 5), $text('type', 80), $name, $text('phone', 30), $text('email', 160), $text('place', 200), ((int) $text('people', 5)) ?: null, $own];
         if ($id) {
-            q('UPDATE events SET day = ?, time = ?, type = ?, name = ?, phone = ?, email = ?, place = ?, people = ? WHERE id = ?', [...$row, $id]);
+            q('UPDATE events SET day = ?, time = ?, type = ?, name = ?, phone = ?, email = ?, place = ?, people = ?, own = ? WHERE id = ?', [...$row, $id]);
         } else {                                           // she put it in herself, so it is a real booking
-            q("INSERT INTO events (day, time, type, name, phone, email, place, people, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'confirmed')", $row);
+            q("INSERT INTO events (day, time, type, name, phone, email, place, people, own, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmed')", $row);
             $id = (int) db()->lastInsertId();
         }
     }

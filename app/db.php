@@ -147,6 +147,15 @@ function db(): PDO
         }
         $pdo->exec('COMMIT');
     }
+    // 8 = events she makes up herself (own = 1) next to events customers ask for, each with its own colour in the app.
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 8) {
+        $pdo->exec('BEGIN IMMEDIATE');
+        if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 8) {
+            $pdo->exec('ALTER TABLE events ADD COLUMN own INTEGER NOT NULL DEFAULT 0');
+            $pdo->exec('PRAGMA user_version = 8');
+        }
+        $pdo->exec('COMMIT');
+    }
     // Owner's iPad review 24 Dec 2026: prices, one Spa Set, products taken out, pick-up, ivory photos. Remembered under
     // its own settings key (not a version number), so it never gets in the way of the phone app's version 4.
     $done = "SELECT 1 FROM settings WHERE key = 'review_24dec'";

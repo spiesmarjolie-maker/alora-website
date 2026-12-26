@@ -219,13 +219,13 @@ function promoRow(p, changed = () => {}) {
   return li;
 }
 
-/** One month as a grid. mark(day) says what is on it: { event, gone, dot, label }. */
+/** One month as a grid. mark(day) says what is on it: { event, own, gone, dot, label }. */
 function monthGrid(month, picked, mark, toMonth, pick) {
   const first = dayOf(month + '-01'), lead = (first.getDay() + 6) % 7, days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), today = iso(new Date());
   const move = (n) => toMonth(iso(new Date(first.getFullYear(), first.getMonth() + n, 1)).slice(0, 7));
   const cells = Array.from({ length: days }, (_, i) => {
     const t = `${month}-${String(i + 1).padStart(2, '0')}`, m = mark(t);
-    return h('button', { type: 'button', className: (t === today ? 'today ' : '') + (m.event ? 'event ' : '') + (m.event && m.gone ? 'gone' : ''), 'aria-pressed': String(picked === t),
+    return h('button', { type: 'button', className: (t === today ? 'today ' : '') + (m.event ? 'event ' : '') + (m.own ? 'own ' : '') + (m.event && m.gone ? 'gone' : ''), 'aria-pressed': String(picked === t),
       'aria-label': [nice(t), ...m.label].filter(Boolean).join(': '), onclick: () => pick(t) }, h('span', {}, i + 1), m.dot ? h('i') : null);
   });
   return [h('div', { className: 'month' }, h('button', { type: 'button', 'aria-label': 'Previous month', onclick: () => move(-1) }, icon('back')), h('h2', {}, monthName(month)), h('button', { type: 'button', 'aria-label': 'Next month', onclick: () => move(1) }, icon('next'))),
@@ -308,9 +308,9 @@ const EV = { new: 'New request', confirmed: 'Confirmed', done: 'Done', cancelled
 let eventCount = 0, evMonth = iso(new Date()).slice(0, 7), evDay = null, evTypes = [];
 
 function eventRow(e) {
-  return h('li', { className: evOpen(e) ? '' : 'off' }, h('button', { type: 'button', className: 'row evrow', onclick: () => eventSheet(e) },
+  return h('li', { className: evOpen(e) ? '' : 'off' }, h('button', { type: 'button', className: 'row evrow' + (e.own ? ' own' : ''), onclick: () => eventSheet(e) },
     h('span', { className: 'grow' }, h('strong', { className: 't' }, e.type), h('span', { className: 'num' }, nice(e.day) + (e.time ? ` at ${e.time}` : '')), h('br'),
-      h('small', {}, [e.name, e.place, e.people && `${e.people} people`].filter(Boolean).join(', '))),
+      h('small', {}, [e.own ? 'My own event' : e.name, e.own && e.name !== 'Alora' && e.name, e.place, e.people && `about ${e.people} people`].filter(Boolean).join(', '))),
     h('span', { className: 'tag ' + ({ new: 'paid', confirmed: 'shipped', cancelled: 'cancelled' }[e.status] || '') }, EV[e.status])));
 }
 
@@ -323,9 +323,9 @@ async function events(show) {
     body.replaceChildren(...[
       monthGrid(evMonth, evDay, (t) => {
         const on = all.filter((e) => e.day === t && e.status !== 'cancelled');
-        return { event: on.some((e) => e.status !== 'new'), gone: on.every((e) => e.status === 'done'), dot: on.some((e) => e.status === 'new'), label: on.map((e) => `${e.type}, ${EV[e.status]}`) };
+        return { event: on.some((e) => e.status !== 'new'), own: on.some((e) => e.own), gone: on.every((e) => e.status === 'done'), dot: on.some((e) => e.status === 'new'), label: on.map((e) => `${e.own ? 'my own event, ' : ''}${e.type}, ${EV[e.status]}`) };
       }, (m) => { evMonth = m; evDay = null; draw(); }, (t) => { evDay = evDay === t ? null : t; draw(); }),
-      h('p', { className: 'key soft' }, h('b', {}, '1'), ' booked', h('i'), ' new request'),
+      h('p', { className: 'key soft' }, h('b', { className: 'own' }, '1'), ' my own event', h('b', {}, '1'), ' customer', h('i'), ' new request'),
       evDay ? [h('h2', {}, nice(evDay)), list(all.filter((e) => e.day === evDay), 'Nothing on this day.')]
         : [fresh.length ? [h('h2', {}, 'New requests'), list(fresh)] : null, h('h2', {}, 'Coming up'), list(coming.filter((e) => e.status !== 'new'), 'No events booked yet.'),
           rest.length ? [h('h2', {}, 'Past and cancelled'), list(rest)] : null],
@@ -340,11 +340,11 @@ function eventSheet(e) {
   const step = (status, text) => async () => { await api(`events/${e.id}`, { status }); s.close(); toast(text); go(); };
   const s = sheet(e.type,
     h('p', {}, h('span', { className: 'tag ' + ({ new: 'paid', confirmed: 'shipped', cancelled: 'cancelled' }[e.status] || '') }, EV[e.status])),
-    row('Date', nice(e.day, true) + (e.time ? ` at ${e.time}` : '')), row('Name', e.name), row('Phone', e.phone), row('Email', e.email), row('Place', e.place), row('How many people', e.people), row('Message', e.message),
+    row('Date', nice(e.day, true) + (e.time ? ` at ${e.time}` : '')), row(e.own ? 'My own event' : 'Name', e.name), row('Phone', e.phone), row('Email', e.email), row('Place', e.place), row('Estimated number of people', e.people && `About ${e.people}`), row('Message', e.message),
     e.wa || e.email ? h('div', { className: 'btns' }, e.wa ? h('a', { className: 'btn', target: '_blank', href: `https://wa.me/${e.wa}?text=${encodeURIComponent(`Hi ${e.name.split(' ')[0]}! This is Alora, about your ${e.type} on ${nice(e.day)}.`)}` }, 'WhatsApp') : null,
       e.wa ? h('a', { className: 'btn light', href: `tel:+${e.wa}` }, 'Call') : null, e.email ? h('a', { className: 'btn light', href: `mailto:${e.email}` }, 'Email') : null) : null,
     h('div', { className: 'btns' }, e.status !== 'confirmed' ? act('Confirm this event', step('confirmed', 'Confirmed.'), e.status === 'new' ? '' : 'light') : act('Mark as done', step('done', 'Done.'), 'light'),
-      evOpen(e) ? act('Cancel this event', async () => { if (confirm('Cancel this event? The customer is not told automatically.')) await step('cancelled', 'Cancelled.')(); }, 'light') : null),
+      evOpen(e) ? act('Cancel this event', async () => { if (confirm(e.own ? 'Cancel this event?' : 'Cancel this event? The customer is not told automatically.')) await step('cancelled', 'Cancelled.')(); }, 'light') : null),
     h('label', { className: 'f' }, 'My notes ', h('small', {}, 'price, deposit, what to bring'), note),
     act('Save my notes', async () => { await api(`events/${e.id}`, { mine: note.value }); e.mine = note.value.trim(); toast('Saved.'); s.close(); }, 'wide'),
     h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => { s.close(); eventForm(e); } }, 'Change'),
@@ -352,11 +352,12 @@ function eventSheet(e) {
 }
 
 function eventForm(e) {
-  const v = { type: e?.type || '', day: e?.day || evDay || '', time: e?.time || '', name: e?.name || '', phone: e?.phone || '', email: e?.email || '', place: e?.place || '', people: e?.people || '' }, err = h('p', { className: 'err', role: 'alert' });
+  const v = { type: e?.type || '', day: e?.day || evDay || '', time: e?.time || '', name: e?.name || '', phone: e?.phone || '', email: e?.email || '', place: e?.place || '', people: e?.people || '', own: !e || e.own ? '1' : '' }, err = h('p', { className: 'err', role: 'alert' });
+  const own = h('label', { className: 'tick' }, h('input', { type: 'checkbox', checked: !!v.own, onchange: (x) => { v.own = x.target.checked ? '1' : ''; } }), 'This is my own Alora event');
   const field = (k, label, props = {}) => h('label', { className: 'f' }, label, h('input', { value: v[k], ...props, oninput: (x) => { v[k] = x.target.value; } }));
-  const s = sheet(e ? 'Change this event' : 'Add an event', field('type', 'What kind of event', { list: 'event-types', maxLength: 80 }), h('datalist', { id: 'event-types' }, evTypes.map((t) => h('option', { value: t }))),
+  const s = sheet(e ? 'Change this event' : 'Add an event', own, h('p', { className: 'soft' }, 'Take the tick away when it is for a customer.'), field('type', 'What kind of event', { list: 'event-types', maxLength: 80 }), h('datalist', { id: 'event-types' }, evTypes.map((t) => h('option', { value: t }))),
     h('div', { className: 'two' }, field('day', 'Date', { type: 'date' }), field('time', 'Time', { type: 'time' })), field('name', 'Who is it for', { maxLength: 120, autocapitalize: 'words' }),
-    field('phone', 'Phone', { type: 'tel' }), field('email', 'Email', { type: 'email' }), field('place', 'Place', { maxLength: 200 }), field('people', 'How many people', { inputMode: 'numeric' }), err,
+    field('phone', 'Phone', { type: 'tel' }), field('email', 'Email', { type: 'email' }), field('place', 'Place', { maxLength: 200 }), field('people', 'Estimated number of people', { inputMode: 'numeric', placeholder: 'For example 20' }), err,
     act('Save', async () => { err.textContent = ''; try { await api(e ? `events/${e.id}` : 'events', v); s.close(); toast('Saved.'); go(); } catch (x) { err.textContent = x.message; } }, 'wide'));
 }
 
