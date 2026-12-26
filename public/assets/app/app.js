@@ -310,7 +310,7 @@ let eventCount = 0, evMonth = iso(new Date()).slice(0, 7), evDay = null, evTypes
 function eventRow(e) {
   return h('li', { className: evOpen(e) ? '' : 'off' }, h('button', { type: 'button', className: 'row evrow' + (e.own ? ' own' : ''), onclick: () => eventSheet(e) },
     h('span', { className: 'grow' }, h('strong', { className: 't' }, e.type), h('span', { className: 'num' }, nice(e.day) + (e.time ? ` at ${e.time}` : '')), h('br'),
-      h('small', {}, [e.own ? 'My own event' : e.name, e.own && e.name !== 'Alora' && e.name, e.place, e.people && `about ${e.people} people`].filter(Boolean).join(', '))),
+      h('small', {}, [e.own ? 'My own event' : e.name, e.own && e.name !== 'Alora' && e.name, e.place, e.people && `${e.own ? 'about ' : ''}${e.people} people`].filter(Boolean).join(', '))),
     h('span', { className: 'tag ' + ({ new: 'paid', confirmed: 'shipped', cancelled: 'cancelled' }[e.status] || '') }, EV[e.status])));
 }
 
@@ -340,7 +340,7 @@ function eventSheet(e) {
   const step = (status, text) => async () => { await api(`events/${e.id}`, { status }); s.close(); toast(text); go(); };
   const s = sheet(e.type,
     h('p', {}, h('span', { className: 'tag ' + ({ new: 'paid', confirmed: 'shipped', cancelled: 'cancelled' }[e.status] || '') }, EV[e.status])),
-    row('Date', nice(e.day, true) + (e.time ? ` at ${e.time}` : '')), row(e.own ? 'My own event' : 'Name', e.name), row('Phone', e.phone), row('Email', e.email), row('Place', e.place), row('Estimated number of people', e.people && `About ${e.people}`), row('Message', e.message),
+    row('Date', nice(e.day, true) + (e.time ? ` at ${e.time}` : '')), row(e.own ? 'My own event' : 'Name', e.name), row('Phone', e.phone), row('Email', e.email), row('Place', e.place), e.own ? row('Estimated number of people', e.people && `About ${e.people}`) : row('How many people', e.people), row('Message', e.message),
     e.wa || e.email ? h('div', { className: 'btns' }, e.wa ? h('a', { className: 'btn', target: '_blank', href: `https://wa.me/${e.wa}?text=${encodeURIComponent(`Hi ${e.name.split(' ')[0]}! This is Alora, about your ${e.type} on ${nice(e.day)}.`)}` }, 'WhatsApp') : null,
       e.wa ? h('a', { className: 'btn light', href: `tel:+${e.wa}` }, 'Call') : null, e.email ? h('a', { className: 'btn light', href: `mailto:${e.email}` }, 'Email') : null) : null,
     h('div', { className: 'btns' }, e.status !== 'confirmed' ? act('Confirm this event', step('confirmed', 'Confirmed.'), e.status === 'new' ? '' : 'light') : act('Mark as done', step('done', 'Done.'), 'light'),
@@ -353,11 +353,12 @@ function eventSheet(e) {
 
 function eventForm(e) {
   const v = { type: e?.type || '', day: e?.day || evDay || '', time: e?.time || '', name: e?.name || '', phone: e?.phone || '', email: e?.email || '', place: e?.place || '', people: e?.people || '', own: !e || e.own ? '1' : '' }, err = h('p', { className: 'err', role: 'alert' });
-  const own = h('label', { className: 'tick' }, h('input', { type: 'checkbox', checked: !!v.own, onchange: (x) => { v.own = x.target.checked ? '1' : ''; } }), 'This is my own Alora event');
+  const howMany = () => (v.own ? 'Estimated number of people' : 'How many people'), count = h('span', {}, howMany());   // an estimate is only for her own events
+  const own = h('label', { className: 'tick' }, h('input', { type: 'checkbox', checked: !!v.own, onchange: (x) => { v.own = x.target.checked ? '1' : ''; count.textContent = howMany(); } }), 'This is my own Alora event');
   const field = (k, label, props = {}) => h('label', { className: 'f' }, label, h('input', { value: v[k], ...props, oninput: (x) => { v[k] = x.target.value; } }));
   const s = sheet(e ? 'Change this event' : 'Add an event', own, h('p', { className: 'soft' }, 'Take the tick away when it is for a customer.'), field('type', 'What kind of event', { list: 'event-types', maxLength: 80 }), h('datalist', { id: 'event-types' }, evTypes.map((t) => h('option', { value: t }))),
     h('div', { className: 'two' }, field('day', 'Date', { type: 'date' }), field('time', 'Time', { type: 'time' })), field('name', 'Who is it for', { maxLength: 120, autocapitalize: 'words' }),
-    field('phone', 'Phone', { type: 'tel' }), field('email', 'Email', { type: 'email' }), field('place', 'Place', { maxLength: 200 }), field('people', 'Estimated number of people', { inputMode: 'numeric', placeholder: 'For example 20' }), err,
+    field('phone', 'Phone', { type: 'tel' }), field('email', 'Email', { type: 'email' }), field('place', 'Place', { maxLength: 200 }), field('people', count, { inputMode: 'numeric' }), err,
     act('Save', async () => { err.textContent = ''; try { await api(e ? `events/${e.id}` : 'events', v); s.close(); toast('Saved.'); go(); } catch (x) { err.textContent = x.message; } }, 'wide'));
 }
 

@@ -38,7 +38,7 @@ $wa = whatsapp_link('Hi Alora! I would like to book you for an event.');
         <label class="field">Date<input type="date" name="day" min="<?= e($first) ?>" value="<?= e($v['day']) ?>" required<?= $aria('day') ?>><?= $err('day') ?></label>
         <label class="field">Starting time (optional)<input type="time" name="time" value="<?= e($v['time']) ?>"<?= $aria('time') ?>><?= $err('time') ?></label>
         <label class="field">Your venue, or the town or suburb<input name="place" value="<?= e($v['place']) ?>" maxlength="200" autocomplete="address-level2" required<?= $aria('place') ?>><?= $err('place') ?></label>
-        <label class="field">How many people, more or less?<input name="people" inputmode="numeric" maxlength="4" value="<?= e($v['people']) ?>"<?= $aria('people') ?>><?= $err('people') ?></label>
+        <label class="field">How many people?<input name="people" inputmode="numeric" maxlength="4" value="<?= e($v['people']) ?>"<?= $aria('people') ?>><?= $err('people') ?></label>
       </div>
     </fieldset>
     <fieldset class="ev__set">
