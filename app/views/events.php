@@ -6,7 +6,7 @@ $wa = whatsapp_link('Hi Alora! I would like to book you for an event.');
 <section class="page-head page-head--center">
   <p class="eyebrow">Events</p>
   <h1 class="display-sm">We bring the paint, <em>you bring the people</em></h1>
-  <p class="lead">Book us for a Sip and Paint, a party or a creative evening. Tell us about your day and we will send you a price. <strong>Please book your own venue, and we will come to you there.</strong></p>
+  <p class="lead">Book us for a Sip and Paint, a party or a creative evening. Tell us about your day and we will send you a price. <strong>Please book your own venue, or have it at your home, and we will come to you there.</strong></p>
 </section>
 
 <section class="sec ev">
