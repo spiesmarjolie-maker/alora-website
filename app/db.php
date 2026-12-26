@@ -76,6 +76,33 @@ function db(): PDO
         )");
         $pdo->exec('PRAGMA user_version = 4');
     }
+    // 5 = the selling calendar in the phone app: when to start promoting what, with reminders.
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 5) {
+        $pdo->exec('BEGIN IMMEDIATE');
+        if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 5) {   // another visit may have been first
+            $pdo->exec("CREATE TABLE IF NOT EXISTS promos (
+                id        INTEGER PRIMARY KEY,
+                day       TEXT NOT NULL,
+                end_day   TEXT,
+                start_day TEXT NOT NULL,
+                event     TEXT NOT NULL,
+                type      TEXT NOT NULL DEFAULT '',
+                idea      TEXT NOT NULL DEFAULT '',
+                status    TEXT NOT NULL DEFAULT 'todo',
+                checked   TEXT NOT NULL DEFAULT '',
+                notes     TEXT NOT NULL DEFAULT '',
+                mine      TEXT NOT NULL DEFAULT '',
+                reminded  INTEGER NOT NULL DEFAULT 0
+            )");
+            $add = $pdo->prepare('INSERT INTO promos (day, end_day, start_day, event, type, idea, status, checked, notes, mine) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            foreach (require __DIR__ . '/migrations/5-selling-calendar.php' as $row) {
+                $add->execute(array_map(fn ($v, $i) => $i === 1 ? $v : (string) $v, $row, array_keys($row)));
+            }
+            $pdo->exec('ALTER TABLE app_devices ADD COLUMN n_promo INTEGER NOT NULL DEFAULT 1');
+            $pdo->exec('PRAGMA user_version = 5');
+        }
+        $pdo->exec('COMMIT');
+    }
     // Owner's iPad review 24 Dec 2026: prices, one Spa Set, products taken out, pick-up, ivory photos. Remembered under
     // its own settings key (not a version number), so it never gets in the way of the phone app's version 4.
     $done = "SELECT 1 FROM settings WHERE key = 'review_24dec'";

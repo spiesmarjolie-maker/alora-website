@@ -134,7 +134,7 @@ function push_send(array $devices, array $message): int
     return $ok;
 }
 
-/** The owner's phones that want this kind of message: n_placed, n_paid or n_remind. Customer details never go to anyone else. */
+/** The owner's phones that want this kind of message: n_placed, n_paid, n_remind or n_promo. Customer details never go to anyone else. */
 function push_devices(string $want): array
 {
     return q("SELECT d.* FROM app_devices d JOIN staff s ON s.id = d.staff_id AND s.role = 'owner' WHERE d.endpoint IS NOT NULL AND d.$want = 1")->fetchAll();
@@ -249,7 +249,7 @@ function orders_to_send(): array
                 WHERE oi.order_id = o.id AND COALESCE(p.digital_file, '') = '') ORDER BY paid_at")->fetchAll();
 }
 
-/** Once a day from 08:00: what still has to be sent out. Started by the first visit to the shop, so no cron job is needed. */
+/** Once a day from 08:00: what still has to be sent out, and which promotions start. Started by the first visit to the shop, so no cron job is needed. */
 function daily_reminder(): void
 {
     $today = date('Y-m-d');
@@ -266,7 +266,28 @@ function daily_reminder(): void
         if ($orders && $devices) {
             push_send($devices, reminder_message($orders));
         }
+        $promos = promos_to_start();
+        $devices = push_devices('n_promo');
+        if ($promos && $devices && push_send($devices, promo_message($promos))) {   // not delivered: tried again tomorrow
+            q('UPDATE promos SET reminded = 1 WHERE id IN (' . implode(',', array_map('intval', array_column($promos, 'id'))) . ')');
+        }
     });
+}
+
+/** Promotions that must start now (or should have), were not reminded of yet, and are not over. */
+function promos_to_start(): array
+{
+    return q("SELECT * FROM promos WHERE start_day <= ? AND COALESCE(end_day, day) >= ? AND status IN ('todo', 'stock') AND reminded = 0 ORDER BY day, id",
+        [date('Y-m-d'), date('Y-m-d')])->fetchAll();
+}
+
+function promo_message(array $promos): array
+{
+    $n = count($promos);
+    $lines = array_map(fn ($p) => $p['event'] . ' (' . date('D j M', strtotime($p['day'])) . ')' . ($p['idea'] !== '' ? ': ' . mb_strimwidth($p['idea'], 0, $n === 1 ? 400 : 110, '…') : ''),
+        array_slice($promos, 0, 6));
+    return ['title' => $n === 1 ? 'Start promoting: ' . $promos[0]['event'] : "$n promotions to start", 'body' => implode("\n", $lines) . ($n > 6 ? "\nand " . ($n - 6) . ' more' : ''),
+        'image' => null, 'tag' => 'promo', 'url' => '/admin/app/#/calendar', 'wa' => null];
 }
 
 function reminder_message(array $orders): array

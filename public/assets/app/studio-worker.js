@@ -254,7 +254,52 @@ function sharpness(image, alpha) {
   return v.length > 50 ? v[Math.floor(v.length * 0.95)] : 99;
 }
 
-async function open(id, file) {
+/** A small product on a white board or card (26 Dec 2026): the model takes the whole board for the product. When what it
+    found is a plain, pale rectangle, look again at what lies on it, with everything around the board painted over.
+    `sure`: one single thing on a plain white or grey surface. Earrings on their card come in pairs: the card stays. */
+async function onBoard(full, m) {
+  const N = FIRST, NN = N * N, on = m.map((v) => (v > 0.5 ? 1 : 0)), out = outside(on, N), whole = on.map((_, i) => (out[i] ? 0 : 1));
+  const area = whole.reduce((a, v) => a + v, 0);
+  if (area < NN * 0.08 || squareness(whole, N, full.width / full.height) < 0.85) return null;
+  const edge = Math.max(5, Math.round(Math.sqrt(area) * 0.03)), board = shrink(whole, edge), inner = shrink(board, edge);
+  const c = canvas(N, N), g = ctx2d(c); g.imageSmoothingQuality = 'high'; g.drawImage(full, 0, 0, N, N);
+  const px = g.getImageData(0, 0, N, N).data, rim = [];
+  for (let i = 0; i < NN; i++) if (board[i] && !inner[i]) rim.push(i);
+  if (rim.length < 200) return null;
+  const pale = [0, 1, 2].map((k) => middle(rim.map((i) => px[i * 4 + k])));
+  const far = (d, i) => Math.max(...pale.map((v, k) => Math.abs(d[i * 4 + k] - v)));
+  if (Math.min(...pale) < 105 || Math.max(...pale) - Math.min(...pale) > 42 || rim.filter((i) => far(px, i) < 45).length < rim.length * 0.85) return null;
+
+  const b = boxOf(board, N, N), x = b.x0 * full.width, y = b.y0 * full.height, w = (b.x1 - b.x0) * full.width, h = (b.y1 - b.y0) * full.height;
+  const hole = canvas(N, N), hg = ctx2d(hole), im = hg.createImageData(N, N);
+  for (let i = 0; i < NN; i++) im.data[i * 4 + 3] = board[i] * 255;
+  hg.putImageData(im, 0, 0);
+  const cut = canvas(w, h), cg = ctx2d(cut);
+  cg.imageSmoothingQuality = 'high'; cg.drawImage(hole, b.x0 * N, b.y0 * N, (b.x1 - b.x0) * N, (b.y1 - b.y0) * N, 0, 0, cut.width, cut.height);
+  cg.globalCompositeOperation = 'source-in'; cg.drawImage(full, x, y, w, h, 0, 0, cut.width, cut.height);
+  // Let the board's own colours run out over what was around it, so no edge is left for the model to see.
+  let from = cut; const runs = [48, 24, 12, 6, 3, 1].map((n) => { const t = canvas(n, n), tg = ctx2d(t); tg.imageSmoothingQuality = 'high'; tg.drawImage(from, 0, 0, n, n); return from = t; });
+  cg.globalCompositeOperation = 'destination-over';
+  for (const t of runs) for (let i = 0; i < 3; i++) cg.drawImage(t, 0, 0, cut.width, cut.height);
+  cg.fillStyle = `rgb(${pale.join()})`; cg.fillRect(0, 0, cut.width, cut.height);
+
+  const m2 = await findProduct(cut, N), b2 = boxOf(m2, N, N);
+  if (!b2 || b2.cover < 0.004 || b2.cover > 0.6 || Math.min(b2.x0, b2.y0, 1 - b2.x1, 1 - b2.y1) < 0.02) return null;
+  g.drawImage(cut, 0, 0, N, N);
+  const px2 = g.getImageData(0, 0, N, N).data, item = m2.map((v) => (v > 0.3 ? 1 : 0));
+  let bold = 0, size = 0;
+  for (let i = 0; i < NN; i++) {
+    if (item[i]) { size++; if (far(px2, i) > 30) bold++; }
+  }
+  if (bold < size * 0.2) return null;
+  const { label, count } = patchesOf(item, N), sizes = new Array(count + 1).fill(0);
+  for (const l of label) if (l) sizes[l]++;
+  const one = Math.max(...sizes) > size * 0.9, plain = Math.max(...pale) - Math.min(...pale) < 24;
+  return { full: cut, m: m2, b: b2, sure: one && plain && b2.cover > 0.02 && b2.cover < 0.4 };
+}
+
+/** `board`: true = take the board away, false = keep it, not given = decide by the photo. */
+async function open(id, file, board) {
   let bmp;
   try { bmp = await createImageBitmap(file); } catch { throw new Error('This file is not a photo the phone can open. Please use a JPG or PNG.'); }
   const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
@@ -268,6 +313,8 @@ async function open(id, file) {
     loading = processor(); await loading;
     m = await findProduct(full, FIRST); b = boxOf(m, FIRST, FIRST);
   }
+  const all = full, lies = b && board !== false ? await onBoard(full, m) : null, off = !!lies && (board || lies.sure);
+  if (off) ({ full, m, b } = lies);
   const notes = [];
   let fill = null, missing = 0;
   // Cut the photo down to the product with some room around it, and look again when it was small in the frame.
@@ -296,10 +343,10 @@ async function open(id, file) {
   const alpha = b ? refine(m, image) : new Uint8ClampedArray(image.width * image.height).fill(255);
   if (b && sharpness(image, alpha) < 9) notes.push('This photo looks blurry. Hold the phone still and tap the product to focus.');
   // A smaller copy of the whole photo for "use the photo as it is".
-  const wk = Math.min(1, 2000 / Math.max(full.width, full.height)), whole = canvas(full.width * wk, full.height * wk), wg = ctx2d(whole);
-  wg.imageSmoothingQuality = 'high'; wg.drawImage(full, 0, 0, whole.width, whole.height);
-  photos.set(id, { image, alpha, first: alpha.slice(), whole, light: measure(image, alpha), soft: b && m, fill });
-  return { notes, found: !!b, chip: kind === GPU };
+  const wk = Math.min(1, 2000 / Math.max(all.width, all.height)), whole = canvas(all.width * wk, all.height * wk), wg = ctx2d(whole);
+  wg.imageSmoothingQuality = 'high'; wg.drawImage(all, 0, 0, whole.width, whole.height);
+  photos.set(id, { image, alpha, first: alpha.slice(), whole, light: measure(image, alpha), soft: b && m, fill, file });
+  return { notes, found: !!b, chip: kind === GPU, board: lies || board === false ? off : null };
 }
 
 /** Drop parts that only the second look kept and the first saw as plain background (like the middle of a ring of nails).
@@ -416,20 +463,24 @@ function both(m, trace, image) {
     When the outline is a rectangle, seen a little from the side or not, gives everything just inside it. A ring or a
     pair of hoops fills far less of its rectangle (a circle 79%), so their open middles stay open. */
 function boxed(now, n) {
-  const out = outside(now, n), full = now.map((_, i) => (out[i] ? 0 : 1)), ends = [];
-  let area = 0;
+  const out = outside(now, n), full = now.map((_, i) => (out[i] ? 0 : 1));
+  return full.reduce((a, v) => a + v, 0) >= n * n * 0.02 && squareness(full, n) > 0.85 ? box(shrink(full, 4), n, n, 1) : null;
+}
+
+/** How much of the tightest rectangle around it (at any angle) a shape fills. `wide`: width / height of the real photo. */
+function squareness(full, n, wide = 1) {
+  const ends = [];
+  let area = 0, least = Infinity;
   for (let y = 0; y < n; y++) {
     let a = -1, b = -1;
     for (let x = 0; x < n; x++) if (full[y * n + x]) { area++; b = x; if (a < 0) a = x; }
-    if (a >= 0) ends.push([a, y], [b + 1, y], [a, y + 1], [b + 1, y + 1]);
+    if (a >= 0) ends.push([a * wide, y], [(b + 1) * wide, y], [a * wide, y + 1], [(b + 1) * wide, y + 1]);
   }
-  if (area < n * n * 0.02) return null;
-  let least = Infinity;
   for (let t = 0; t < 90; t++) {
     const c = Math.cos(t * Math.PI / 180), s = Math.sin(t * Math.PI / 180), u = ends.map(([x, y]) => x * c + y * s), v = ends.map(([x, y]) => y * c - x * s);
     least = Math.min(least, (Math.max(...u) - Math.min(...u)) * (Math.max(...v) - Math.min(...v)));
   }
-  return area > least * 0.85 ? box(shrink(full, 4), n, n, 1) : null;
+  return area * wide / least;
 }
 
 /** "Clear item": keep everything inside the outline of the product, or go back to the normal cut-out. */
@@ -568,6 +619,7 @@ function brush(id, strokes) {
 const jobs = {
   load,
   open: ({ id, file }) => open(id, file),
+  board: ({ id, off }) => open(id, photos.get(id).file, off),
   compose: async ({ id, look }) => ({ blob: await compose(id, look) }),
   forBrush: ({ id }) => forBrush(id),
   brush: ({ id, strokes }) => brush(id, strokes),

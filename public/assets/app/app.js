@@ -18,6 +18,7 @@ function h(tag, props = {}, ...kids) {
 const ICONS = {
   today: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', orders: 'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9', add: 'M12 4v16M4 12h16',
   products: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', more: 'M4 7h16M4 12h16M4 17h16', back: 'M15 5l-7 7 7 7',
+  calendar: 'M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8', next: 'M9 5l7 7-7 7',
   camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4',
 };
 function icon(name) {
@@ -65,7 +66,7 @@ function act(label, fn, cls = '') {
 
 // ---- Screens ----------------------------------------------------------------
 
-const TABS = [['', 'Today', 'today'], ['orders', 'Orders', 'orders'], ['add', 'Add product', 'add'], ['products', 'Products', 'products'], ['more', 'More', 'more']];
+const TABS = [['', 'Today', 'today'], ['orders', 'Orders', 'orders'], ['add', 'Add product', 'add'], ['products', 'Products', 'products'], ['calendar', 'Calendar', 'calendar'], ['more', 'More', 'more']];
 function drawTabs(cur) {
   tabs.replaceChildren(...TABS.map(([k, label, ic]) => h('a', { href: '#/' + k, className: k === 'add' ? 'add' : '', 'aria-current': cur === k ? 'page' : null },
     icon(ic), h('span', {}, label), k === 'orders' && sendCount ? h('b', { 'aria-label': `${sendCount} to send out` }, sendCount) : null)));
@@ -78,7 +79,7 @@ async function go() {
   const show = (...nodes) => { if (mine === screen) { view.replaceChildren(...nodes.flat().filter(Boolean)); } };
   show(h('p', { className: 'wait' }, 'Loading…'));
   try {
-    await ({ '': today, orders: id ? order : orders, add, products: id ? editProduct : products, more }[tab] || today)(show, +id);
+    await ({ '': today, orders: id ? order : orders, add, products: id ? editProduct : products, calendar, more }[tab] || today)(show, +id);
   } catch (e) {
     show(h('p', { className: 'wait' }, e.message), h('p', { style: 'text-align:center' }, h('button', { className: 'btn light', onclick: go }, 'Try again')));
   }
@@ -101,6 +102,8 @@ async function today(show) {
       h('div', {}, h('small', {}, 'This month'), h('strong', {}, d.month), d.unpaid ? h('small', {}, `${d.unpaid} not paid yet`) : null)),
     h('h2', {}, 'To send out'),
     d.send.length ? h('ul', { className: 'list' }, d.send.map(orderRow)) : h('p', { className: 'soft' }, 'Nothing is waiting. New paid orders show up here.'),
+    d.promos.length ? [h('h2', {}, 'Promote now'), h('ul', { className: 'list' }, d.promos.slice(0, 4).map((p) => promoRow(p))),
+      h('a', { href: '#/calendar', className: 'link', onclick: () => { calShow = 'now'; } }, d.promos.length > 4 ? `See all ${d.promos.length} in the calendar` : 'Open the calendar')] : null,
     d.low.length ? [h('h2', {}, 'Running low'), h('ul', { className: 'list' }, d.low.map(productRow)), h('a', { href: '#/products', className: 'link', onclick: () => { filter = { show: 'low', q: '', cat: 0 }; } }, 'See all low stock')] : null,
   );
 }
@@ -180,6 +183,112 @@ function orderStep(o, status, title, done) {
         s.close(); toast(r.message); done(r.order);
       } catch (e) { err.textContent = e.message; }
     }, status === 'cancelled' ? 'red' : '')));
+}
+
+// ---- Selling calendar -------------------------------------------------------
+
+const STATUS = { todo: 'To do', stock: 'Preparing stock', promoting: 'Promoting', done: 'Done', skipped: 'Skipped' };
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayOf = (t) => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d); };
+const nice = (t, year = false) => dayOf(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) }).replace(',', '');
+const monthName = (t) => dayOf(t + '-01').toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' });
+const closed = (p) => p.status === 'done' || p.status === 'skipped';
+const over = (p) => (p.end || p.day) < iso(new Date());
+let calShow = 'now', calMonth = iso(new Date()).slice(0, 7), calDay = null, promoTypes = [];
+
+/** One date: tick it off on the left, open it on the right. `changed` runs after anything in it was changed. */
+function promoRow(p, changed = () => {}) {
+  const li = h('li', {}), today = iso(new Date());
+  const draw = () => {
+    li.className = closed(p) ? 'off' : '';
+    const box = h('input', { type: 'checkbox', checked: p.status === 'done', 'aria-label': `${p.event} is done`, onchange: async () => {
+      const was = p.status; p.status = box.checked ? 'done' : 'todo'; draw();
+      try { await api(`calendar/${p.id}`, { status: p.status }); toast(p.status === 'done' ? 'Ticked off.' : 'Back on the list.'); changed(); } catch (e) { p.status = was; draw(); toast(e.message, true); }
+    } });
+    li.replaceChildren(h('div', { className: 'row promo' }, h('label', { className: 'tickbox' }, box),
+      h('button', { type: 'button', className: 'grow', onclick: () => promoSheet(p, () => { draw(); changed(); }) },
+        h('strong', {}, p.event), h('span', { className: 'num' }, nice(p.day) + (p.end ? ` to ${nice(p.end)}` : '')), h('small', {}, p.type + (p.unsure ? ', date not confirmed yet' : '')),
+        closed(p) ? null : h('span', { className: 'from num' + (p.start <= today && !over(p) ? ' now' : '') }, p.start > today || over(p) ? `Start promoting ${nice(p.start)}` : p.status === 'promoting' ? `Promoting, planned from ${nice(p.start)}` : `Start promoting now (from ${nice(p.start)})`),
+        p.idea ? h('small', { className: 'idea' }, p.idea) : null,
+        ['stock', 'promoting', 'skipped'].includes(p.status) ? h('span', { className: 'tag ' + (p.status === 'promoting' ? 'shipped' : p.status === 'stock' ? 'paid' : '') }, STATUS[p.status]) : null)));
+  };
+  draw();
+  return li;
+}
+
+async function calendar(show) {
+  const all = (await api('calendar')).promos, today = iso(new Date()), body = h('div', {}), chips = h('div', { className: 'chips scroll' });
+  promoTypes = [...new Set(all.map((p) => p.type).filter(Boolean))].sort();
+  const list = (ps, none) => (ps.length ? h('ul', { className: 'list' }, ps.map((p) => promoRow(p, refresh))) : h('p', { className: 'soft' }, none));
+  const byStart = (a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
+  const refresh = () => { if (calShow === 'month') draw(); };          // ticked rows stay where they are, so a slip is easy to undo
+  const views = {
+    now() {
+      const soon = iso(new Date(Date.now() + 21 * 864e5)), open = all.filter((p) => !closed(p) && !over(p));
+      return [h('h2', {}, 'Promote now'), list(open.filter((p) => p.start <= today), 'Nothing to promote today.'),
+        h('h2', {}, 'Starting in the next 3 weeks'), list(open.filter((p) => p.start > today && p.start <= soon).sort(byStart), 'Nothing starts in the next 3 weeks.')];
+    },
+    month() {
+      const first = dayOf(calMonth + '-01'), lead = (first.getDay() + 6) % 7, days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      const move = (n) => { calMonth = iso(new Date(first.getFullYear(), first.getMonth() + n, 1)).slice(0, 7); calDay = null; draw(); };
+      const cells = Array.from({ length: days }, (_, i) => {
+        const t = `${calMonth}-${String(i + 1).padStart(2, '0')}`, on = all.filter((p) => p.day === t), from = all.filter((p) => p.start === t && !closed(p));
+        return h('button', { type: 'button', className: (t === today ? 'today ' : '') + (on.length ? 'event ' : '') + (on.length && on.every(closed) ? 'gone' : ''), 'aria-pressed': String(calDay === t),
+          'aria-label': [nice(t), on.length && on.map((p) => p.event).join(', '), from.length && 'start promoting ' + from.map((p) => p.event).join(', ')].filter(Boolean).join(': '),
+          onclick: () => { calDay = calDay === t ? null : t; draw(); } }, h('span', {}, i + 1), from.length ? h('i') : null);
+      });
+      const hits = all.filter((p) => (calDay ? p.day === calDay || p.start === calDay || (p.end && p.day <= calDay && p.end >= calDay) : p.day.startsWith(calMonth) || p.start.startsWith(calMonth)));
+      const dates = hits.filter((p) => (calDay ? p.start !== calDay || p.day === calDay : p.day.startsWith(calMonth))), starts = hits.filter((p) => !dates.includes(p)).sort(byStart);
+      return [h('div', { className: 'month' }, h('button', { type: 'button', 'aria-label': 'Previous month', onclick: () => move(-1) }, icon('back')), h('h2', {}, monthName(calMonth)), h('button', { type: 'button', 'aria-label': 'Next month', onclick: () => move(1) }, icon('next'))),
+        h('div', { className: 'grid' }, ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => h('small', {}, d)), Array.from({ length: lead }, () => h('span')), cells),
+        h('p', { className: 'key soft' }, h('b', {}, '1'), ' special date', h('i'), ' start promoting'),
+        h('h2', {}, calDay ? nice(calDay) : 'Dates this month'), list(dates, calDay ? 'No special date on this day.' : 'No special dates this month.'),
+        starts.length ? [h('h2', {}, calDay ? 'Start promoting on this day' : 'Start promoting this month, for later'), list(starts)] : null];
+    },
+    all() {
+      const open = all.filter((p) => !over(p)), months = [...new Set(open.map((p) => p.day.slice(0, 7)))];
+      return months.length ? months.map((m) => [h('h2', {}, monthName(m)), list(open.filter((p) => p.day.startsWith(m)))]) : h('p', { className: 'wait' }, 'No dates coming up. Tap Add a date.');
+    },
+    done: () => list(all.filter((p) => closed(p) || over(p)).reverse(), 'Nothing here yet.'),
+  };
+  const draw = () => {
+    chips.replaceChildren(...[['now', 'To do'], ['month', 'Month'], ['all', 'All dates'], ['done', 'Done and past']].map(([k, l]) =>
+      h('button', { className: 'chip', 'aria-pressed': String(calShow === k), onclick: () => { calShow = k; draw(); } }, l)));
+    body.replaceChildren(...[views[calShow]()].flat(9).filter(Boolean));
+  };
+  draw();
+  show(h('h1', {}, 'Selling calendar'), chips, body, h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => promoForm(null) }, 'Add a date')));
+}
+
+/** Everything about one date, with its status and her own notes. */
+function promoSheet(p, changed) {
+  const row = (label, text) => (text ? h('p', { className: 'fact' }, h('small', {}, label), text) : null);
+  const chips = h('div', { className: 'chips' }), note = h('textarea', { value: p.mine });
+  const draw = () => chips.replaceChildren(...Object.entries(STATUS).map(([k, l]) => h('button', { type: 'button', className: 'chip', 'aria-pressed': String(p.status === k), onclick: async () => {
+    const was = p.status; p.status = k; draw();
+    try { await api(`calendar/${p.id}`, { status: k }); changed(); } catch (e) { p.status = was; draw(); toast(e.message, true); }
+  } }, l)));
+  draw();
+  const s = sheet(p.event,
+    row('Date', nice(p.day, true) + (p.end ? ` to ${nice(p.end, true)}` : '') + (p.unsure ? ' (not confirmed yet)' : '')), row('Type', p.type), row('Start promoting', nice(p.start, true)), row('Product idea', p.idea), row('Good to know', p.notes),
+    h('div', { className: 'f' }, 'Where are you with it?', chips),
+    h('label', { className: 'f' }, 'My notes', note),
+    act('Save my notes', async () => { await api(`calendar/${p.id}`, { mine: note.value }); p.mine = note.value.trim(); toast('Saved.'); s.close(); }, 'wide'),
+    h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => { s.close(); promoForm(p); } }, 'Change this date'),
+      act('Delete', async () => { if (!confirm(`Delete "${p.event}" from the calendar? To keep it but leave it out this year, choose Skipped.`)) return; await api(`calendar/${p.id}/delete`, {}); s.close(); toast('Deleted.'); go(); }, 'red')));
+}
+
+/** Add a date, or change one. */
+function promoForm(p) {
+  const v = { event: p?.event || '', day: p?.day || '', end: p?.end || '', start: p?.start || '', type: p?.type || '', idea: p?.idea || '' }, err = h('p', { className: 'err', role: 'alert' });
+  const field = (k, label, props = {}, extra = null) => h('label', { className: 'f' }, label, extra ? h('small', {}, extra) : null, h(props.tag || 'input', { value: v[k], ...props, tag: null, oninput: (e) => { v[k] = e.target.value; } }));
+  const s = sheet(p ? 'Change this date' : 'Add a date', field('event', 'Event', { maxLength: 160, autocapitalize: 'sentences' }), field('day', 'Date', { type: 'date' }), field('end', 'Last day ', { type: 'date' }, 'only when it lasts longer'),
+    field('start', 'Start promoting', { type: 'date' }), field('type', 'Type', { list: 'promo-types', maxLength: 60 }), h('datalist', { id: 'promo-types' }, promoTypes.map((t) => h('option', { value: t }))),
+    field('idea', 'Product idea', { tag: 'textarea' }), err,
+    act('Save', async () => {
+      err.textContent = '';
+      try { await api(p ? `calendar/${p.id}` : 'calendar', v); s.close(); toast('Saved.'); go(); } catch (e) { err.textContent = e.message; }
+    }, 'wide'));
 }
 
 // ---- Products ---------------------------------------------------------------
@@ -335,7 +444,7 @@ function photoSet() {
         stepOf.set(x.id, (t) => { x.step = t; draw(); });
         try {
           const r = await studio('open', { id: x.id, file: x.file });
-          x.notes = r.notes; x.found = r.found; x.chip = r.chip; x.look.plain = !r.found;
+          x.notes = r.notes; x.found = r.found; x.board = r.board; x.chip = r.chip; x.look.plain = !r.found;
           await set.render(x);
         } catch (e) { x.state = 'bad'; x.error = e.message; }
         x.file = null; stepOf.delete(x.id); draw();
@@ -389,9 +498,15 @@ function studioSheet(x, set) {
     try { await studio('clear', { id: x.id, on: clear.checked }); x.clear = clear.checked; await render(); } catch (e) { clear.checked = !!x.clear; img.classList.remove('busy'); toast(e.message, true); }
     clear.disabled = plain.checked;
   } });
+  const board = h('input', { type: 'checkbox', checked: !!x.board, onchange: async () => {
+    board.disabled = true; img.classList.add('busy');
+    try { await studio('board', { id: x.id, off: board.checked }); x.board = board.checked; x.clear = clear.checked = false; await render(); } catch (e) { board.checked = !!x.board; img.classList.remove('busy'); toast(e.message, true); }
+    board.disabled = false;
+  } });
   const s = sheet('Photo studio', img, x.notes.map((n) => h('p', { className: 'note' }, n)),
     h('div', { style: 'margin-top:12px' }, slide('Light', 'bright', -1, 1, 0.1), slide('Size', 'size', 0.6, 1.25, 0.05), slide('Straighten', 'tilt', -20, 20, 1)),
     h('div', { className: 'btns' }, h('button', { type: 'button', className: 'btn light', onclick: () => { quarter = (quarter + 90) % 360; x.look.turn = quarter + tilt; render(); } }, 'Turn'), touch),
+    x.board == null ? null : h('label', { className: 'tick' }, board, 'It lies on a board or card: take the board away'),
     h('label', { className: 'tick' }, clear, 'Clear item: keep everything inside the outline'),
     h('label', { className: 'tick' }, plain, 'Keep the real background'),
     h('p', { className: 'soft' }, x.chip ? 'Made on the graphics chip.' : 'Made on the processor.'),
@@ -522,7 +637,7 @@ async function more(show) {
     ...(me.owner ? [['about/', 'About page'], ['settings/', 'Shop settings and Payfast'], ['staff/', 'Staff']] : [])];
   show(h('h1', {}, 'More'), installCard(),
     h('h2', {}, 'Notifications'),
-    me.push_on ? [pref('placed', 'A new order is placed, before it is paid'), pref('paid', 'An order is paid and must be packed'), pref('remind', 'Every morning: orders still to send out'),
+    me.push_on ? [pref('placed', 'A new order is placed, before it is paid'), pref('paid', 'An order is paid and must be packed'), pref('remind', 'Every morning: orders still to send out'), pref('promo', 'When it is time to start a promotion'),
       h('div', { className: 'btns' }, act('Send me a test', async () => { await api('push/test', {}); toast('Sent. It should show in a few seconds.'); }, 'light'),
         act('Switch off', async () => { await api('push/off', {}); me.push_on = false; go(); }, 'light'))]
       : [h('p', { className: 'soft' }, 'Notifications are off on this phone.'), act('Switch on', async () => { await pushOn(); toast('Notifications are on.'); go(); })],

@@ -135,6 +135,15 @@ function app_is_special(string $slug): bool
     return str_contains(SPECIAL_SLUGS, "'$slug'");
 }
 
+const PROMO_STATUSES = ['todo', 'stock', 'promoting', 'done', 'skipped'];
+
+function app_promos(string $where = '1', array $args = []): array
+{
+    return array_map(fn ($p) => ['id' => (int) $p['id'], 'day' => $p['day'], 'end' => $p['end_day'], 'start' => $p['start_day'], 'event' => $p['event'], 'type' => $p['type'],
+        'idea' => $p['idea'], 'status' => $p['status'], 'unsure' => $p['checked'] === 'Not confirmed', 'notes' => $p['notes'], 'mine' => $p['mine']],
+        q("SELECT * FROM promos WHERE $where ORDER BY day, id", $args)->fetchAll());
+}
+
 $id = (int) ($a[2] ?? 0);
 $do = $a[3] ?? '';
 
@@ -142,7 +151,7 @@ switch ($a[1] ?? '') {
 
 case 'me':
     $device = app_remember($me);
-    $prefs = ['placed' => (bool) $device['n_placed'], 'paid' => (bool) $device['n_paid'], 'remind' => (bool) $device['n_remind']];
+    $prefs = ['placed' => (bool) $device['n_placed'], 'paid' => (bool) $device['n_paid'], 'remind' => (bool) $device['n_remind'], 'promo' => (bool) $device['n_promo']];
     api(['csrf' => $csrf, 'name' => $me['name'], 'owner' => $me['role'] === 'owner', 'push_key' => push_public_key(),
         'push_on' => $device['endpoint'] !== null, 'prefs' => $prefs,
         'cats' => array_map(fn ($c) => ['id' => (int) $c['id'], 'name' => $c['name']], q('SELECT id, name FROM categories WHERE active = 1 ORDER BY sort')->fetchAll())]);
@@ -162,6 +171,7 @@ case 'home':
         'low' => array_map('app_product_row', q('SELECT p.*, (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1) AS image
             FROM products p WHERE active = 1 AND stock_qty BETWEEN 0 AND 1 ORDER BY stock_qty, updated_at DESC LIMIT 6')->fetchAll()),
         'sandbox' => setting('payfast_mode', 'sandbox') !== 'live',
+        'promos' => app_promos("start_day <= ? AND COALESCE(end_day, day) >= ? AND status NOT IN ('done', 'skipped')", [date('Y-m-d'), date('Y-m-d')]),
     ]);
 
 case 'orders':
@@ -196,6 +206,44 @@ case 'orders':
         'events' => array_map(fn ($e) => ['label' => ORDER_STATUSES[$e['status']] ?? $e['status'], 'note' => $e['note'], 'by' => $e['by_name'], 'emailed' => (bool) $e['emailed'], 'time' => sa_time($e['created_at'])],
             q('SELECT e.*, s.name AS by_name FROM order_events e LEFT JOIN staff s ON s.id = e.by_staff WHERE order_id = ? ORDER BY e.id DESC', [$id])->fetchAll()),
     ]]);
+
+case 'calendar':                                           // the selling calendar: list, tick off, add, change, delete
+    if (!$post) {
+        api(['promos' => app_promos()]);
+    }
+    if ($id && !app_promos('id = ?', [$id])) {
+        api_error('That date is no longer in the calendar.', 404);
+    }
+    if ($id && $do === 'delete') {
+        q('DELETE FROM promos WHERE id = ?', [$id]);
+        api(['deleted' => true]);
+    }
+    if (isset($_POST['status'])) {
+        in_array($_POST['status'], PROMO_STATUSES, true) || api_error('Unknown status.');
+        $id && q('UPDATE promos SET status = ? WHERE id = ?', [$_POST['status'], $id]);
+    }
+    if (isset($_POST['mine'])) {
+        $id && q('UPDATE promos SET mine = ? WHERE id = ?', [mb_substr(trim((string) $_POST['mine']), 0, 2000), $id]);
+    }
+    if (isset($_POST['event'])) {
+        $text = fn (string $k, int $max) => mb_substr(trim((string) ($_POST[$k] ?? '')), 0, $max);
+        $date = fn (string $k) => ($d = DateTime::createFromFormat('!Y-m-d', $text($k, 10))) && $d->format('Y-m-d') === $text($k, 10) ? $text($k, 10) : null;
+        [$event, $day, $start, $end] = [$text('event', 160), $date('day'), $date('start'), $date('end')];
+        if (mb_strlen($event) < 2) api_error('Give it a name.');
+        if (!$day) api_error('Choose the date.');
+        if (!$start) api_error('Choose when to start promoting.');
+        if ($start > $day) api_error('Start promoting on or before the date itself.');
+        if ($end && $end < $day) api_error('The last day must be after the first day.');
+        if (!$id) {
+            q("INSERT INTO promos (day, start_day, event) VALUES (?, ?, '')", [$day, $start]);
+            $id = (int) db()->lastInsertId();
+        }
+        // A moved date is one she chose herself, and it gets its reminder again.
+        q("UPDATE promos SET reminded = CASE WHEN start_day = ? THEN reminded ELSE 0 END, checked = CASE WHEN day = ? THEN checked ELSE '' END, day = ?, start_day = ?, end_day = ?, event = ?, type = ?, idea = ? WHERE id = ?",
+            [$start, $day, $day, $start, $end, $event, $text('type', 60), $text('idea', 1000), $id]);
+    }
+    $id || api_error('Give it a name.');
+    api(['promo' => app_promos('id = ?', [$id])[0]]);
 
 case 'products':
     if (!$id && !$post) {
@@ -344,8 +392,8 @@ case 'push':
     } elseif (($a[2] ?? '') === 'off') {
         q('UPDATE app_devices SET endpoint = NULL WHERE id = ?', [$device['id']]);
     } elseif (($a[2] ?? '') === 'prefs') {
-        q('UPDATE app_devices SET n_placed = ?, n_paid = ?, n_remind = ? WHERE id = ?',
-            [...array_map(fn ($k) => (int) !empty($_POST[$k]), ['placed', 'paid', 'remind']), $device['id']]);
+        q('UPDATE app_devices SET n_placed = ?, n_paid = ?, n_remind = ?, n_promo = ? WHERE id = ?',
+            [...array_map(fn ($k) => (int) !empty($_POST[$k]), ['placed', 'paid', 'remind', 'promo']), $device['id']]);
     } elseif (($a[2] ?? '') === 'test') {
         $device['endpoint'] || api_error('Switch notifications on first.');
         require_once __DIR__ . '/../payfast.php';

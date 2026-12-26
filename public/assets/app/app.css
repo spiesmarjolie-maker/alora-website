@@ -21,7 +21,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 
 /* Tabs */
-#tabs { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr); height: var(--tabs); padding: 0 6px env(safe-area-inset-bottom); background: #fffdf8; border-top: 1px solid var(--sand); }
+#tabs { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(6, 1fr); height: var(--tabs); padding: 0 4px env(safe-area-inset-bottom); background: #fffdf8; border-top: 1px solid var(--sand); }
 #tabs a { display: grid; place-content: center; justify-items: center; gap: 2px; font-size: .78rem; color: var(--ink-2); text-decoration: none; position: relative; }
 #tabs svg { width: 24px; height: 24px; }
 #tabs a[aria-current] { color: var(--ink); font-weight: 500; }
@@ -78,6 +78,22 @@ input[type=search] { margin: 0; }
 .tag { display: inline-block; padding: 1px 9px; border-radius: 6px; font-size: .84rem; font-weight: 500; background: var(--ivory-2); color: var(--ink-2); }
 .tag.paid { background: #f3e2bd; color: #5e4310; } .tag.packed { background: #dfe6ee; color: #2f4a66; } .tag.shipped, .tag.completed { background: #dcead9; color: #2c5434; } .tag.cancelled, .tag.none { background: #f4dcda; color: #842b2b; }
 .off { opacity: .6; }
+
+/* Selling calendar */
+.promo { align-items: flex-start; gap: 4px; padding: 0; }
+.promo .tickbox { display: grid; place-content: center; width: 44px; height: 52px; margin-left: -10px; flex: none; } .promo .tickbox input { width: 24px; height: 24px; margin: 0; accent-color: var(--ink); }
+.promo button { display: grid; justify-items: start; gap: 2px; padding: 13px 0; border: 0; background: none; text-align: left; } .promo strong { font-size: 1.08rem; }
+.promo .from { color: var(--gold-ink); font-weight: 500; } .promo .from.now { color: var(--green); } .promo .idea { color: var(--ink); margin-top: 3px; } .promo .tag { margin-top: 4px; }
+.off .promo strong { text-decoration: line-through; }
+.month { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; } .month h2 { margin: 0; } .month button { display: grid; place-content: center; width: 48px; height: 48px; border: 0; background: none; } .month svg { width: 24px; height: 24px; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 4px; } .grid small { padding: 4px 0; }
+.grid button { position: relative; display: grid; place-content: center; width: 44px; height: 46px; padding: 0 0 6px; border: 1px solid transparent; border-radius: 10px; background: none; font-variant-numeric: tabular-nums; }
+.grid button span, .key b { display: grid; place-content: center; min-width: 30px; height: 30px; border-radius: 15px; font-weight: 400; }
+.grid .event span, .key b { background: var(--gold); color: var(--ink); font-weight: 500; } .grid .gone span { background: var(--sand); }
+.grid .today span { box-shadow: 0 0 0 2px var(--ink); } .grid button[aria-pressed=true] { border-color: var(--ink); background: #fffdf8; }
+.grid i, .key i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); } .grid i { position: absolute; bottom: 3px; left: calc(50% - 3.5px); }
+.key { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; } .key i { margin-left: 14px; }
+.fact { margin-bottom: 12px; } .fact small { display: block; }
 
 /* Order */
 .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0 4px; color: var(--ink-2); text-decoration: none; background: none; border: 0; padding: 0; } .back svg { width: 20px; height: 20px; }
