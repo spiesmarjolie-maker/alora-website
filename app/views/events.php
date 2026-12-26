@@ -54,7 +54,7 @@ $wa = whatsapp_link('Hi Alora! I would like to book you for an event.');
     <p class="muted small ev__small">Sending a request is free and does not book the date yet. We only use your details to answer you. <a href="/privacy/">Privacy notice</a></p>
   </form>
   <aside class="ev__side">
-    <div class="ev__art"><?php require __DIR__ . '/events-art.php' ?></div>
+    <div class="ev__art"><?= img('events/hands-painting', 'Hands painting lavender on a glass at a Sip and Paint, with pink drinks on a green checked table', '(min-width: 1000px) 34vw, 92vw') ?></div>
     <h2>How it works</h2>
     <ol class="ev__steps">
       <li><strong>You send your request</strong> with the date, the place and what you have in mind.</li>
@@ -64,4 +64,16 @@ $wa = whatsapp_link('Hi Alora! I would like to book you for an event.');
     <a class="link" href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Rather chat on WhatsApp?</a>
   </aside>
 <?php endif ?>
+</section>
+
+<section class="sec evp" aria-labelledby="evp-h">
+  <header class="evp__head">
+    <p class="eyebrow">From our events</p>
+    <h2 class="display-sm" id="evp-h">Moments we have <em>made together</em></h2>
+  </header>
+  <ul class="evp__grid">
+    <?php foreach (EVENT_PHOTOS as $k => [$label, $alt]): ?>
+      <li><?= img("events/$k", $alt, '(min-width: 900px) 23vw, 46vw', 'loading="lazy" width="600" height="750"') ?><span><?= e($label) ?></span></li>
+    <?php endforeach ?>
+  </ul>
 </section>

@@ -190,6 +190,10 @@ const BOOK_COLOURS = ['Green' => '#6d7a45', 'Pink' => '#d99aa5', 'Red' => '#a63a
 /** Events people can book us for: name => one line about it. No prices yet: every request gets its own quote. */
 const EVENT_TYPES = [
     'Sip and Paint' => 'A relaxed painting evening or afternoon with something nice to drink. No experience needed.',
+    'Paint and Plant' => 'Everyone paints a pot, plants a succulent in it and takes it home.',
+    'Cake or cookie decorating' => 'Paint and pipe your own little cake or cookies.',
+    'Bible journaling and flowers' => 'Quiet time together with journaling, pens and fresh flowers.',
+    'Flower building blocks' => 'Build a flower that never wilts, piece by piece.',
     "Kids' paint party" => 'Little ones paint their own plaster figures or picture and take it home.',
     'Bridal shower' => 'Something creative to make together before the big day.',
     'Baby shower' => 'A calm, pretty activity for the mom-to-be and her guests.',
@@ -197,6 +201,18 @@ const EVENT_TYPES = [
     'Ladies evening or church group' => 'An evening of making something beautiful together.',
     'Team or school event' => 'A creative break for your team, staff or class.',
     'Something else' => 'Have your own idea? Tell us about it.',
+];
+
+/** Photos from events we have hosted (media/events): file => [caption, what the photo shows]. Only photos without guests' faces. */
+const EVENT_PHOTOS = [
+    'sip-and-paint' => ['Sip and Paint', 'A guest paints gold dots on a deep blue gin glass, with paints and a pink drink on the table'],
+    'paint-and-plant' => ['Paint and Plant', 'Bright hand-painted pots with succulents and little butterflies on a table'],
+    'bridal-shower' => ['Bridal shower', 'A long wooden table set with gold plates, floral napkins and fairy lights'],
+    'flower-picking' => ['Bible journaling and flower picking', 'A guest holds a big bunch of freshly picked dahlias'],
+    'cake-painting' => ['Cake decorating', 'A small cake covered in piped pink, orange and purple flowers'],
+    'flower-blocks' => ['Flower building blocks', 'Hands build a blue flower from small building blocks'],
+    'painted-pots' => ['Succulents to take home', 'Guests hold their painted pots with succulents together in a circle'],
+    'painted-glasses' => ['Glass painting', 'A row of glasses painted by guests, between pink and green balloons'],
 ];
 
 /** The book is on sale as soon as it has a price (phone app or admin); until then no link shows. */

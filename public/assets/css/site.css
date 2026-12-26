@@ -1030,7 +1030,7 @@ body.find-open::before { content: ""; position: fixed; inset: 0; z-index: 48; ba
 .ev__trap { position: absolute; left: -9999px; }
 .ev__small { margin: -1rem 0 0; }
 .ev__side { align-self: start; }
-.ev__art { margin-bottom: 1.8rem; } .ev__art svg { display: block; width: 100%; height: auto; }
+.ev__art { margin-bottom: 1.8rem; } .ev__art img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 200px 200px 24px 24px; }
 .ev__steps { margin: 0 0 1.4rem; padding-left: 1.3rem; display: grid; gap: .8rem; color: var(--ink-2); } .ev__steps strong { color: var(--ink); font-weight: 500; } .ev__steps ::marker { color: var(--gold-ink); }
 .ev__done { max-width: 640px; margin: 0 auto; text-align: center; } .ev__btns { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 1.6rem; margin-top: 1.8rem; }
 .ev__done .olive, .ev__sprig { width: min(260px, 70vw); height: auto; margin: 0 auto 1rem; }
@@ -1042,6 +1042,11 @@ body.find-open::before { content: ""; position: fixed; inset: 0; z-index: 48; ba
 @media (max-width: 1279px) { .nav__links .nav__wide { display: none; } }
 @media (min-width: 1280px) { .nav { width: min(calc(100% - 20px), 1180px); } }
 @media (min-width: 860px) and (max-width: 1099px) { .nav__links { gap: .75rem; font-size: .84rem; } }
+.evp { max-width: var(--wide); margin: 0 auto; } .evp__head { text-align: center; margin-bottom: clamp(1.4rem, 3vw, 2.4rem); }
+.evp__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.2rem, 2.5vw, 2rem) clamp(12px, 1.6vw, 22px); }
+.evp__grid img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; }
+.evp__grid span { display: block; margin-top: .6rem; color: var(--ink); line-height: 1.35; }
+@media (min-width: 900px) { .evp__grid { grid-template-columns: repeat(4, 1fr); } }
 .sec.ev { padding-top: clamp(1rem, 3vw, 2rem); }
 .sec--scoop:has(.bd) { padding-top: clamp(1rem, 3vw, 2rem); }
 .field textarea { font-family: inherit; }
