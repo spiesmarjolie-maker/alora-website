@@ -5,7 +5,7 @@ $out = !in_stock($book);
 <section class="page-head page-head--center">
   <p class="eyebrow">Mystery books</p>
   <h1 class="display-sm">Blind Date <em>with a book</em></h1>
-  <p class="lead">Choose the kind of story you love, English or Afrikaans, and your favourite colour. We pick the book, wrap it by hand and tuck in a few little treats. You only find out which book it is when you open it.</p>
+  <p class="lead">Choose the kind of story you love, English or Afrikaans, and your favourite colour. We pick a pre-loved book, wrap it by hand and tuck in a few little treats. You only find out which book it is when you open it.</p>
 </section>
 
 <section class="sec sec--scoop">
@@ -50,6 +50,7 @@ $out = !in_stock($book);
         <a class="pill pill--lg pill--block" href="<?= e(whatsapp_link('Hi Alora! I would love a Blind Date with a Book.')) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Tell me when it is here</a>
       <?php endif ?>
       <ul class="pd__notes">
+        <li><strong>The books in the packages are pre-loved (second-hand)</strong></li>
         <li>The title stays a secret until you unwrap it</li>
         <li>The paper, ribbon and treats may look a little different from the picture</li>
         <li>Already read something you loved? <a href="<?= e(whatsapp_link('Hi Alora! I am ordering a Blind Date with a Book. Books I have already read: ')) ?>" target="_blank" rel="noopener"><?= wa_icon() ?>Tell us on WhatsApp</a></li>

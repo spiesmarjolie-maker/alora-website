@@ -4,7 +4,7 @@ $book = q('SELECT ' . PRODUCT_COLS . " FROM products p WHERE p.slug = 'blind-dat
 
 view('blind-date', [
     'title' => 'Blind Date with a Book',
-    'description' => 'A mystery book from Alora: choose your genre, English or Afrikaans, and your favourite colour, and we wrap a surprise read for you with little treats.',
+    'description' => 'A mystery book from Alora: choose your genre, English or Afrikaans, and your favourite colour, and we wrap a surprise pre-loved read for you with little treats.',
     'waAbout' => 'the Blind Date with a Book',
     'book' => $book,
 ]);

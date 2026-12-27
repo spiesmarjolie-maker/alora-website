@@ -34,7 +34,7 @@
   <p>Please check the spelling of names, dates and verses before you confirm, because we make it exactly as you send it. If you send us a picture or design, please make sure you are allowed to use it.</p>
 
   <h3>8. Mystery Scoop and Blind Date with a Book</h3>
-  <p>The surprise is part of the fun, so you cannot choose or swap what is inside. For a mystery book we do follow the genre, language and colour you picked. The wrapping and treats can look a little different from the picture.</p>
+  <p>The surprise is part of the fun, so you cannot choose or swap what is inside. The books in the mystery book packages are pre-loved (second-hand). For a mystery book we do follow the genre, language and colour you picked. The wrapping and treats can look a little different from the picture.</p>
 
   <h3>9. PDF downloads</h3>
   <p><strong>PDF downloads are non-refundable.</strong> Please read the description before you buy.</p>
