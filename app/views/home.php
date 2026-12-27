@@ -19,15 +19,15 @@ $piece = function (?array $p, string $cls) {
   <p class="loader__pct" data-loader-pct aria-hidden="true">0%</p>
 </div>
 
-<!-- 1. The film: one pinned stage, scrubbed by scroll. Scenes hand over to each other. -->
+<!-- 1. The film: the golden opening plays by itself, then the scroll walks through the scenes on one pinned stage. -->
 <section class="film" data-film aria-label="Alora: where dreams meet light">
   <div class="film__stage">
-    <?php if (is_file(PUBLIC_DIR . '/media/film/alora-logo-film-v3-1080.mp4')): ?>
-    <!-- The Flow film: scrubbed by scroll in site.js (no autoplay). The poster is the still for reduced motion. -->
+    <?php if (is_file(PUBLIC_DIR . '/media/film/alora-logo-film-v4-1080.mp4')): ?>
+    <!-- The Flow film: started and looped by site.js once the loading screen lifts. -->
     <div class="film__drape">
     <video class="film__video" data-film-video muted playsinline preload="none" aria-hidden="true" tabindex="-1"
       poster="/media/film/alora-logo-film-poster-v3-wide.webp"
-      data-src-sharp="/media/film/alora-logo-film-v3-1440.mp4" data-src-wide="/media/film/alora-logo-film-v3-1080.mp4" data-src-tablet="/media/film/alora-logo-film-v3-tablet.mp4" data-src-narrow="/media/film/alora-logo-film-v3-phone.mp4" data-poster-narrow="/media/film/alora-logo-film-poster-v3-upright.webp"></video>
+      data-src-sharp="/media/film/alora-logo-film-v4-1440.mp4" data-src-wide="/media/film/alora-logo-film-v4-1080.mp4" data-src-tablet="/media/film/alora-logo-film-v4-tablet.mp4" data-src-narrow="/media/film/alora-logo-film-v4-phone.mp4" data-poster-narrow="/media/film/alora-logo-film-poster-v3-upright.webp"></video>
     </div>
     <?php endif ?>
     <div class="film__warm" aria-hidden="true"></div>
@@ -50,17 +50,17 @@ $piece = function (?array $p, string $cls) {
     <div class="film__ivory" aria-hidden="true"></div>
     <div class="film__hem" aria-hidden="true"></div>
     <div class="film__copy">
-      <div class="scene-text" data-scene="1">
+      <div class="scene-text" data-scene="1"><div class="scene-in">
         <p class="eyebrow">Gifts · Jewellery · Pamper<span class="only-wide"> · South Africa</span></p>
         <h1 class="sr-only">Alora</h1>
         <p class="display-sm">Where dreams <em>meet light.</em></p>
-        <p class="scroll-cue" aria-hidden="true">Scroll</p>
-      </div>
-      <div class="scene-text" data-scene="2">
+      </div></div>
+      <div class="scene-text" data-scene="2"><div class="scene-in">
         <p class="eyebrow">For women, by women</p>
         <h2 class="display">Made to be <em>given.</em></h2>
         <p class="lead">Jewellery, press-ons, pamper treats and pieces for the home, chosen with care and packed with love.</p>
-      </div>
+        <p class="scroll-cue" aria-hidden="true">Scroll</p>
+      </div></div>
       <div class="scene-text" data-scene="3">
         <p class="eyebrow">Jewellery &amp; nails</p>
         <h2 class="display">Pretty pieces, <em>finished in gold.</em></h2>

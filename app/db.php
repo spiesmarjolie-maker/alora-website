@@ -177,6 +177,16 @@ function db(): PDO
         }
         $pdo->exec('COMMIT');
     }
+    // 10 = the mystery book gets its photo-like picture (owner, 27 Dec 2026). A new name, so no phone keeps showing the old one.
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 10) {
+        $pdo->exec('BEGIN IMMEDIATE');
+        if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 10) {
+            $pdo->exec("UPDATE categories SET image = 'c/mystery-books-photo' WHERE image = 'c/mystery-books-still'");
+            $pdo->exec("UPDATE product_images SET path = 'c/mystery-books-photo' WHERE path = 'c/mystery-books-still'");
+            $pdo->exec('PRAGMA user_version = 10');
+        }
+        $pdo->exec('COMMIT');
+    }
     // Owner's iPad review 24 Dec 2026: prices, one Spa Set, products taken out, pick-up, ivory photos. Remembered under
     // its own settings key (not a version number), so it never gets in the way of the phone app's version 4.
     $done = "SELECT 1 FROM settings WHERE key = 'review_24dec'";
