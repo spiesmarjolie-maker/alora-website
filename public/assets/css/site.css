@@ -1054,3 +1054,7 @@ body.find-open::before { content: ""; position: fixed; inset: 0; z-index: 48; ba
 .opt--text { padding-left: 14px; }
 .opt--photo { flex-direction: column; justify-content: flex-start; gap: 4px; width: 104px; padding: 6px 6px 10px; border-radius: 16px; text-align: center; line-height: 1.2; }
 .opt--photo img { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; object-position: 50% 58%; }
+
+/* Opening words stay clear of the gold ring, and the first menu word clear of the logo (27 Dec) */
+@media (min-width: 900px) { .js .film .scene-text[data-scene="1"] { width: min(34vw, 480px); } }
+@media (min-width: 1100px) { .nav__links { margin-left: .75rem; } }
